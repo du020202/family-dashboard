@@ -848,7 +848,7 @@ function renderLib(){
   var rows=(l.rows||[]).map(function(r){
     var col=r.tone==='red'?'var(--red)':'var(--amber)';
     var lab=r.due;
-    if(r.dueFull){var n=diffDays(r.dueFull);lab=n===0?'오늘':(n>0?'D-'+n:'지남');col=n<=0?'var(--red)':'var(--amber)'}
+    if(r.dueFull){var n=diffDays(r.dueFull);lab=n===0?'오늘':(n>0?'D-'+n:r.due);col=n<=0?'var(--red)':(n<0?'var(--ink3)':'var(--amber)');if(n<0)col='var(--ink3)'}
     return '<div class="lib-r"><i class="b" style="background:'+col+'"></i><div class="t">'+esc(r.title)+' · '+esc(r.who)+'</div><div class="d" style="color:'+(col==='var(--red)'?'#D92D20':'')+'">'+esc(lab)+'</div></div>';
   }).join('');
   $('#cLib').innerHTML='<div class="ch"><div class="ic">📚</div><b>도서관</b><div class="tag btn" data-act="lib">도서관 3곳 ›</div></div>'+
