@@ -72,11 +72,11 @@ html[data-theme="dark"] .sw::after{left:14px}
 .s-av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px;flex:0 0 28px}
 .s-tx{min-width:0;flex:1}
 .s-tx b{font-size:12.5px;font-weight:800;display:block;letter-spacing:-.03em}
-.s-tx span{font-size:11px;color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.s-tx>span{font-size:11px;color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .s-eta{text-align:right;flex:0 0 auto}
 .s-eta b{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;display:block}
 .s-eta span{font-size:9.5px;color:var(--ink3);font-weight:600}
-.auto{font-size:9px;font-weight:800;color:var(--blue);background:var(--blue-t);border-radius:5px;padding:1px 4px;vertical-align:middle;letter-spacing:0}
+.auto{display:inline-block;font-size:9px;font-weight:800;color:var(--blue);background:var(--blue-t);border-radius:5px;padding:1px 4px;margin-left:3px;vertical-align:middle;letter-spacing:0;line-height:1.4}
 .schedlink{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:10px;font-weight:800;color:var(--blue);cursor:pointer;text-align:right}
 .schedlink:hover{text-decoration:underline}
 .nowline{display:flex;align-items:center;gap:7px;background:var(--blue-t);border-radius:9px;padding:6px 9px;margin-bottom:7px}
@@ -91,6 +91,7 @@ html[data-theme="dark"] .sw::after{left:14px}
 .wbtoday span i{font-style:normal;font-size:9px;font-weight:800;color:var(--blue);flex:0 0 34px}
 .tt.now{background:var(--amber-t);border-radius:8px;margin:0 -5px;padding-left:5px;padding-right:5px;box-shadow:inset 3px 0 0 var(--amber)}
 .tt.now .h{color:#B45309}
+.ptag{font-size:9.5px;font-weight:800;color:var(--ink3);background:var(--soft);border-radius:6px;padding:3px 7px;margin-bottom:6px;display:inline-block}
 .nowchip{font-size:9px;color:#fff;background:var(--amber);border-radius:4px;padding:0 4px;font-weight:800}
 /* weather */
 .wx{display:flex;align-items:center;gap:9px}
@@ -367,7 +368,7 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
   .s-who{padding:10px 0;gap:11px;border-radius:12px}
   .s-av{width:38px;height:38px;font-size:13px;flex:0 0 38px;border-radius:12px}
   .s-tx b{font-size:15.5px}
-  .s-tx span{font-size:13px;margin-top:2px}
+  .s-tx>span{font-size:13px;margin-top:2px}
   .s-eta b{font-size:15.5px}.s-eta span{font-size:10.5px}
   .wx .big{font-size:40px}.wx .big sup{font-size:18px}.wx .em{font-size:34px}
   .wx .sub{font-size:12.5px}
@@ -934,10 +935,13 @@ function renderTt(){
   var pd=planDay(dow);
   var rows='';
   var schoolRow='';
-  var nowP=(dow===new Date().getDay())?((kidNow().cur||{}).p||0):0;
+  var planToday=!!(pd&&pd.date===ymd(today()));
+  var nowP=planToday?((kidNow().cur||{}).p||0):0;
+  var planTag=pd&&!planToday?('<div class="ptag">'+esc(sp.from.slice(5).replace('-','/'))+'~'+esc(sp.to.slice(5).replace('-','/'))+' 주간학습안내 기준</div>'):'';
   if(pd){
     var pt=sp.periodTimes||STD_PT;
-    schoolRow='<div class="tt"><div class="h">08:50</div><div class="n">등교 <span>· '+esc(sp.name||schoolName())+'</span><span class="nowchip">'+(nowP===0&&isNow('08:50','09:00')?'지금':'')+'</span></div><div class="k school">학교</div></div>';
+    var nowChip=(nowP===0&&planToday&&isNow('08:50','09:00'))?'<span class="nowchip">지금</span>':'';
+    schoolRow='<div class="tt"><div class="h">08:50</div><div class="n">등교 <span>· '+esc(sp.name||schoolName())+'</span>'+nowChip+'</div><div class="k school">학교</div></div>';
     pd.periods.forEach(function(p){
       var tm=pt[p.p-1]||['',''];
       var isNow=(nowP===p.p);
@@ -959,7 +963,7 @@ function renderTt(){
   var wb=weblisFor(ymd(today()));
   var wbBlock=(dow===new Date().getDay()&&wb&&items.some(function(it){return it.subject==='weblis'}))?
     '<div class="wbtoday"><b>'+esc((DATA.weblis&&DATA.weblis.short)||'학원')+' 오늘</b>'+wb.cells.map(function(c){return '<span><i>'+esc(c.row)+'</i>'+esc(c.text)+'</span>'}).join('')+'</div>':'';
-  $('#cTt').innerHTML='<div class="ch"><div class="ic">🎒</div><b>아이 시간표</b><div class="tag btn" data-act="tt-view">전체 일정 ›</div></div>'+nowline+wbBlock+
+  $('#cTt').innerHTML='<div class="ch"><div class="ic">🎒</div><b>아이 시간표</b><div class="tag btn" data-act="tt-view">전체 일정 ›</div></div>'+nowline+planTag+wbBlock+
     '<div class="wk">'+[1,2,3,4,5,6].map(function(x){return '<i class="'+(x===dow?'on':'')+'" data-act="tt-day" data-dow="'+x+'">'+names[x]+'</i>'}).join('')+'</div>'+
     schoolRow+rows+
     ((sp.book)?'<div class="prep"><em>이번 주 책</em><i>'+esc(sp.book)+'</i><i>12/4 독서골든벨</i></div>':'')+
@@ -1528,7 +1532,7 @@ document.addEventListener('click',function(e){
     }
     case 'tt-day': TTPICK=+el.getAttribute('data-dow'); renderTt(); break;
     case 'tt-view': {
-      var tabs=['이번 주 학교','학원 12월','원본 이미지'];
+      var tabs=['주간학습안내','학원 12월','원본 이미지'];
       VIEWTAB=0;
       openViewer('아이 전체 일정','학교 · 학원 · 12월 커리큘럼',tabs,function(i){
         if(i===0) return schoolTable();
