@@ -91,6 +91,10 @@ html[data-theme="dark"] .sw::after{left:14px}
 .wbtoday span i{font-style:normal;font-size:9px;font-weight:800;color:var(--blue);flex:0 0 34px}
 .tt.now{background:var(--amber-t);border-radius:8px;margin:0 -5px;padding-left:5px;padding-right:5px;box-shadow:inset 3px 0 0 var(--amber)}
 .tt.now .h{color:#B45309}
+.wbline{background:var(--soft);border-radius:8px;padding:5px 8px;margin-bottom:5px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.wbline span{display:flex;gap:5px;font-size:9.5px;line-height:1.35;color:var(--ink2);font-weight:600;min-width:0}
+.wbline span b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbline span i{font-style:normal;font-size:9px;font-weight:800;color:var(--blue);flex:0 0 30px}
 .ptag{font-size:9.5px;font-weight:800;color:var(--ink3);background:var(--soft);border-radius:6px;padding:3px 7px;margin-bottom:6px;display:inline-block}
 .nowchip{font-size:9px;color:#fff;background:var(--amber);border-radius:4px;padding:0 4px;font-weight:800}
 /* weather */
@@ -731,7 +735,7 @@ function kidTimeline(dateStr){
     var e=it.end||hm(mins(it.time)+60);
     var det='';
     if(it.subject==='weblis'){var wb=weblisFor(dateStr);if(wb)det=wb.cells.map(function(c){return c.row+' '+c.text}).join(' · ')}
-    out.push({start:it.time,end:e,place:it.title,label:it.title,detail:det,kind:'acad'});
+    out.push({start:it.time,end:e,place:it.title,label:it.title,detail:det,kind:'acad',subject:it.subject});
   });
   return out.sort(function(a,b){return mins(a.start)-mins(b.start)});
 }
@@ -843,7 +847,9 @@ function renderLib(){
   var l=DATA.library||{};
   var rows=(l.rows||[]).map(function(r){
     var col=r.tone==='red'?'var(--red)':'var(--amber)';
-    return '<div class="lib-r"><i class="b" style="background:'+col+'"></i><div class="t">'+esc(r.title)+' · '+esc(r.who)+'</div><div class="d" style="color:'+(r.tone==='red'?'#D92D20':'')+'">'+esc(r.label||r.due)+'</div></div>';
+    var lab=r.due;
+    if(r.dueFull){var n=diffDays(r.dueFull);lab=n===0?'오늘':(n>0?'D-'+n:'지남');col=n<=0?'var(--red)':'var(--amber)'}
+    return '<div class="lib-r"><i class="b" style="background:'+col+'"></i><div class="t">'+esc(r.title)+' · '+esc(r.who)+'</div><div class="d" style="color:'+(col==='var(--red)'?'#D92D20':'')+'">'+esc(lab)+'</div></div>';
   }).join('');
   $('#cLib').innerHTML='<div class="ch"><div class="ic">📚</div><b>도서관</b><div class="tag btn" data-act="lib">도서관 3곳 ›</div></div>'+
     '<div class="lib-n"><div class="'+(l.today?'crit':'')+'"><b>'+l.today+'</b><span>오늘 만기</span></div>'+
@@ -962,12 +968,12 @@ function renderTt(){
   var prep=(S.prep||[]).map(function(p){return '<i>'+esc(p)+'</i>'}).join('');
   function isNow(a,b){var m=nowM();return m>=mins(a)&&(!b||m<mins(b))}
   var kn=kidNow();
-  var nowline=kn.cur?('<div class="nowline"><b>지금</b><span>'+esc(kn.cur.place+(kn.cur.kind==='school'?' '+kn.cur.label:''))+'</span><i>'+esc(kn.cur.end)+'까지</i></div>')
-    :(kn.next?('<div class="nowline home"><b>다음</b><span>'+esc((kn.next.tomorrow?'내일 ':'')+kn.next.start+' '+kn.next.place)+'</span><i>'+esc(kn.next.end?kn.next.end+'까지':kn.next.label)+'</i></div>'):'');
-  var wb=weblisFor(ymd(today()));
-  var wbBlock=(dow===new Date().getDay()&&wb&&items.some(function(it){return it.subject==='weblis'}))?
-    '<div class="wbtoday"><b>'+esc((DATA.weblis&&DATA.weblis.short)||'학원')+' 오늘</b>'+wb.cells.map(function(c){return '<span><i>'+esc(c.row)+'</i>'+esc(c.text)+'</span>'}).join('')+'</div>':'';
-  $('#cTt').innerHTML='<div class="ch"><div class="ic">🎒</div><b>아이 시간표</b><div class="tag btn" data-act="tt-view">'+esc(hdrTag)+' ›</div></div>'+nowline+wbBlock+
+  var isWeblis=!!(kn.cur&&kn.cur.kind==='acad'&&kn.cur.subject==='weblis');
+  var wb=isWeblis?weblisFor(ymd(today())):null;
+  var wbLine=wb?('<div class="wbline">'+wb.cells.map(function(c){return '<span><i>'+esc(c.row)+'</i><b>'+esc(c.text)+'</b></span>'}).join('')+'</div>'):'';
+  var nowline=kn.cur?('<div class="nowline"><b>지금</b><span>'+esc(kn.cur.place+(kn.cur.kind==='school'?' '+kn.cur.label:''))+'</span><i>'+esc(kn.cur.end)+'까지</i></div>'+wbLine)
+    :(kn.next?('<div class="nowline home"><b>다음</b><span>'+esc((kn.next.tomorrow?'내일 ':'')+kn.next.start+' '+kn.next.place+' '+(kn.next.kind==='acad'&&kn.next.subject==='weblis'?'':''))+'</span><i>'+esc(kn.next.end?kn.next.end+'까지':kn.next.label)+'</i></div>'):'');
+  $('#cTt').innerHTML='<div class="ch"><div class="ic">🎒</div><b>아이 시간표</b><div class="tag btn" data-act="tt-view">'+esc(hdrTag)+' ›</div></div>'+nowline+
     '<div class="wk">'+[1,2,3,4,5,6].map(function(x){return '<i class="'+(x===dow?'on':'')+'" data-act="tt-day" data-dow="'+x+'">'+names[x]+'</i>'}).join('')+'</div>'+
     schoolRow+rows+
     '<div class="prep">'+(sp.book?'<em>이번 주 책</em><i>'+esc(sp.book)+'</i><i>12/4 독서골든벨</i>':'<em>챙길 것</em>')+prep+'</div>'+
