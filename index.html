@@ -297,6 +297,7 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .seg button{padding:7px 12px;border-radius:9px;background:var(--soft);font-size:12px;font-weight:800;color:var(--ink2)}
 .seg button.on{background:var(--blue);color:#fff}
+.sheetnote{margin-top:12px;font-size:11px;color:var(--ink3);line-height:1.5}
 /* viewer */
 .viewer{position:fixed;inset:0;z-index:70;background:rgba(8,13,22,.94);display:none;flex-direction:column;color:#fff}
 .viewer.on{display:flex}
@@ -352,110 +353,182 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
 .col::-webkit-scrollbar-thumb{background:rgba(120,140,170,.28);border-radius:99px}
 /* ================= mobile ================= */
 @media (max-width:900px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   html,body{background:var(--bg)}
-  .app{height:auto;min-height:100vh;padding-bottom:88px;overflow:visible}
-  .hdr{position:sticky;top:0;z-index:20;height:56px;flex:0 0 56px;gap:10px;padding:0 14px;box-shadow:0 1px 0 var(--line);background:var(--card)}
-  .brand{flex:0 0 auto}
-  .brand b{font-size:15.5px;white-space:nowrap}.brand span{display:none}
+  .app{height:auto;min-height:100vh;padding-bottom:98px;overflow:visible}
+  .hdr{position:sticky;top:0;z-index:20;height:60px;flex:0 0 60px;gap:7px;padding:0 12px;box-shadow:0 1px 0 var(--line);background:var(--card)}
+  .brand{flex:0 0 auto;gap:8px}
+  .brand b{font-size:16.5px;white-space:nowrap}.brand span{display:none}
+  .logo{width:33px;height:33px;font-size:16px;border-radius:11px}
   .avs{display:none}
-  .clock{padding-left:9px;gap:5px;flex:0 0 auto;border-left:0}
-  .clock b{font-size:16px}.clock span{font-size:10.5px;white-space:nowrap}
-  .hdr-right{gap:7px}
+  .clock{padding-left:7px;gap:5px;flex:0 0 auto;border-left:0}
+  .clock b{font-size:17.5px}.clock span{font-size:11.5px;white-space:nowrap}
+  .hdr-right{gap:5px}
   .tog span{display:none}.tog{padding:5px 6px}
-  .iconb{width:31px;height:31px;border-radius:10px}
-  .grid{display:flex;flex-direction:column;gap:12px;padding:12px;min-height:0;overflow:visible}
+  .iconb{width:32px;height:32px;border-radius:10px;font-size:15px}
+  .grid{display:flex;flex-direction:column;gap:13px;padding:12px;min-height:0;overflow:visible}
   .col{display:contents}
-  .card{height:auto!important;padding:15px 16px;border-radius:20px}
-  .ch{margin-bottom:11px}
-  .ch .ic{width:28px;height:28px;font-size:14px;flex:0 0 28px}
-  .ch b{font-size:16px}
-  .ch .tag{font-size:11.5px}
-  .s-who{padding:10px 0;gap:11px;border-radius:12px}
-  .s-av{width:38px;height:38px;font-size:13px;flex:0 0 38px;border-radius:12px}
-  .s-tx b{font-size:15.5px}
-  .s-tx>span{font-size:13px;margin-top:2px}
-  .s-eta b{font-size:15.5px}.s-eta span{font-size:10.5px}
-  .wx .big{font-size:40px}.wx .big sup{font-size:18px}.wx .em{font-size:34px}
-  .wx .sub{font-size:12.5px}
-  .chip{font-size:11.5px;padding:3.5px 8px;border-radius:8px}
-  .wear{font-size:13px;padding:9px 11px;border-radius:11px;margin-top:9px;line-height:1.45}
-  .wsrc{font-size:10px;margin-top:6px}
-  .dd{grid-template-columns:repeat(2,1fr)}
-  .dd button{padding:10px 8px;border-radius:12px}
-  .dd em{font-size:18px}.dd span{font-size:11px;margin-top:4px}.dd b{font-size:17px;margin-top:3px}
+  .card{height:auto!important;padding:16px 16px 17px;border-radius:22px}
+  .ch{margin-bottom:12px;gap:9px;min-height:auto}
+  .ch .ic{width:30px;height:30px;font-size:15px;flex:0 0 30px;border-radius:10px}
+  .ch b{font-size:19px}
+  .ch .tag{font-size:13px}
+  .s-who{padding:11px 0;gap:11px;border-radius:0}
+  .s-av{width:42px;height:42px;font-size:16px;flex:0 0 42px;border-radius:13px}
+  .s-tx b{font-size:18.5px}
+  .s-tx>span{font-size:15px;margin-top:3px;line-height:1.4}
+  .s-eta b{font-size:18.5px}.s-eta span{font-size:12.5px}
+  .auto{font-size:11.5px;padding:2px 5px;border-radius:6px}
+  .schedlink{font-size:13.5px;margin-top:10px;padding-top:10px}
+  .nowline{padding:9px 11px;gap:8px;margin-bottom:9px;border-radius:11px}
+  .nowline b{font-size:12.5px;padding:3px 7px}
+  .nowline span{font-size:15px}
+  .nowline i{font-size:12.5px}
+  .wbtoday{padding:9px 11px;border-radius:11px}
+  .wbtoday b{font-size:12.5px;margin-bottom:5px}
+  .wbtoday span{font-size:13px;line-height:1.45;margin-bottom:3px}
+  .wbtoday span i{font-size:12px;flex:0 0 40px}
+  .wbtoday span b{font-size:13px;font-weight:700}
+  .wbline{padding:7px 10px;border-radius:10px}
+  .wbline span{font-size:12.5px;line-height:1.4}
+  .wbline span i{font-size:11.5px;flex:0 0 36px}
+  .ptag{font-size:12.5px;padding:4px 9px}
+  .nowchip{font-size:11.5px;padding:1px 5px}
+  .wx{gap:11px}
+  .wx .big{font-size:46px}.wx .big sup{font-size:21px}.wx .em{font-size:40px}
+  .wx .sub{font-size:15px;line-height:1.5}
+  .chips{gap:6px;margin-top:9px}
+  .chip{font-size:13px;padding:4px 9px;border-radius:8px}
+  .wear{font-size:14.5px;padding:10px 12px;border-radius:12px;margin-top:10px;line-height:1.5}
+  .wsrc{font-size:12.5px;margin-top:7px}
+  .dd{grid-template-columns:repeat(2,1fr);gap:8px}
+  .dd button{padding:11px 8px;border-radius:13px}
+  .dd em{font-size:20px}.dd span{font-size:13px;margin-top:5px}.dd b{font-size:20px;margin-top:4px}
   .cal{display:none}
   .cal-m{display:block}
-  .cm-e{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;padding:11px 2px;border-top:1px solid var(--line)}
+  .cm-e{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:700;padding:12px 2px;border-top:1px solid var(--line);line-height:1.4}
   .cm-e:first-of-type{border-top:0}
-  .cm-e i{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
-  .cm-r{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--ink2);padding:10px 2px;border-top:1px solid var(--line)}
-  .cm-r i{font-style:normal;font-size:11px;font-weight:800;color:var(--ink3);flex:0 0 16px}
-  .cm-r b{font-size:15px;font-weight:800;color:var(--ink);flex:0 0 auto}
-  .cm-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .wk{flex-wrap:wrap;margin-bottom:9px}
-  .wk i{flex:0 0 auto;font-size:11.5px;padding:5px 9px;border-radius:8px;text-align:left}
-  .tt{padding:9px 0;gap:10px}
-  .tt .h{flex:0 0 52px;font-size:13px}
-  .tt .n{font-size:14px;white-space:normal}
-  .tt .n span{font-size:12px}
-  .tt .k{font-size:11px;padding:3px 7px}
-  .prep{margin-top:9px;padding-top:9px;gap:6px}
-  .prep em{font-size:11px;padding:3px 7px}
-  .prep i{font-size:11.5px;padding:3.5px 8px}
-  .meal p{font-size:13.5px;line-height:1.5}
-  .meal small{font-size:10.5px}
-  .meal > div{padding:11px 12px;border-radius:12px}
-  .sn{font-size:12.5px;margin-top:9px}
-  .tds{gap:10px}
-  .tds h5{font-size:11.5px;margin-bottom:6px}
-  .tds li{font-size:13px;gap:6px;margin-bottom:9px;line-height:1.3}
-  .tds li .bx{width:14px;height:14px;flex:0 0 14px;border-radius:4px}
-  .tds li.done .bx::after{font-size:10px;left:2px;top:-1px}
-  .todo-bar b{font-size:12.5px}
-  .rt{padding:7px 0}
-  .rt .ck{width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:17px}
-  .rt span{font-size:15.5px}
-  .rt-t{font-size:12.5px;padding:8px 0;border-radius:9px}
-  .rt-tabs{gap:7px;margin-bottom:10px}
-  .rt .pt{font-size:10.5px}
-  .stk{gap:7px}
-  .stk i{font-size:16px}
-  .goal span{font-size:11.5px}
-  .tm .num{font-size:40px}
-  .tm .num small{font-size:11.5px}
-  .tm .btns b{font-size:13px;padding:9px 12px;border-radius:9px}
-  .tm .go{font-size:13px;padding:10px 14px;border-radius:10px}
-  .mem{padding:10px 12px;border-radius:12px}
-  .mem b{font-size:11px}.mem p{font-size:14px}
-  .mem.add{font-size:12.5px;padding:9px}
-  .lt{padding:11px 13px}
-  .lt .hand{font-size:23px}
-  .lt .hand span{font-size:11px}
-  .lt .pen{width:38px;height:38px;font-size:17px;flex:0 0 38px;border-radius:12px}
-  .photo{min-height:200px;flex:0 0 auto}
-  .photo .ov b{font-size:15px}.photo .ov span{font-size:12px}
-  .photo .night{font-size:10.5px;padding:4px 9px}
-  .lib-n b{font-size:21px}.lib-n span{font-size:10.5px}
-  .lib-n div{padding:8px 6px;border-radius:11px}
-  .lib-r{font-size:13px;padding:7px 0;gap:8px}
-  .lib-r .d{font-size:11.5px}
-  .rowbtns button{font-size:12.5px;padding:9px}
-  .empty{font-size:12.5px}
+  .cm-e i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+  .cm-e b{font-size:13.5px!important;padding:3px 9px!important;border-radius:8px!important}
+  .cm-e span{white-space:normal!important;overflow:visible!important}
+  .cm-r{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:600;color:var(--ink2);padding:11px 2px;border-top:1px solid var(--line);line-height:1.4}
+  .cm-r i{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ink3);flex:0 0 20px}
+  .cm-r b{font-size:17px;font-weight:800;color:var(--ink);flex:0 0 auto}
+  .cm-r span{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .wkbar{gap:8px;margin-bottom:9px}
+  .wkbar .nav{width:28px;height:28px;border-radius:9px;font-size:15px}
+  .wkbar .rng{font-size:13.5px}
+  .wkbar .now{font-size:13px;padding:5px 9px;border-radius:8px}
+  .legend{gap:9px}
+  .legend span{font-size:12.5px}
+  .wk{flex-wrap:wrap;margin-bottom:10px;gap:6px}
+  .wk i{flex:0 0 auto;font-size:13.5px;padding:6px 11px;border-radius:9px;text-align:left}
+  .tt{padding:10px 0;gap:10px}
+  .tt .h{flex:0 0 56px;font-size:15px}
+  .tt .n{font-size:16.5px;white-space:normal;line-height:1.35}
+  .tt .n span{font-size:13.5px}
+  .tt .k{font-size:12.5px;padding:3px 8px;border-radius:6px}
+  .prep{margin-top:10px;padding-top:10px;gap:7px}
+  .prep em{font-size:12.5px;padding:3px 8px}
+  .prep i{font-size:13.5px;padding:4px 9px}
+  .rowbtns{gap:8px;margin-top:8px}
+  .rowbtns button{font-size:14.5px;padding:11px 8px;border-radius:11px}
+  .meal{gap:9px}
+  .meal > div{padding:12px 13px;border-radius:13px}
+  .meal small{font-size:12.5px;margin-bottom:5px}
+  .meal p{font-size:15.5px;line-height:1.5}
+  .sn{font-size:14px;margin-top:10px;gap:7px}
+  .mini{font-size:12.5px;padding:5px 10px;border-radius:8px}
+  .todo-bar{gap:9px;margin-bottom:9px}
+  .todo-bar b{font-size:14px}
+  .tds{grid-template-columns:1fr;gap:12px}
+  .tds > div + div{padding-top:12px;border-top:1px dashed var(--line)}
+  .tds h5{font-size:14px;margin-bottom:8px}
+  .tds h5 button{font-size:16px}
+  .tds li{font-size:15.5px;gap:8px;margin-bottom:11px;line-height:1.4}
+  .tds li .bx{width:17px;height:17px;flex:0 0 17px;border-radius:5px;margin-top:1px}
+  .tds li .x{font-size:13px}
+  .tds li.done .bx::after{font-size:11px;left:2px;top:-1px}
+  .tds .empty{font-size:13px}
+  .rt{padding:9px 0;gap:9px}
+  .rt .ck{width:38px;height:38px;flex:0 0 38px;border-radius:12px;font-size:18px}
+  .rt span{font-size:17.5px}
+  .rt-t{font-size:14.5px;padding:9px 0;border-radius:10px}
+  .rt-tabs{gap:7px;margin-bottom:11px}
+  .rt .pt{font-size:12.5px;padding:3px 7px}
+  .stk{gap:8px}
+  .stk i{font-size:18px}
+  .goal span{font-size:13px}
+  .goal .ex{font-size:12.5px;padding:4px 9px;border-radius:6px}
+  .tm .num{font-size:46px}
+  .tm .num small{font-size:13px}
+  .tm .btns b{font-size:14.5px;padding:10px 13px;border-radius:10px}
+  .tm .go{font-size:14.5px;padding:11px 15px;border-radius:11px}
+  .mem{padding:11px 13px;border-radius:13px;margin-bottom:5px}
+  .mem b{font-size:12.5px}.mem p{font-size:16px;line-height:1.4}
+  .mem .x{font-size:13px}
+  .mem.add{font-size:14px;padding:11px}
+  .lt{padding:12px 14px;border-radius:12px}
+  .lt .hand{font-size:26px}
+  .lt .hand span{font-size:12.5px}
+  .lt .pen{width:40px;height:40px;font-size:18px;flex:0 0 40px;border-radius:13px}
+  .photo{min-height:210px;flex:0 0 auto}
+  .photo .ov b{font-size:17px}.photo .ov span{font-size:13.5px}
+  .photo .night{font-size:12.5px;padding:4px 9px}
+  .photo .add{width:34px;height:34px;font-size:18px}
+  .lib-n{gap:7px;margin-bottom:9px}
+  .lib-n b{font-size:25px}.lib-n span{font-size:12.5px;margin-top:2px}
+  .lib-n div{padding:9px 6px;border-radius:12px}
+  .lib-r{font-size:15px;padding:8px 0;gap:8px;line-height:1.35}
+  .lib-r .b{width:8px;height:8px;flex:0 0 8px;border-radius:3px}
+  .lib-r .t{white-space:normal;overflow-wrap:anywhere}
+  .lib-r .d{font-size:13px}
+  .lib-foot{font-size:12.5px;margin-top:8px;padding-top:8px;gap:8px}
+  .empty{font-size:14px}
   /* order */
   .status{order:1}.wx-c{order:2}.dday{order:3}.cal-c{order:4}.routine{order:5}
   .tt-c{order:6}.meal-c{order:7}.todo-c{order:8}.lib{order:9}.stk-c{order:10}
   .timer{order:11}.memo{order:12}.letter{order:13}.photo{order:14}
-  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:70px;background:var(--card);
-    border-top:1px solid var(--line);z-index:30;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:78px;background:var(--card);
+    border-top:1px solid var(--line);z-index:30;padding:8px 4px calc(8px + env(safe-area-inset-bottom));
     box-shadow:0 -6px 20px -12px rgba(16,24,40,.25)}
-  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    font-size:11px;font-weight:800;color:var(--ink3);text-decoration:none;letter-spacing:-.03em}
-  .tabbar a i{font-style:normal;font-size:20px;line-height:1;filter:grayscale(1);opacity:.55}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    font-size:13px;font-weight:800;color:var(--ink3);text-decoration:none;letter-spacing:-.03em}
+  .tabbar a i{font-style:normal;font-size:23px;line-height:1;filter:grayscale(1);opacity:.55}
   .tabbar a.on{color:var(--blue)}
   .tabbar a.on i{filter:none;opacity:1}
-  .sheetcard{max-height:86vh}
+  .sheetcard{max-height:88vh;padding:16px 17px calc(20px + env(safe-area-inset-bottom))}
+  .sheethead{margin-bottom:12px}
+  .sheethead b{font-size:19px}
+  .sheetnote{font-size:13px;line-height:1.5}
+  .sheetx{width:34px;height:34px;font-size:16px}
+  .field{margin-bottom:12px}
+  .field label{font-size:13px;margin-bottom:6px}
+  .field input,.field select,.field textarea{font-size:16px;padding:12px}
+  .listrow{font-size:15.5px;padding:11px 0}
+  .listrow .d{font-size:13px}
+  .listrow .x{font-size:14px}
+  .seg{gap:7px;margin-bottom:12px}
+  .seg button{font-size:14.5px;padding:9px 14px;border-radius:10px}
+  .ghost,.prim{font-size:15.5px;padding:12px 14px;border-radius:11px}
+  .toast{font-size:14px}
+  .viewer .vh{padding:14px}
+  .viewer .vh b{font-size:17px}
+  .viewer .vh .sub{font-size:13px}
+  .vtabs button{font-size:13.5px;padding:8px 13px}
+  .vbody .tbl{font-size:13.5px}
+  .vbody .tbl th{font-size:13px}
+  .vbody .tbl .sub{font-size:12.5px}
+  .vnote{font-size:14px}
+  .full .lbl{font-size:18px}
+  .full button{font-size:16px}
 }
-@media (max-width:900px) and (display-mode:standalone){.app{padding-bottom:92px}}
+@media (max-width:389px){
+  .hdr-right [data-act="saver"]{display:none}
+  .brand b{font-size:15.5px}
+  .clock b{font-size:16.5px}.clock span{font-size:11px}
+}
+@media (max-width:900px) and (display-mode:standalone){.app{padding-bottom:102px}}
 
   /* ================= 잠금 화면 ================= */
   .app[hidden]{display:none!important}
@@ -679,7 +752,9 @@ function addSticker(n,why){
 function renderHeader(){
   var d=new Date();
   $('#clockT').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
-  $('#clockD').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+['일','월','화','수','목','금','토'][d.getDay()]+'요일';
+  var mw=(window.innerWidth||0)<=900;
+  $('#clockD').textContent=mw?((d.getMonth()+1)+'/'+d.getDate()+' ('+['일','월','화','수','목','금','토'][d.getDay()]+')')
+    :((d.getMonth()+1)+'월 '+d.getDate()+'일 '+['일','월','화','수','목','금','토'][d.getDay()]+'요일');
   if(!DATA||!S) return;
   $('#avs').innerHTML=(DATA.family||[]).map(function(m){
     return '<div class="av" style="background:'+m.color+'">'+esc(m.short)+'</div>';
@@ -770,18 +845,30 @@ function kidText(){
 }
 
 /* ---------- 렌더: 상태 ---------- */
+/* 집에 있는 사람 상태 문구는 시각에 맞춰 자동으로 (05~11 아침 / 11~17 일상 / 17~22 저녁 / 그 외 휴식) */
+function homeText(){
+  var d=new Date(), h=d.getHours()+d.getMinutes()/60;
+  if(h>=5&&h<11) return '집 · 아침 준비';
+  if(h>=11&&h<17) return '집 · 외출 / 일상';
+  if(h>=17&&h<22) return '집 · 저녁 시간';
+  return '집 · 휴식';
+}
+var HOME_AUTO=['집','집 · 거실','집 · 아침 준비','집 · 오전','집 · 외출 / 일상','집 · 외출/일상','집 · 일상','집 · 낮','집 · 저녁 준비','집 · 저녁 시간','집 · 저녁','집 · 휴식','집 · 쉬는 중','집 · 쉬는중'];
+function isHomeAuto(t){return HOME_AUTO.indexOf(String(t==null?'':t).trim())>=0}
 function renderStatus(){
   var rows=(DATA.family||[]).map(function(m){
     var st=(S.status||{})[m.id]||{};
     var kid=m.id==='kid'?kidText():null;
-    var main=kid?kid.text:(st.text||'상태를 눌러 알려주세요');
+    var auto=!kid&&(st.text==null||st.text===''||isHomeAuto(st.text));
+    var main=kid?kid.text:(auto?homeText():st.text);
     var sub=kid?(kid.detail||''):'';
     var eta=kid?kid.eta:(st.eta||'');
     var etaLab=kid?kid.etaLabel:'귀가 예정';
+    var etaHtml=(auto&&!eta)?'':'<div class="s-eta"><b>'+esc(eta||'—')+'</b><span>'+esc(etaLab)+'</span></div>';
     return '<div class="s-who" data-act="status" data-id="'+m.id+'">'+
       '<div class="s-av" style="background:'+m.color+'">'+esc(m.short)+'</div>'+
-      '<div class="s-tx"><b>'+esc(m.name)+(kid?' <span class="auto">자동</span>':'')+'</b><span>'+esc(main)+(sub?' · '+esc(sub):'')+'</span></div>'+
-      '<div class="s-eta"><b>'+esc(eta||'—')+'</b><span>'+esc(etaLab)+'</span></div></div>';
+      '<div class="s-tx"><b>'+esc(m.name)+((kid||auto)?' <span class="auto">자동</span>':'')+'</b><span>'+esc(main)+(sub?' · '+esc(sub):'')+'</span></div>'+
+      etaHtml+'</div>';
   }).join('');
   $('#cStatus').innerHTML='<div class="ch"><div class="ic">📍</div><b>지금 뭐 하는 중</b><div class="tag"><i class="dot"></i>실시간</div></div>'+rows+
     '<div class="schedlink" data-href="tt" data-act="tt-view">아이 학교·학원 전체 일정 보기 ›</div>';
@@ -1101,11 +1188,12 @@ function sheetHead(title){
 /* ---------- 모달들 ---------- */
 function mStatus(id){
   var m=member(id), st=(S.status||{})[id]||{};
+  var auto=(st.text==null||st.text===''||isHomeAuto(st.text));
   openSheet(sheetHead(m.name+' · 지금 상태')+
-    '<div class="field"><label>지금 어디서 뭐 하는 중?</label><input id="stText" value="'+esc(st.text||'')+'" placeholder="예: 회사 · 회의 중 / 집 · 저녁 준비"></div>'+
+    '<div class="field"><label>지금 어디서 뭐 하는 중?</label><input id="stText" value="'+esc(auto?homeText():(st.text||''))+'" placeholder="예: 회사 · 회의 중 / 집 · 아침 준비"></div>'+
     '<div class="field"><label>귀가 예정 시각</label><input id="stEta" type="time" value="'+esc(st.eta||'')+'"></div>'+
     '<div class="footrow"><button class="ghost" data-act="sheet-close">취소</button><button class="prim" data-act="status-save" data-id="'+id+'">저장</button></div>'+
-    '<div style="margin-top:10px;font-size:11px;color:var(--ink3)">'+(S.device?('마지막 수정 · '+esc(S.device)):'')+'</div>');
+    '<div class="sheetnote">집에 있는 시간대는 비워두면 시각에 맞춰 자동으로 바뀝니다'+(S.device?(' · '+esc(S.device)+'에서 마지막 수정'):'')+'</div>');
 }
 function mDday(id){
   var d=null, isSeed=false;
@@ -1615,6 +1703,14 @@ function uploadMedia(key,label){
 setInterval(function(){
   renderHeader();
   if($('#saver').classList.contains('on')) paintSaver();
+  /* 시간대가 바뀌면(아이 일정·집 상태 문구) 상태 카드를 다시 그린다 */
+  try{
+    if(DATA&&S){
+      var k=kidText(), sig=homeText()+'|'+k.text+'|'+k.detail+'|'+k.eta;
+      if(window.__stSig&&window.__stSig!==sig){window.__stSig=sig;renderStatus()}
+      else if(!window.__stSig){window.__stSig=sig}
+    }
+  }catch(e){}
 },30000);
 setInterval(function(){
   var n=themeNow();
