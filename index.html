@@ -511,7 +511,7 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
 <div class="lock" id="lock">
   <div class="lockcard">
     <div class="locklogo">🏠</div>
-    <div class="lockttl">위례 우리집</div>
+    <div class="lockttl">우리 가족</div>
     <div class="locksub" id="lockSub">가족 대시보드 · 비밀번호를 입력하면 열립니다</div>
     <input id="pinInput" class="pininput" type="tel" inputmode="numeric" autocomplete="off" maxlength="12"
            pattern="[0-9]*" placeholder="•••••" aria-label="비밀번호">
@@ -547,7 +547,7 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
   <header class="hdr">
     <div class="brand">
       <div class="logo">🏠</div>
-      <div><b>위례 우리집</b><span>가족 대시보드</span></div>
+      <div><b>우리 가족</b><span>가족 대시보드</span></div>
     </div>
     <div class="clock"><b id="clockT">--:--</b><span id="clockD">—</span></div>
     <div class="hdr-right">
@@ -590,7 +590,7 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
   <nav class="tabbar" id="tabbar">
     <a href="#" class="on" data-act="jump" data-to="grid"><i>🏠</i>오늘</a>
     <a href="#" data-act="jump" data-to="cCal"><i>🗓️</i>일정</a>
-    <a href="#" data-act="jump" data-to="cRt"><i>🎒</i>숲이</a>
+    <a href="#" data-act="jump" data-to="cRt"><i>🎒</i>아이</a>
     <a href="#" data-act="jump" data-to="cStk"><i>⭐</i>보상</a>
     <a href="#" data-act="jump" data-to="cLib"><i>📚</i>도서관</a>
   </nav>
@@ -690,11 +690,12 @@ function themeNow(){
   return S.nightAuto!==false && isNight();
 }
 
-/* ---------- 숲이 실시간 스케줄 ---------- */
+/* ---------- 아이 실시간 스케줄 ---------- */
 var STD_PT=[['09:00','09:40'],['09:50','10:30'],['10:40','11:20'],['11:30','12:10'],['13:00','13:40'],['13:50','14:30'],['14:40','15:20']];
 function mins(s){var a=String(s).split(':');return (+a[0]||0)*60+(+a[1]||0)}
 function nowM(){var d=new Date();return d.getHours()*60+d.getMinutes()}
 function hm(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+function schoolName(){return (DATA.school&&DATA.school.name)||'학교'}
 function schoolFor(dateStr){
   var sp=DATA.schoolPlan; if(!sp) return null;
   return (sp.days||[]).filter(function(d){return d.date===dateStr})[0]||null;
@@ -714,19 +715,19 @@ function kidTimeline(dateStr){
   var d=dt(dateStr), dow=d.getDay(), out=[];
   var sd=schoolFor(dateStr);
   if(dow>=1&&dow<=5){
-    out.push({start:'08:50',end:'09:00',place:'위례한빛초',label:'등교',kind:'school'});
+    out.push({start:'08:50',end:'09:00',place:schoolName(),label:'등교',kind:'school'});
     var pt=(DATA.school&&DATA.school.periodTimes)||STD_PT;
     for(var i=0;i<pt.length;i++){
       var per=sd?sd.periods.filter(function(p){return p.p===i+1})[0]:null;
-      out.push({start:pt[i][0],end:pt[i][1],place:'위례한빛초',label:(i+1)+'교시'+(per?' · '+per.s:''),detail:per?per.d:'',kind:'school',p:i+1});
+      out.push({start:pt[i][0],end:pt[i][1],place:schoolName(),label:(i+1)+'교시'+(per?' · '+per.s:''),detail:per?per.d:'',kind:'school',p:i+1});
     }
     var lc=(DATA.school&&DATA.school.lunch)||['12:10','13:00'];
-    out.push({start:lc[0],end:lc[1],place:'위례한빛초',label:'점심시간',detail:'급식',kind:'lunch'});
+    out.push({start:lc[0],end:lc[1],place:schoolName(),label:'점심시간',detail:'급식',kind:'lunch'});
   }
   ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
     var e=it.end||hm(mins(it.time)+60);
     var det='';
-    if(it.title.indexOf('위블리스')>=0){var wb=weblisFor(dateStr);if(wb)det=wb.cells.map(function(c){return c.row+' '+c.text}).join(' · ')}
+    if(it.subject==='weblis'){var wb=weblisFor(dateStr);if(wb)det=wb.cells.map(function(c){return c.row+' '+c.text}).join(' · ')}
     out.push({start:it.time,end:e,place:it.title,label:it.title,detail:det,kind:'acad'});
   });
   return out.sort(function(a,b){return mins(a.start)-mins(b.start)});
@@ -776,7 +777,7 @@ function renderStatus(){
       '<div class="s-eta"><b>'+esc(eta||'—')+'</b><span>'+esc(etaLab)+'</span></div></div>';
   }).join('');
   $('#cStatus').innerHTML='<div class="ch"><div class="ic">📍</div><b>지금 뭐 하는 중</b><div class="tag"><i class="dot"></i>실시간</div></div>'+rows+
-    '<div class="schedlink" data-href="tt" data-act="tt-view">숲이 학교·위블리스 전체 일정 보기 ›</div>';
+    '<div class="schedlink" data-href="tt" data-act="tt-view">아이 학교·학원 전체 일정 보기 ›</div>';
 }
 
 /* ---------- 렌더: 날씨 ---------- */
@@ -807,7 +808,7 @@ function renderWx(){
   else if(tmMin!=null&&tmMin<=8) wear='🧥 내일 아침 <b>'+tmMin+'°</b> — 두꺼운 외투 + 목도리';
   else if(tmMin!=null&&tmMin<=13) wear='🧥 내일 아침 <b>'+tmMin+'°</b> — 겉옷 챙기기';
   else wear='👕 내일 아침 <b>'+(tmMin==null?'—':tmMin+'°')+'</b> — 가벼운 겉옷이면 충분';
-  $('#cWx').innerHTML='<div class="ch"><div class="ic">🌤️</div><b>오늘 날씨 · 위례</b><div class="tag">'+esc(w.place||'성남 수정구')+'</div></div>'+
+  $('#cWx').innerHTML='<div class="ch"><div class="ic">🌤️</div><b>오늘 날씨</b><div class="tag">'+esc(w.place||'우리 동네')+'</div></div>'+
     '<div class="wx"><div class="em">'+now[0]+'</div><div class="big">'+Math.round(w.nowTemp)+'<sup>°</sup></div>'+
     '<div class="sub">'+now[1]+'<br>최저 <b>'+Math.round(w.min)+'°</b> / 최고 <b>'+Math.round(w.max)+'°</b></div></div>'+
     '<div class="chips">'+gradeChip(w.pm10Grade,'미세먼지')+gradeChip(w.pm25Grade,'초미세')+'<span class="chip gray">비 '+w.precip+'%</span></div>'+
@@ -841,7 +842,7 @@ function renderLib(){
     var col=r.tone==='red'?'var(--red)':'var(--amber)';
     return '<div class="lib-r"><i class="b" style="background:'+col+'"></i><div class="t">'+esc(r.title)+' · '+esc(r.who)+'</div><div class="d" style="color:'+(r.tone==='red'?'#D92D20':'')+'">'+esc(r.label||r.due)+'</div></div>';
   }).join('');
-  $('#cLib').innerHTML='<div class="ch"><div class="ic">📚</div><b>도서관</b><div class="tag btn" data-act="lib">위례 3곳 ›</div></div>'+
+  $('#cLib').innerHTML='<div class="ch"><div class="ic">📚</div><b>도서관</b><div class="tag btn" data-act="lib">도서관 3곳 ›</div></div>'+
     '<div class="lib-n"><div class="'+(l.today?'crit':'')+'"><b>'+l.today+'</b><span>오늘 만기</span></div>'+
     '<div><b>'+l.pickup+'</b><span>수령 대기</span></div><div><b>'+l.soon+'</b><span>반납 임박</span></div></div>'+
     (rows||'<div class="empty">반납할 책이 없어요</div>')+
@@ -936,14 +937,14 @@ function renderTt(){
   var nowP=(dow===new Date().getDay())?((kidNow().cur||{}).p||0):0;
   if(pd){
     var pt=sp.periodTimes||STD_PT;
-    schoolRow='<div class="tt"><div class="h">08:50</div><div class="n">등교 <span>· '+esc(sp.name||'위례한빛초')+'</span><span class="nowchip">'+(nowP===0&&isNow('08:50','09:00')?'지금':'')+'</span></div><div class="k school">학교</div></div>';
+    schoolRow='<div class="tt"><div class="h">08:50</div><div class="n">등교 <span>· '+esc(sp.name||schoolName())+'</span><span class="nowchip">'+(nowP===0&&isNow('08:50','09:00')?'지금':'')+'</span></div><div class="k school">학교</div></div>';
     pd.periods.forEach(function(p){
       var tm=pt[p.p-1]||['',''];
       var isNow=(nowP===p.p);
       schoolRow+='<div class="tt'+(isNow?' now':'')+'"><div class="h">'+tm[0]+'</div><div class="n">'+p.p+'교시 '+esc(p.s)+' <span>· '+esc(p.d)+'</span></div><div class="k school">'+tm[1]+'</div></div>';
     });
   } else if(dow>=1&&dow<=5){
-    schoolRow='<div class="tt"><div class="h">08:50</div><div class="n">등교 <span>· '+esc(sp.gradeClass||'3학년 5반')+'</span></div><div class="k school">학교</div></div>'+
+    schoolRow='<div class="tt"><div class="h">08:50</div><div class="n">등교 <span>· '+esc(sp.gradeClass||'학급')+'</span></div><div class="k school">학교</div></div>'+
       '<div class="tt"><div class="h">09:00</div><div class="n">수업 <span>· 이번 주 주간학습안내 미등록</span></div><div class="k school">학교</div></div>';
   }
   items.forEach(function(it){
@@ -956,9 +957,9 @@ function renderTt(){
   var nowline=kn.cur?('<div class="nowline"><b>지금</b><span>'+esc(kn.cur.place+(kn.cur.kind==='school'?' '+kn.cur.label:''))+'</span><i>'+esc(kn.cur.end)+'까지</i></div>')
     :(kn.next?('<div class="nowline home"><b>다음</b><span>'+esc((kn.next.tomorrow?'내일 ':'')+kn.next.start+' '+kn.next.place)+'</span><i>'+esc(kn.next.label)+'</i></div>'):'');
   var wb=weblisFor(ymd(today()));
-  var wbBlock=(dow===new Date().getDay()&&wb&&items.some(function(it){return it.title.indexOf('위블리스')>=0}))?
-    '<div class="wbtoday"><b>위블리스 오늘</b>'+wb.cells.map(function(c){return '<span><i>'+esc(c.row)+'</i>'+esc(c.text)+'</span>'}).join('')+'</div>':'';
-  $('#cTt').innerHTML='<div class="ch"><div class="ic">🎒</div><b>숲이 시간표</b><div class="tag btn" data-act="tt-view">전체 일정 ›</div></div>'+nowline+wbBlock+
+  var wbBlock=(dow===new Date().getDay()&&wb&&items.some(function(it){return it.subject==='weblis'}))?
+    '<div class="wbtoday"><b>'+esc((DATA.weblis&&DATA.weblis.short)||'학원')+' 오늘</b>'+wb.cells.map(function(c){return '<span><i>'+esc(c.row)+'</i>'+esc(c.text)+'</span>'}).join('')+'</div>':'';
+  $('#cTt').innerHTML='<div class="ch"><div class="ic">🎒</div><b>아이 시간표</b><div class="tag btn" data-act="tt-view">전체 일정 ›</div></div>'+nowline+wbBlock+
     '<div class="wk">'+[1,2,3,4,5,6].map(function(x){return '<i class="'+(x===dow?'on':'')+'" data-act="tt-day" data-dow="'+x+'">'+names[x]+'</i>'}).join('')+'</div>'+
     schoolRow+rows+
     ((sp.book)?'<div class="prep"><em>이번 주 책</em><i>'+esc(sp.book)+'</i><i>12/4 독서골든벨</i></div>':'')+
@@ -1010,7 +1011,7 @@ function renderRt(){
   var m=(S.routine&&S.routine.morning)||[], a=(S.routine&&S.routine.after)||[];
   var md=m.filter(function(x){return x.done}).length, ad=a.filter(function(x){return x.done}).length;
   var list=routineList(), done=list.filter(function(x){return x.done}).length;
-  $('#cRt').innerHTML='<div class="ch"><div class="ic">🪥</div><b>숲이 루틴</b><div class="tag">오늘 '+(md+ad)+' / '+(m.length+a.length)+'</div></div>'+
+  $('#cRt').innerHTML='<div class="ch"><div class="ic">🪥</div><b>아이 루틴</b><div class="tag">오늘 '+(md+ad)+' / '+(m.length+a.length)+'</div></div>'+
     '<div class="rt-tabs"><div class="rt-t '+(RTTAB==='morning'?'on':'')+'" data-act="rt-tab" data-tab="morning">등교 '+(md===m.length?'✓ ':'')+md+'/'+m.length+'</div>'+
     '<div class="rt-t '+(RTTAB==='after'?'on':'')+'" data-act="rt-tab" data-tab="after">하교 '+(ad===a.length?'✓ ':'')+ad+'/'+a.length+'</div></div>'+
     list.map(function(x){
@@ -1223,7 +1224,7 @@ function schoolTable(){
       return '<td'+(on?' class="now"':'')+'><b>'+esc(it.s)+'</b><span class="sub">'+esc(it.d)+(it.pg?' · '+esc(it.pg):'')+'</span></td>';
     }).join('')+'</tr>';
   }
-  return '<div class="tbl"><div style="font-weight:800;margin-bottom:2px">'+esc(sp.name||'위례한빛초')+' '+esc(sp.gradeClass)+' · '+(sp.weekNo||'')+'</div>'+
+  return '<div class="tbl"><div style="font-weight:800;margin-bottom:2px">'+esc(sp.name||schoolName())+' '+esc(sp.gradeClass)+' · '+(sp.weekNo||'')+'</div>'+
     '<div style="font-size:11.5px;color:#667085;margin-bottom:7px">'+esc(sp.from)+' ~ '+esc(sp.to)+' · 지금 시간 교시는 주황색으로 표시</div>'+
     '<table>'+head+rows+'</table>'+
     '<div style="margin-top:8px;font-size:12px;line-height:1.6"><b>이번 주 읽을 책</b> · '+esc(sp.book||'')+'<br>'+
@@ -1527,9 +1528,9 @@ document.addEventListener('click',function(e){
     }
     case 'tt-day': TTPICK=+el.getAttribute('data-dow'); renderTt(); break;
     case 'tt-view': {
-      var tabs=['이번 주 학교','위블리스 12월','원본 이미지'];
+      var tabs=['이번 주 학교','학원 12월','원본 이미지'];
       VIEWTAB=0;
-      openViewer('숲이 전체 일정','학교 · 학원 · 12월 커리큘럼',tabs,function(i){
+      openViewer('아이 전체 일정','학교 · 학원 · 12월 커리큘럼',tabs,function(i){
         if(i===0) return schoolTable();
         if(i===1) return (DATA.weblis.weeks||[]).map(function(_,wi){return weblisTable(wi)}).join('')+
           '<div class="vnote">'+(DATA.weblis.events||[]).map(function(e){return esc(e.date)+' · '+esc(e.label)}).join('<br>')+'</div>';
