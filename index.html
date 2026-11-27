@@ -1623,7 +1623,8 @@ window.FamUI={
   mount:function(data,state){DATA=data;S=state;TTPICK=null;try{renderAll()}catch(e){console.error('renderAll',e)}},
   refresh:function(state){S=state;try{renderAll()}catch(e){console.error('renderAll',e)}},
   data:function(){return DATA},
-  state:function(){return S}
+  state:function(){return S},
+  _t:timer
 };
 window.FamToast=toast;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){renderHeader()});
