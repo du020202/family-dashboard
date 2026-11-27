@@ -236,17 +236,6 @@ html[data-theme="dark"] .rt .ck{border-color:#3D4B63}
 .rt.done .ck{background:var(--green);border-color:var(--green);color:#fff}
 .rt span{font-size:12px;font-weight:700;letter-spacing:-.03em}
 .rt.done span{color:var(--ink3);text-decoration:line-through}
-.rt .pt{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--amber);background:var(--amber-t);padding:2px 5px;border-radius:5px}
-/* sticker */
-.stk{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-.stk i{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--soft);font-style:normal}
-.stk i.f{background:#FFF7E6;box-shadow:inset 0 0 0 1px #FDE3B0}
-html[data-theme="dark"] .stk i.f{background:#3A2C15;box-shadow:inset 0 0 0 1px #6B5220}
-.goal{margin-top:6px;display:flex;align-items:center;gap:7px}
-.goal .bar{height:5px}
-.goal .bar i{background:linear-gradient(90deg,#FBBF24,#F59E0B)}
-.goal span{font-size:10px;font-weight:800;color:#B45309;white-space:nowrap}
-.goal .ex{font-size:9.5px;font-weight:800;color:#fff;background:#F59E0B;border-radius:5px;padding:3px 7px;flex:0 0 auto}
 /* timer */
 .tm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tm .num{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1}
@@ -261,6 +250,8 @@ html[data-theme="dark"] .stk i.f{background:#3A2C15;box-shadow:inset 0 0 0 1px #
 .mem p{font-size:11.5px;font-weight:700;letter-spacing:-.03em;line-height:1.3;color:var(--ink2);padding-right:14px}
 .mem .x{position:absolute;right:5px;top:4px;font-size:10px;color:var(--ink3);opacity:.6}
 .mem.add{background:transparent;border:1.3px dashed var(--line);color:var(--ink3);text-align:center;font-size:10.5px;font-weight:800;padding:5px;cursor:pointer}
+/* 오른쪽 열: 스티커 보상판을 빼고 남는 높이는 메시지 보드가 채운다(작성 줄은 아래 고정) */
+@media (min-width:901px){.memo{flex:1 1 auto;display:flex;flex-direction:column}.memo .mem.add{margin-top:auto}}
 .lt{display:flex;align-items:center;gap:9px;background:var(--soft);border:1.3px dashed var(--line);border-radius:10px;padding:5px 9px;cursor:pointer}
 .lt .hand{font-family:'Nanum Pen Script',cursive;font-size:15px;color:#8A6D3B;line-height:1.15;flex:1;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-theme="dark"] .lt .hand{color:#E8C48A}
@@ -455,11 +446,6 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
   .rt span{font-size:17.5px}
   .rt-t{font-size:14.5px;padding:9px 0;border-radius:10px}
   .rt-tabs{gap:7px;margin-bottom:11px}
-  .rt .pt{font-size:12.5px;padding:3px 7px}
-  .stk{gap:8px}
-  .stk i{font-size:18px}
-  .goal span{font-size:13px}
-  .goal .ex{font-size:12.5px;padding:4px 9px;border-radius:6px}
   .tm .num{font-size:46px}
   .tm .num small{font-size:13px}
   .tm .btns b{font-size:14.5px;padding:10px 13px;border-radius:10px}
@@ -487,8 +473,8 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
   .empty{font-size:14px}
   /* order */
   .status{order:1}.wx-c{order:2}.dday{order:3}.cal-c{order:4}.routine{order:5}
-  .tt-c{order:6}.meal-c{order:7}.todo-c{order:8}.lib{order:9}.stk-c{order:10}
-  .timer{order:11}.memo{order:12}.letter{order:13}.photo{order:14}
+  .tt-c{order:6}.meal-c{order:7}.todo-c{order:8}.lib{order:9}
+  .timer{order:10}.memo{order:11}.letter{order:12}.photo{order:13}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:78px;background:var(--card);
     border-top:1px solid var(--line);z-index:30;padding:8px 4px calc(8px + env(safe-area-inset-bottom));
     box-shadow:0 -6px 20px -12px rgba(16,24,40,.25)}
@@ -583,6 +569,12 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
     background:#0F172A;color:#fff;opacity:0;transition:.2s;pointer-events:none;text-align:center}
   .syncpill2.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .syncpill2.bad{background:#7F1D1D}
+  /* ================= 아이 태블릿 모드(data-role=kid) =================
+     설정·잠금 버튼은 아예 보이지 않는다. 나머지 화면·기능은 그대로. */
+  html[data-role="kid"] #syncBtn,
+  html[data-role="kid"] #lockBtn{display:none!important}
+  html[data-role="kid"] #setSheet{display:none!important}
+  .brand{cursor:default;-webkit-user-select:none;user-select:none}
 
 </style>
 </head>
@@ -618,6 +610,8 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
     <a class="hint2" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
     <div class="row2"><button id="pushNow2" class="prim2">지금 저장</button><button id="pullNow2" class="ghost2">새로 받기</button></div>
     <div class="row2"><button id="lockNow2" class="ghost2">🔒 잠그기</button><button id="wipeLocal2" class="ghost2">이 기기 기억 지우기</button></div>
+    <p class="hint2">아이 태블릿 모드로 돌아가려면 이 화면을 닫고 왼쪽 위 <b>우리 가족</b>을 5번 두드린 뒤,
+      잠금 화면에서 아이 비밀번호를 입력하세요. (그 모드에서는 설정·잠금 버튼이 보이지 않습니다)</p>
     <p class="hint2" id="deviceHint2"></p>
   </div>
 </div>
@@ -660,7 +654,6 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
     <!-- RIGHT -->
     <section class="col">
       <div class="card routine" id="cRt"></div>
-      <div class="card stk-c" id="cStk"></div>
       <div class="card timer" id="cTimer"></div>
       <div class="card memo" id="cMemo"></div>
       <div class="card letter" id="cLetter"></div>
@@ -671,7 +664,6 @@ html[data-theme="dark"] .lt .hand{color:#E8C48A}
     <a href="#" class="on" data-act="jump" data-to="grid"><i>🏠</i>오늘</a>
     <a href="#" data-act="jump" data-to="cCal"><i>🗓️</i>일정</a>
     <a href="#" data-act="jump" data-to="cRt"><i>🎒</i>아이</a>
-    <a href="#" data-act="jump" data-to="cStk"><i>⭐</i>보상</a>
     <a href="#" data-act="jump" data-to="cLib"><i>📚</i>도서관</a>
   </nav>
 </div>
@@ -742,11 +734,6 @@ function deviceName(){
 
 /* ---------- 상태 ---------- */
 function state(){return S}
-function addSticker(n,why){
-  S.stickers=Math.max(0,(S.stickers||0)+n);
-  S.stickerLog=(S.stickerLog||[]).concat([{at:new Date().toISOString(),n:n,why:why||''}]).slice(-60);
-  toast(n>0?('스티커 +'+n+' ⭐'):('스티커 '+n));
-}
 
 /* ---------- 렌더: 헤더 ---------- */
 function renderHeader(){
@@ -1115,24 +1102,8 @@ function renderRt(){
     '<div class="rt-tabs"><div class="rt-t '+(RTTAB==='morning'?'on':'')+'" data-act="rt-tab" data-tab="morning">등교 '+(md===m.length?'✓ ':'')+md+'/'+m.length+'</div>'+
     '<div class="rt-t '+(RTTAB==='after'?'on':'')+'" data-act="rt-tab" data-tab="after">하교 '+(ad===a.length?'✓ ':'')+ad+'/'+a.length+'</div></div>'+
     list.map(function(x){
-      return '<div class="rt '+(x.done?'done':'')+'" data-act="routine" data-id="'+x.id+'"><div class="ck">✓</div><span>'+esc(x.text)+'</span>'+(x.star?'<div class="pt">+'+x.star+' ⭐</div>':'')+'</div>';
+      return '<div class="rt '+(x.done?'done':'')+'" data-act="routine" data-id="'+x.id+'"><div class="ck">✓</div><span>'+esc(x.text)+'</span></div>';
     }).join('');
-}
-
-/* ---------- 렌더: 스티커 ---------- */
-function rewardNext(){
-  var rs=(S.rewards||[]).slice().sort(function(a,b){return a.cost-b.cost});
-  return rs.filter(function(r){return r.cost>(S.stickers||0)})[0]||rs[rs.length-1]||{label:'아이스크림',emoji:'🍦',cost:20};
-}
-function renderStk(){
-  var n=S.stickers||0, total=Math.max(24,Math.ceil((n+4)/8)*8), next=rewardNext();
-  var cells='';
-  for(var i=0;i<total;i++) cells+='<i class="'+(i<n?'f':'')+'">'+(i<n?(i%4===2?'🌟':'⭐'):'·')+'</i>';
-  var pct=Math.min(100,Math.round(n/next.cost*100));
-  $('#cStk').innerHTML='<div class="ch"><div class="ic">⭐</div><b>스티커 보상판</b><div class="tag">모두 '+n+'개</div></div>'+
-    '<div class="stk">'+cells+'</div>'+
-    '<div class="goal"><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+n+' / '+next.cost+' → '+esc(next.label)+' '+esc(next.emoji)+'</span><b class="ex" data-act="stk">교환</b></div>'+
-    '<div class="rowbtns"><button data-act="stk-add">＋ 스티커 주기</button><button data-act="stk">보상 교환</button></div>';
 }
 
 /* ---------- 렌더: 타이머 ---------- */
@@ -1171,7 +1142,7 @@ function renderLetter(){
 function renderAll(){
   if(!DATA||!S) return;
   renderHeader();renderStatus();renderWx();renderDday();renderLib();renderPhoto();
-  renderCal();renderTt();renderMeal();renderTodo();renderRt();renderStk();renderTimer();renderMemo();renderLetter();
+  renderCal();renderTt();renderMeal();renderTodo();renderRt();renderTimer();renderMemo();renderLetter();
   if($('#saver').classList.contains('on')) paintSaver();
 }
 
@@ -1235,20 +1206,6 @@ function mMsg(){
     '<div class="field"><label>메시지</label><textarea id="msgText" placeholder="짧고 따뜻하게 :)"></textarea></div>'+
     '<div class="footrow"><button class="ghost" data-act="sheet-close">취소</button><button class="prim" data-act="msg-save">남기기</button></div>');
   setTimeout(function(){var t=$('#msgText');if(t)t.focus()},80);
-}
-function mStk(){
-  var n=S.stickers||0;
-  var rewards=(S.rewards||[]).map(function(r){
-    var ok=n>=r.cost;
-    return '<div class="listrow"><span>'+esc(r.emoji)+'</span><span class="g">'+esc(r.label)+'</span><span class="d">'+r.cost+'개</span>'+
-      '<button class="mini" data-act="reward-take" data-id="'+r.id+'" '+(ok?'':'disabled style="opacity:.45"')+'>교환</button></div>';
-  }).join('');
-  openSheet(sheetHead('스티커 · 보상')+
-    '<div style="font-size:13px;font-weight:700;margin-bottom:8px">지금 <b style="color:var(--amber)">'+n+'개 ⭐</b></div>'+
-    '<div class="seg"><button data-act="stk-plus" data-n="1">+1</button><button data-act="stk-plus" data-n="3">+3</button><button data-act="stk-plus" data-n="5">+5</button><button data-act="stk-minus" data-n="1">−1</button></div>'+
-    rewards+
-    '<div class="field" style="margin-top:12px"><label>보상 추가</label><div class="linerow"><input id="rwLabel" placeholder="예: 보드게임"><input id="rwCost" type="number" inputmode="numeric" value="30" style="max-width:90px"><button class="prim" data-act="reward-add" style="flex:0 0 auto">추가</button></div></div>'+
-    '<div class="footrow"><button class="ghost" data-act="sheet-close">닫기</button></div>');
 }
 function mCalAdd(dateStr){
   var opts=(DATA.family||[]).map(function(m){return '<option value="'+m.id+'">'+esc(m.role)+'</option>'}).join('')+'<option value="fam">온 가족</option>';
@@ -1423,7 +1380,6 @@ function saveLetter(){
   var to=($('#ltTo')||{}).value||'fam';
   var text=($('#ltText')||{}).value||'';
   S.letters=(S.letters||[]).concat([{id:uid(),to:to,from:'숲',text:text,img:img,at:new Date().toISOString()}]);
-  addSticker(1,'편지 쓰기');
   save(); closeSheet(); toast('편지를 보냈어요 💌');
 }
 function letterInbox(){
@@ -1558,28 +1514,7 @@ document.addEventListener('click',function(e){
       list.forEach(function(x){if(x.id===id)item=x});
       if(!item) break;
       item.done=!item.done;
-      if(item.done&&item.star) addSticker(item.star,'루틴: '+item.text);
-      if(!item.done&&item.star&&(S.stickers||0)>0) addSticker(-item.star,'루틴 취소');
-      save({quiet:true}); renderRt(); renderStk(); break;
-    }
-    case 'stk': mStk(); break;
-    case 'stk-add': mStk(); break;
-    case 'stk-plus': addSticker(+el.getAttribute('data-n'),'직접 적립'); save(); break;
-    case 'stk-minus': addSticker(-(+el.getAttribute('data-n')),'직접 차감'); save(); break;
-    case 'reward-add': {
-      var lab=$('#rwLabel').value.trim(), cost=+$('#rwCost').value||20;
-      if(!lab) break;
-      S.rewards=(S.rewards||[]).concat([{id:uid(),emoji:'🎁',label:lab,cost:cost}]);
-      save(); mStk(); break;
-    }
-    case 'reward-take': {
-      var r=null;(S.rewards||[]).forEach(function(x){if(x.id===id)r=x});
-      if(!r) break;
-      if((S.stickers||0)<r.cost){toast('스티커가 모자라요');break}
-      if(!confirm(r.label+' 교환할까요? ('+r.cost+'개 사용)')) break;
-      addSticker(-r.cost,'보상 교환: '+r.label);
-      save(); mStk(); toast(r.label+' 교환 완료!');
-      break;
+      save({quiet:true}); renderRt(); break;
     }
     case 'timer-preset': {
       timer.min=+el.getAttribute('data-min'); timer.left=timer.min*60; timerStop(); renderTimer(); break;
@@ -1735,15 +1670,17 @@ else renderHeader();
 </script>
 
 <script>
-/* ============ 잠금 · 복호화 · 다기기 동기화 ============ */
+/* ============ 잠금 · 복호화 · 다기기 동기화 ============
+   key.enc.json 의 슬롯(부모용 / 아이 태블릿용)으로 마스터키를 풀고,
+   데이터 3종은 그 마스터키로만 복호화한다. 저장소에는 PIN도 평문도 없다. */
 (function(){
   "use strict";
   var REPO='du020202/family-dashboard', BRANCH='main';
-  var DATA_PATH='data.enc.json', STATE_PATH='state.enc.json', MEDIA_PATH='media.enc.json';
-  var ITER=100000, PINLEN=5;
-  var K_PIN='fd.pin', K_REM='fd.remember', K_PAT='fd.pat', K_STATE='fd.state', K_AT='fd.localAt', K_SYNC='fd.syncedAt';
+  var DATA_PATH='data.enc.json', STATE_PATH='state.enc.json', MEDIA_PATH='media.enc.json', KEY_PATH='key.enc.json';
+  var ITER=100000;
+  var K_PIN='fd.pin', K_REM='fd.remember', K_PAT='fd.pat', K_STATE='fd.state', K_AT='fd.localAt', K_SYNC='fd.syncedAt', K_ROLE='fd.role';
   var $=function(id){return document.getElementById(id)};
-  var S={pin:null,mounted:false,fails:0,lockUntil:0};
+  var S={mk:null,role:null,mounted:false,fails:0,lockUntil:0,seq:0};
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -1759,24 +1696,45 @@ else renderHeader();
   function utf8(s){return new TextEncoder().encode(s)}
   function unutf8(b){return new TextDecoder().decode(b)}
 
-  /* ---- AES-GCM (PBKDF2 100k) ---- */
+  /* ---- AES-GCM 256 / PBKDF2 100k ---- */
   function hasCrypto(){return !!(window.crypto&&window.crypto.subtle&&window.crypto.subtle.importKey&&window.isSecureContext!==false)}
   function derive(pin,salt){
     return crypto.subtle.importKey('raw',utf8(pin),{name:'PBKDF2'},false,['deriveKey']).then(function(k){
       return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITER,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
     });
   }
-  function decEnv(env,pin){
-    if(!env||!env.salt||!env.iv||!env.ct) return Promise.reject(new Error('형식이 맞지 않습니다'));
-    return derive(pin,b64ToBuf(env.salt)).then(function(k){
-      return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(env.iv))},k,b64ToBuf(env.ct));
-    }).then(function(pt){return JSON.parse(unutf8(pt))});
+  function importMk(buf){return crypto.subtle.importKey('raw',new Uint8Array(buf),{name:'AES-GCM'},false,['encrypt','decrypt'])}
+  /* 마스터키로 암호화된 데이터 봉투 */
+  function decEnv(env,key){
+    if(!env||!env.iv||!env.ct) return Promise.reject(new Error('형식이 맞지 않습니다'));
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(env.iv))},key,b64ToBuf(env.ct))
+      .then(function(pt){return JSON.parse(unutf8(pt))});
   }
-  function encJson(obj,pin){
-    var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
-    return derive(pin,salt.buffer).then(function(k){
-      return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,utf8(JSON.stringify(obj)));
-    }).then(function(ct){return {v:1,salt:abToB64(salt.buffer),iv:abToB64(iv.buffer),ct:abToB64(ct)}});
+  function encJson(obj,key){
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,utf8(JSON.stringify(obj)))
+      .then(function(ct){return {v:2,iv:abToB64(iv.buffer),ct:abToB64(ct)}});
+  }
+  /* 키 슬롯 하나: PIN → PBKDF2 → 슬롯 풀기 → 마스터키 + 역할 */
+  function openSlot(slot,pin){
+    if(!slot||!slot.salt||!slot.iv||!slot.ct) return Promise.reject(new Error('slot'));
+    return derive(pin,b64ToBuf(slot.salt)).then(function(k){
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(slot.iv))},k,b64ToBuf(slot.ct));
+    }).then(function(pt){
+      var o=JSON.parse(unutf8(pt));
+      return importMk(b64ToBuf(o.mk)).then(function(key){return {key:key,role:o.role||slot.role||'parent'}});
+    });
+  }
+  function openAnySlot(kj,pin){
+    var slots=(kj&&kj.slots)||[];
+    var p=Promise.resolve(null);
+    slots.forEach(function(slot){
+      p=p.then(function(found){
+        if(found) return found;
+        return openSlot(slot,pin).then(function(v){return v},function(){return null});
+      });
+    });
+    return p;
   }
 
   /* ---- fetch ---- */
@@ -1790,8 +1748,7 @@ else renderHeader();
   /* ---- 기본 상태 (state.enc.json 이 없을 때) ---- */
   function defaultState(){
     return {v:1,updatedAt:new Date().toISOString(),device:'새 기기',theme:null,nightAuto:true,
-      todos:{mom:[],dad:[],kid:[]},routine:{morning:[],after:[]},stickers:0,stickerLog:[],rewards:[
-        {id:'w1',emoji:'🍦',label:'아이스크림',cost:20},{id:'w2',emoji:'🎬',label:'영화 보기',cost:40}],
+      todos:{mom:[],dad:[],kid:[]},routine:{morning:[],after:[]},
       messages:[],letters:[],status:{},events:[],hidden:[],ddays:[],ddaysHidden:[],photos:[],
       dinner:'',snack:'',prep:[],timetableImg:null,mealImg:null};
   }
@@ -1809,7 +1766,7 @@ else renderHeader();
     });
   }
   function pushState(){
-    if(!S.pin||!state) return Promise.resolve(false);
+    if(!S.mk||!state) return Promise.resolve(false);
     if(!getPat()){syncState('토큰 없음 — 지금은 이 기기에만 저장됩니다',true);return Promise.resolve(false)}
     var env, content;
     var body=JSON.parse(JSON.stringify(state));
@@ -1817,7 +1774,7 @@ else renderHeader();
     body.device=state.device||deviceName();
     state.updatedAt=body.updatedAt;
     pill('저장 중…');
-    return encJson(body,S.pin).then(function(e){
+    return encJson(body,S.mk).then(function(e){
       env=e; content=abToB64(utf8(JSON.stringify(env)));
       return ghSha(STATE_PATH);
     }).then(function(sha){
@@ -1853,8 +1810,8 @@ else renderHeader();
     pushState().then(function(){pushBusy=false;if(pushNext){pushNext=false;queuePush()}});
   }
   function pullState(quiet){
-    if(!S.pin) return Promise.resolve(false);
-    return fetchJson(STATE_PATH).then(function(env){return decEnv(env,S.pin)}).then(function(rem){
+    if(!S.mk) return Promise.resolve(false);
+    return fetchJson(STATE_PATH).then(function(env){return decEnv(env,S.mk)}).then(function(rem){
       if(!rem||!rem.updatedAt) return false;
       var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
       var dirty=(localAt&&localAt!==syncedAt);
@@ -1873,8 +1830,8 @@ else renderHeader();
   window.FamMedia={
     load:function(){
       if(mediaCache) return Promise.resolve(mediaCache);
-      if(!S.pin) return Promise.reject(new Error('잠금 상태'));
-      return fetchJson(MEDIA_PATH).then(function(env){return decEnv(env,S.pin)}).then(function(m){mediaCache=m;return m});
+      if(!S.mk) return Promise.reject(new Error('잠금 상태'));
+      return fetchJson(MEDIA_PATH).then(function(env){return decEnv(env,S.mk)}).then(function(m){mediaCache=m;return m});
     }
   };
 
@@ -1888,62 +1845,80 @@ else renderHeader();
   }
   function setBusy(on,label){var b=$('unlockBtn');if(b){b.disabled=!!on;b.textContent=on?(label||'여는 중…'):'열기'}}
   function showErr(m){var e=$('lockErr');if(e)e.textContent=m||''}
+  function applyRole(role){
+    S.role=role||'parent';
+    try{document.documentElement.setAttribute('data-role',S.role)}catch(e){}
+  }
   function lockUI(msg){
-    S.pin=null;S.mounted=false;mediaCache=null;state=null;
+    S.mk=null;S.role=null;S.mounted=false;mediaCache=null;state=null;
+    try{document.documentElement.removeAttribute('data-role')}catch(e){}
     var app=document.querySelector('.app');if(app)app.hidden=true;
     var lock=$('lock');if(lock)lock.classList.remove('off');
     var pi=$('pinInput');if(pi)pi.value='';
     showErr(msg||'');setBusy(false);
-    var sub=$('lockSub');if(sub)sub.textContent=ls(K_PIN)?'이 기기에는 비밀번호가 기억돼 있어요. 다음에 자동으로 열립니다.':'가족 대시보드 · 비밀번호를 입력하면 열립니다';
+    var sub=$('lockSub');if(sub)sub.textContent='가족 대시보드 · 비밀번호를 입력하면 열립니다';
     setTimeout(function(){try{if(pi)pi.focus()}catch(e){}},120);
   }
-  function mount(d,st){
+  function mount(d,st,role){
     data=d;state=st;state.device=state.device||deviceName();
+    applyRole(role);
     var app=document.querySelector('.app');if(app)app.hidden=false;
     var lock=$('lock');if(lock)lock.classList.add('off');
     if(!S.mounted){window.FamUI.mount(data,state);S.mounted=true}
     else window.FamUI.refresh(state);
-    $('deviceHint2').textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
+    var dh=$('deviceHint2');if(dh)dh.textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
   }
 
-  function unlock(pin,quiet){
-    if(!hasCrypto()){showErr('이 브라우저에서는 암호화를 쓸 수 없습니다 (https 필요)');return Promise.resolve(false)}
-    if(Date.now()<S.lockUntil){showErr('잠시 후 다시 시도해 주세요 ('+Math.ceil((S.lockUntil-Date.now())/1000)+'초)');return Promise.resolve(false)}
-    setBusy(true,quiet?'여는 중…':'복호화 중');showErr('');
+  /* ---- 잠금 해제 ----
+     opts.ui=true 면 버튼을 잠그고 오류를 화면에 보여 준다(확인 버튼·Enter).
+     PIN 입력 중 자동 시도는 opts 없이 조용히 돌고, 6자리를 다 채워도 틀리면 badpin 으로 알린다. */
+  function unlock(pin,opts){
+    opts=opts||{};
+    var my=++S.seq;
+    var R=function(o){o.ok=!!o.ok;return o};
+    if(S.mk) return Promise.resolve(R({ok:true,role:S.role}));
+    if(!hasCrypto()){
+      var m='이 브라우저에서는 암호화를 쓸 수 없습니다 (https 필요)';
+      if(opts.ui)showErr(m);
+      return Promise.resolve(R({ok:false,kind:'error',msg:m}));
+    }
+    if(Date.now()<S.lockUntil){
+      var w='잠시 후 다시 시도해 주세요 ('+Math.ceil((S.lockUntil-Date.now())/1000)+'초)';
+      if(opts.ui)showErr(w);
+      return Promise.resolve(R({ok:false,kind:'locked',msg:w}));
+    }
     var local=null;
     try{local=JSON.parse(ls(K_STATE)||'null')}catch(e){}
-    return fetchJson(DATA_PATH).then(function(env){return decEnv(env,pin)}).then(function(d){
-      data=d;
-      return fetchJson(STATE_PATH).then(function(env){return decEnv(env,pin)},function(){return null});
-    }).then(function(rem){
-      var st=rem||defaultState();
-      var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
-      var dirty=(localAt&&localAt!==syncedAt);
-      if(local&&dirty&&(local.updatedAt||'')>(st.updatedAt||'')) st=local;
-      var rem2=st.updatedAt||'';
-      S.pin=pin;
-      var rem_ck=$('rememberChk')?!!$('rememberChk').checked:(ls(K_REM)!=='0');
-      lsSet(K_REM,rem_ck?'1':'0');
-      if(rem_ck) lsSet(K_PIN,pin); else lsDel(K_PIN);
-      lsSet(K_STATE,JSON.stringify(st));
-      lsSet(K_AT,st.updatedAt||''); lsSet(K_SYNC,(rem&&rem.updatedAt)||st.updatedAt||'');
-      mount(data,st);
-      setBusy(false);S.fails=0;
-      if(getPat()){ if(dirty&&ls(K_AT)) queuePush(); setTimeout(function(){pullState(true)},1200); }
-      return true;
+    return fetchJson(KEY_PATH).then(function(kj){return openAnySlot(kj,pin)}).then(function(slot){
+      if(my!==S.seq) return R({ok:false,kind:'stale'});
+      if(!slot) return R({ok:false,kind:'badpin'});
+      var mk=slot.key, role=slot.role;
+      return fetchJson(DATA_PATH).then(function(env){return decEnv(env,mk)}).then(function(d){
+        return fetchJson(STATE_PATH).then(function(env){return decEnv(env,mk)},function(){return null}).then(function(rem){
+          if(my!==S.seq) return R({ok:false,kind:'stale'});
+          var st=rem||defaultState();
+          var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
+          var dirty=(localAt&&localAt!==syncedAt);
+          if(local&&dirty&&(local.updatedAt||'')>(st.updatedAt||'')) st=local;
+          S.mk=mk;S.role=role;
+          var rem_ck=$('rememberChk')?!!$('rememberChk').checked:(ls(K_REM)!=='0');
+          lsSet(K_REM,rem_ck?'1':'0');
+          if(rem_ck) lsSet(K_PIN,pin); else lsDel(K_PIN);
+          lsSet(K_ROLE,role);
+          lsSet(K_STATE,JSON.stringify(st));
+          lsSet(K_AT,st.updatedAt||''); lsSet(K_SYNC,(rem&&rem.updatedAt)||st.updatedAt||'');
+          mount(d,st,role);
+          S.fails=0;
+          if(getPat()){ if(dirty&&ls(K_AT)) queuePush(); setTimeout(function(){pullState(true)},1200); }
+          return R({ok:true,role:role});
+        });
+      });
     }).catch(function(err){
-      setBusy(false);
+      if(my!==S.seq) return R({ok:false,kind:'stale'});
       var msg=String((err&&err.message)||err);
-      if(/HTTP 404/.test(msg)) showErr('데이터 파일을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
-      else if(/HTTP/.test(msg)) showErr('여는 중 오류: '+msg);
-      else {
-        S.fails++;
-        var pi=$('pinInput');if(pi){pi.value='';try{pi.focus()}catch(e){}}
-        if(S.fails>=5){S.lockUntil=Date.now()+30000;showErr('비밀번호가 계속 맞지 않아요. 30초 뒤 다시 시도해 주세요.')}
-        else showErr('비밀번호가 맞지 않습니다 ('+S.fails+'/5)');
-        lsDel(K_PIN);
-      }
-      return false;
+      if(/HTTP 404/.test(msg)) msg='데이터 파일을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+      else if(/HTTP/.test(msg)) msg='여는 중 오류: '+msg;
+      return R({ok:false,kind:'error',msg:msg});
     });
   }
 
@@ -1956,13 +1931,16 @@ else renderHeader();
       if(getPat()) queuePush();
       else syncState('토큰 없음 — 지금은 이 기기에만 저장됩니다',true);
     },
-    pushNow:function(){ if(!S.pin) return toast('먼저 잠금을 풀어 주세요'); queuePush(); },
-    pullNow:function(){ if(!S.pin) return; pullState(false).then(function(ok){if(!ok)toast('이미 최신 상태예요')}) }
+    pushNow:function(){ if(!S.mk) return toast('먼저 잠금을 풀어 주세요'); queuePush(); },
+    pullNow:function(){ if(!S.mk) return; pullState(false).then(function(ok){if(!ok)toast('이미 최신 상태예요')}) },
+    role:function(){return S.role||null}
   };
 
   /* ---- 설정 시트 ---- */
   function openSettings(){
-    var s=$('setSheet');if(!s)return;s.classList.add('on');
+    var s=$('setSheet');if(!s)return;
+    if(S.role==='kid') return;              /* 아이 태블릿 모드에서는 열리지 않는다 */
+    s.classList.add('on');
     $('patInput2').value='';
     var pat=getPat();
     syncState(pat?'토큰 등록됨 · 변경이 자동으로 저장됩니다':'토큰 없음 — 지금은 이 기기에만 저장됩니다',!pat);
@@ -1987,24 +1965,56 @@ else renderHeader();
   }
 
   var submitting=false;
+  function badPinUI(){
+    S.fails++;
+    var pi=$('pinInput');
+    if(S.fails>=5){S.lockUntil=Date.now()+30000;S.fails=0;showErr('비밀번호가 계속 맞지 않아요. 30초 뒤 다시 시도해 주세요.')}
+    else showErr('비밀번호가 맞지 않습니다 ('+S.fails+'/5)');
+    if(pi){pi.value='';try{pi.focus()}catch(e){}}
+    lsDel(K_PIN);
+  }
   function submitPin(){
-    if(submitting)return;
+    if(submitting||S.mk)return;
     var el=$('pinInput');var v=el?String(el.value).replace(/[^0-9]/g,''):'';
     if(v.length<4){showErr('비밀번호 숫자를 입력해 주세요');return}
-    submitting=true;
-    unlock(v,false).then(function(){submitting=false},function(){submitting=false});
+    submitting=true;setBusy(true,'복호화 중');showErr('');
+    unlock(v,{ui:true}).then(function(r){
+      submitting=false;setBusy(false);
+      if(r.ok) return;
+      if(r.kind==='badpin') badPinUI();
+      else if(r.kind!=='stale') showErr(r.msg||'');
+    });
+  }
+  /* 부모 5자리는 다 치는 순간, 아이 6자리도 다 치는 순간 바로 열린다.
+     틀린 5자리는 아이 PIN의 앞자리일 수 있으므로 조용히 기다리고, 6자리까지 틀리면 알린다. */
+  function autoTry(v){
+    unlock(v,{}).then(function(r){
+      if(r.ok||r.kind!=='badpin') return;
+      var pi=$('pinInput');
+      if(v.length>=6&&pi&&String(pi.value)===v) badPinUI();
+    });
+  }
+  /* 왼쪽 위 로고 5번 두드리면 잠금 화면으로 (겉으로 보이는 버튼 없음) */
+  function wireBrand(){
+    var el=document.querySelector('.brand');if(!el)return;
+    var n=0,t=null;
+    el.addEventListener('click',function(){
+      n++;clearTimeout(t);
+      t=setTimeout(function(){n=0},900);
+      if(n>=5){n=0;clearTimeout(t);if(S.mk)lockUI();}
+    });
   }
   function wire(){
     var pi=$('pinInput');
     if(pi){
       pi.addEventListener('input',function(){
         var v=String(pi.value).replace(/[^0-9]/g,'').slice(0,12);pi.value=v;showErr('');
-        if(v.length===PINLEN) submitPin();
+        if(v.length===5||v.length===6) autoTry(v);
       });
       pi.addEventListener('keydown',function(e){if(e.key==='Enter')submitPin()});
     }
     var ub=$('unlockBtn');if(ub)ub.addEventListener('click',submitPin);
-    var fb=$('forgetBtn');if(fb)fb.addEventListener('click',function(){lsDel(K_PIN);showErr('');toast('이 기기에 기억된 비밀번호를 지웠습니다')});
+    var fb=$('forgetBtn');if(fb)fb.addEventListener('click',function(){lsDel(K_PIN);lsDel(K_ROLE);showErr('');toast('이 기기에 기억된 비밀번호를 지웠습니다')});
     var sb=$('syncBtn');if(sb)sb.addEventListener('click',openSettings);
     var lb=$('lockBtn');if(lb)lb.addEventListener('click',function(){lockUI()});
     var cls=document.querySelectorAll('[data-close2]');
@@ -2016,7 +2026,7 @@ else renderHeader();
     var ln=$('lockNow2');if(ln)ln.addEventListener('click',function(){closeSettings();lockUI()});
     var wl=$('wipeLocal2');if(wl)wl.addEventListener('click',function(){
       if(!confirm('이 기기에 기억된 대시보드 데이터(비밀번호·토큰·최근 상태)를 지울까요? 저장소의 암호문은 그대로입니다.'))return;
-      [K_PIN,K_STATE,K_AT,K_SYNC,K_PAT].forEach(function(k){lsDel(k)});
+      [K_PIN,K_STATE,K_AT,K_SYNC,K_PAT,K_ROLE].forEach(function(k){lsDel(k)});
       syncState('이 기기 기억을 지웠습니다',true);toast('이 기기 기억을 지웠습니다');
     });
     var na=$('nightAutoChk');if(na)na.addEventListener('change',function(){
@@ -2024,8 +2034,9 @@ else renderHeader();
       try{window.FamUI.refresh(state)}catch(e){}
       if(window.FamSync)window.FamSync.changed(state);
     });
+    wireBrand();
     document.addEventListener('visibilitychange',function(){
-      if(!document.hidden&&S.pin&&getPat()) pullState(true);
+      if(!document.hidden&&S.mk&&getPat()) pullState(true);
     });
   }
 
@@ -2037,11 +2048,15 @@ else renderHeader();
     var saved=ls(K_PIN);
     if(rem&&saved&&saved.length>=4){
       var sub=$('lockSub');if(sub)sub.textContent='이 기기에서 자동으로 여는 중…';
-      unlock(saved,true).then(function(ok){if(!ok){var s2=$('lockSub');if(s2)s2.textContent='비밀번호를 입력하면 열립니다';try{$('pinInput').focus()}catch(e){}}});
+      unlock(saved,{}).then(function(r){
+        if(r.ok) return;
+        var s2=$('lockSub');if(s2)s2.textContent='비밀번호를 입력하면 열립니다';
+        try{$('pinInput').focus()}catch(e){}
+      });
     } else {
       try{$('pinInput').focus()}catch(e){}
     }
-    setInterval(function(){if(S.pin&&getPat()) pullState(true)},60000);
+    setInterval(function(){if(S.mk&&getPat()) pullState(true)},60000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
