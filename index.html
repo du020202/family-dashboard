@@ -187,7 +187,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 14p
 .td label input:checked::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(40deg)}
 .td label.done{color:#B3A08A;text-decoration:line-through}
 .td label span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.td label em{margin-left:auto;font-style:normal;font-size:9.5px;font-weight:900;color:#C4693F;white-space:nowrap;flex:0 0 auto}
+.td label em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;color:#C9B79C;white-space:nowrap;flex:0 0 auto}
 .td .empty{font-size:10.5px;font-weight:800;color:#BFAE95;padding:6px 0}
 
 /* messages + notes */
@@ -214,6 +214,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 14p
 .letter{position:relative;background:linear-gradient(180deg,#FFFDF6,#FFF9EA);border-radius:16px;padding:10px 13px;box-shadow:0 6px 14px -10px rgba(140,100,55,.5),0 2px 0 #EFE0C8;flex:0 0 66px;min-height:0;display:flex;flex-direction:column;cursor:pointer;background-image:repeating-linear-gradient(#FFFDF6 0 26px,#F4E9D2 26px 27px);background-position:0 10px;overflow:hidden}
 .letter .ln{font-family:'Nanum Pen Script',cursive;font-size:18px;line-height:26px;color:#5C4832;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .letter .from{margin-top:auto;font-size:9.5px;font-weight:800;color:#A08867;font-family:'Pretendard Variable',Pretendard,sans-serif}
+.letter.emptyletter{background:#FFF9EC;background-image:none;border:1.3px dashed #F1DDBD;box-shadow:none;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+.letter.emptyletter .ln{font-size:15px;color:#B08B62;font-family:'Pretendard Variable',Pretendard,sans-serif;font-weight:800;line-height:1}
 .letter .wax{position:absolute;right:10px;bottom:9px;width:26px;height:26px;border-radius:50%;background:radial-gradient(#E68B6C,#C9623F);color:#fff;display:grid;place-items:center;font-size:11px;box-shadow:0 2px 0 #AD5433}
 
 /* ---------- shared page bits ---------- */
@@ -346,6 +348,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 14p
 .coin.terra b{color:#B05B37}.coin.terra small{color:#C0795A}
 .coin.pink{background:radial-gradient(circle at 35% 28%,#FFF2EF,#FADDD7 70%,#F3CBC4);box-shadow:inset 0 -4px 8px rgba(190,120,110,.2),0 4px 0 #EDC6BF,0 8px 14px -8px rgba(190,120,110,.4)}
 .coin.pink b{color:#B96D68}.coin.pink small{color:#C3807B}
+.coin.blank{background:radial-gradient(circle at 35% 28%,#FFFDF8,#FAF0DF 70%,#F4E6D0);box-shadow:inset 0 -3px 6px rgba(180,130,70,.12),0 3px 0 #EFDEC4;opacity:.95}
+.coin.blank b{color:#C0A98E;font-size:20px}
+.coin.blank small{color:#C4B39C}
 .medal .ml{font-size:10px;font-weight:900;color:#8C7259;text-align:center;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .medal .ms{font-size:9px;font-weight:800;color:#B08B62;text-align:center}
 .chart{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -1403,8 +1408,8 @@ function renderMsg(){
   var ls=(S.letters||[]).slice();
   var last=ls[ls.length-1];
   var letter=last?('<div class="letter" data-act="letter-open" data-id="'+last.id+'"><div class="ln">'+esc(last.text||'그림 편지')+'</div>'+
-      '<div class="from">'+esc(last.from||'숲')+' · '+esc((last.at||'').slice(5,10).replace('-','/'))+'</div><div class="wax">💌</div></div>')
-    :'<div class="letter" data-act="letter-new"><div class="ln">첫 편지를 써 보세요</div><div class="from">손글씨 · 스티커</div><div class="wax">💌</div></div>';
+      '<div class="from">'+esc(member(last.from||'kid').role)+' · '+esc((last.at||'').slice(5,10).replace('-','/'))+'</div><div class="wax">💌</div></div>')
+    :'<div class="letter emptyletter" data-act="letter-new"><span class="ln">＋ 첫 편지 쓰기</span></div>';
   $('#cMsg').innerHTML='<div class="notebox">'+(notes||'<div class="note"><div class="who">가족에게 한마디</div><p>오늘도 수고했어요 ♡</p></div>')+'</div>'+
     letter+'<div class="write"><input id="msgQuick" placeholder="메시지 남기기" maxlength="60"><button data-act="msg-send">↑</button></div>';
 }
@@ -1594,8 +1599,8 @@ function renderAch(){
   $('#cMedals').innerHTML=ACH_CATS.map(function(cat){
     var r=latest(cat),c=CAT[cat];
     return '<div class="medal" data-act="ach-add" data-cat="'+cat+'">'+
-      '<div class="coin '+(c.tone||'')+'"><div><b>'+esc(r?r.value:'—')+'</b><small>'+esc(c.short)+'</small></div></div>'+
-      '<div class="ml">'+esc(c.label)+'</div><div class="ms">'+esc(r?fmtDate(r.date):'기록 없음')+'</div></div>';
+      '<div class="coin '+(c.tone||'')+(r?'':' blank')+'"><div><b>'+esc(r?r.value:'＋')+'</b><small>'+esc(c.short)+'</small></div></div>'+
+      '<div class="ml">'+esc(c.label)+'</div><div class="ms">'+esc(r?fmtDate(r.date):'기록 입력 대기')+'</div></div>';
   }).join('');
   renderChart();
   /* 자격증 */
@@ -1612,7 +1617,10 @@ function renderAch(){
     '<div class="ct"><b>새 기록 남기기</b><p>급수, 대회명, 점수, 진도, 사진을 남겨두세요</p></div></div>';
   /* 수영 */
   var sw=latest('swim');
-  if(!sw){$('#cSwim').innerHTML='<div class="empty">수영 기록이 없어요 <button class="mini" data-act="ach-add" data-cat="swim">＋ 기록</button></div>'}
+  if(!sw){$('#cSwim').innerHTML='<div class="empty" style="flex:1;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px">'+
+      '<div style="font-size:22px">🏊</div><div style="font-weight:800;color:#A08867">기록 입력 대기</div>'+
+      '<div style="font-size:10.5px;line-height:1.45">수업에서 확인한 단계·거리를 넣어 주세요</div>'+
+      '<button class="mini" data-act="ach-add" data-cat="swim">＋ 기록 추가</button></div>'}
   else{
     var lv=parseInt(String(sw.value).replace(/[^0-9]/g,''),10)||0;
     var meters=(String(sw.sub||'').match(/(\d+)\s*m/i)||[])[1]||'25';
@@ -1630,7 +1638,10 @@ function renderAch(){
   }
   /* 줄넘기 */
   var jp=latest('jump');
-  if(!jp){$('#cJump').innerHTML='<div class="empty">줄넘기 기록이 없어요 <button class="mini" data-act="ach-add" data-cat="jump">＋ 기록</button></div>'}
+  if(!jp){$('#cJump').innerHTML='<div class="empty" style="flex:1;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:10px">'+
+      '<div style="font-size:22px">🪢</div><div style="font-weight:800;color:#A08867">기록 입력 대기</div>'+
+      '<div style="font-size:10.5px;line-height:1.45">1분 기록을 넣어 주세요</div>'+
+      '<button class="mini" data-act="ach-add" data-cat="jump">＋ 기록 추가</button></div>'}
   else{
     var val=parseInt(String(jp.value).replace(/[^0-9]/g,''),10)||0;
     var target=parseInt((String(jp.note||'').match(/(\d+)\s*개/)||[])[1],10)||140;
@@ -1663,10 +1674,12 @@ function srPoints(){
 }
 function renderChart(){
   var pts=srPoints();
-  var peer=(DATA.achievement&&DATA.achievement.srPeer)||2.1;
+  var peer=(DATA.achievement&&DATA.achievement.srPeer)||null;
   if(!pts.length){$('#cChart').innerHTML='<div class="empty">SR 기록이 없어요</div>';$('#srLegend').innerHTML='';return}
   var last=pts[pts.length-1];
-  $('#srLegend').innerHTML='<span><i></i>'+esc(nick('kid'))+' '+(+last.v).toFixed(1)+' · 또래 평균 '+(+peer).toFixed(1)+'</span>';
+  var srRec=recsOf('sr')[0]||{};
+  var pr=(String(srRec.sub||'').match(/PR\s*([\d.]+)\s*%/)||[])[1];
+  $('#srLegend').innerHTML='<span><i></i>'+esc(nick('kid'))+' '+(+last.v).toFixed(1)+(pr?(' · PR '+esc(pr)+'%'):'')+'</span>';
   var mob=window.innerWidth<=900;
   var W=mob?420:620,H=mob?250:200,L=mob?36:54,R=mob?30:44,T=mob?24:28,B=mob?26:28;
   var fs=mob?12:10,fs2=mob?13:10.5;
@@ -1689,8 +1702,8 @@ function renderChart(){
   });
   var lx=X(pts.length-1),ly=Y(last.v);
   var labels=pts.map(function(p,idx){return '<text x="'+X(idx).toFixed(1)+'" y="'+(H-8)+'" fill="#B08B62" font-size="'+fs2+'" font-weight="800" text-anchor="middle" font-family="Pretendard">'+esc(p.m)+'</text>'}).join('');
-  var peerY=Y(peer);
-  var peerLine=(peer>=mn&&peer<=mx)?'<line x1="'+L+'" y1="'+peerY.toFixed(1)+'" x2="'+(W-R)+'" y2="'+peerY.toFixed(1)+'" stroke="#A9C9E4" stroke-width="2" stroke-dasharray="6 5"/>':'';
+  var peerY=peer?Y(peer):0;
+  var peerLine=(peer&&peer>=mn&&peer<=mx)?'<line x1="'+L+'" y1="'+peerY.toFixed(1)+'" x2="'+(W-R)+'" y2="'+peerY.toFixed(1)+'" stroke="#A9C9E4" stroke-width="2" stroke-dasharray="6 5"/>':'';
   var bw=mob?46:54,bh=mob?23:24,bf=mob?13:12;
   $('#cChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SR 지수 추이">'+
     '<defs><linearGradient id="srg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E0916A" stop-opacity=".28"/><stop offset="100%" stop-color="#E0916A" stop-opacity=".02"/></linearGradient></defs>'+
@@ -2027,14 +2040,14 @@ function mAch(id,cat){
   openSheet(sheetHead(id?'기록 수정':nick('kid')+' 기록 추가')+
     '<div class="field"><label>종목</label><select id="achCat">'+opts+'</select></div>'+
     '<div class="field"><label>이름</label><input id="achName" value="'+esc(r.name||'')+'" placeholder="예: 한자급수자격 8급 / KMA 수학경시대회"></div>'+
-    '<div class="linerow"><div class="field"><label>기록 · 급수 · 점수</label><input id="achValue" value="'+esc(r.value||'')+'" placeholder="예: 8급 / 은상 / 2.6 / 4단계 / 118"></div>'+
+    '<div class="linerow"><div class="field"><label>기록 · 급수 · 점수</label><input id="achValue" value="'+esc(r.value||'')+'" placeholder="예: 7급 / 96점 / GE 3.2"></div>'+
     '<div class="field"><label>날짜</label><input id="achDate" type="date" value="'+esc(r.date||ymd(today()))+'"></div></div>'+
     '<div class="field"><label>설명 (기관·점수·단계)</label><input id="achSubTxt" value="'+esc(r.sub||'')+'" placeholder="예: 한국어문회 · 92점/100점"></div>'+
     '<div class="field"><label>다음 목표 · 메모</label><input id="achNote" value="'+esc(r.note||'')+'" placeholder="예: 다음 목표 7급 · 12/13 시험"></div>'+
     '<div class="field"><label>아이콘 (선택)</label><input id="achEmoji" value="'+esc(r.emoji||'')+'" maxlength="4" placeholder="🈶"></div>'+
     '<div class="footrow"><button class="ghost2" data-act="sheet-close">취소</button>'+
     '<button class="prim2" data-act="ach-save" data-id="'+esc(id||'')+'" data-seed="'+(isSeed?1:0)+'">저장</button></div>'+
-    (isSeed?'<div class="sheetnote">예시로 넣어 둔 기록입니다. 저장하면 '+esc(nick('kid'))+' 실제 기록으로 바뀝니다.</div>':''));
+    (isSeed?'<div class="sheetnote">저장하면 이 기록으로 갱신됩니다. 새 기록은 ＋ 기록 추가로 남길 수 있어요.</div>':''));
 }
 function mAchAll(){
   var list=allRecords().sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
