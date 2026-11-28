@@ -1230,7 +1230,7 @@ function renderFam(){
       (eta?'<div class="eta"><b>'+esc(eta)+'</b><span>'+esc(etaLab)+'</span></div>':'')+'</div>';
   }).join('');
 }
-/* 주말(토·일) 숲이 지금 — 평일 학교·학원 시간표를 끌어오지 않고, 그날 실제 주말 일정만 보여 준다. */
+/* 주말(토·일)의 '지금' 카드 — 평일 학교·학원 시간표를 끌어오지 않고, 그날 실제 주말 일정만 보여 준다. */
 function weekendItems(tds,tl){
   var items=tl.slice(),d=dt(tds);
   eventsFor(tds).forEach(function(e){
