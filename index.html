@@ -2301,7 +2301,7 @@ function renderMealWeek(){
   var tg=$('#planMealTag');if(tg)tg.textContent=md(days[0])+'–'+md(days[4]);
   var h=days.map(function(ds){
     var m=meals[ds],d=dt(ds),miss=!m;
-    var missTxt=ds>todayS?'12월 식단 미게시 (게시 전)':'식단 정보 없음';
+    var missTxt=ds>todayS?(dt(ds).getMonth()+1)+'월 식단 미게시 (게시 전)':'식단 정보 없음';
     return '<div class="pmealr'+(miss?' miss':'')+'"><span class="dw">'+DAY[d.getDay()]+'<span>'+esc(md(ds))+'</span></span>'+
       '<span class="ds">'+(miss?esc(missTxt):esc((m.dishes||[]).join(' · '))+(m.kcal?'<em>'+esc(m.kcal)+' kcal</em>':''))+'</span></div>';
   }).join('');
@@ -2310,7 +2310,7 @@ function renderMealWeek(){
 }
 function renderDocs(){
   renderPlanDay();renderMealWeek();
-  var wb=$('#wbOrigin');if(wb)wb.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' 12월 안내';
+  var wb=$('#wbOrigin');if(wb)wb.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' '+String((DATA.weblis||{}).label||'학습 안내');
 }
 
 
@@ -3373,7 +3373,7 @@ function m4MealHtml(){
   var days=weekdaysOf(m4PlanSel()),meals=DATA.meals||{},todayS=ymd(today()),h='';
   h+=days.map(function(ds){
     var m=meals[ds],d=dt(ds),miss=!m;
-    var missTxt=ds>todayS?'12월 식단 미게시':'식단 정보 없음';
+    var missTxt=ds>todayS?(dt(ds).getMonth()+1)+'월 식단 미게시':'식단 정보 없음';
     return '<div class="m4-mealr'+(miss?' miss':'')+'"><span class="dw"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></span>'+
       '<span class="ds">'+(miss?esc(missTxt):esc((m.dishes||[]).join(' · '))+(m.kcal?'<em>'+esc(m.kcal)+' kcal</em>':''))+'</span></div>';
   }).join('');
@@ -3406,7 +3406,7 @@ function m4Plan(){
   m4Set('m4PlanDay',m4DayFullHtml());
   m4Set('m4Ddays',m4DdaysHtml());
   var wbo=m4El('m4WbOrigin');
-  if(wbo)wbo.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' 12월 안내';
+  if(wbo)wbo.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' '+String((DATA.weblis||{}).label||'학습 안내');
   var days=weekdaysOf(m4PlanSel()),mt=m4El('m4MealTag');
   if(mt)mt.textContent=md(days[0])+'–'+md(days[4]);
   m4Set('m4MealBody',m4MealHtml());
