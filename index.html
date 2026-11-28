@@ -2210,6 +2210,14 @@ function pdHead(icon,title,count,right){
   return '<div class="pdgh"><span class="ic">'+icon+'</span><b>'+title+'</b>'+
     (count?'<span class="n">'+count+'</span>':'')+(right?'<span class="n2">'+right+'</span>':'')+'</div>';
 }
+function dayEvents(sel){
+  /* 학원 휴원·방학인 날은 주간 고정 '학원' 줄을 빼고 학원 그룹에서 안내한다 */
+  var a=acadDayInfo(sel),evs=eventsFor(sel);
+  if(a.kind==='vacation'||(a.kind==='event'&&/휴원|방학/.test(String(a.label||'')))){
+    evs=evs.filter(function(e){return !(e.src==='weekly'&&e.title===a.place)});
+  }
+  return evs;
+}
 function pdevRow(sel,e){
   return '<button class="pdev" data-act="cal-day" data-date="'+sel+'" style="width:100%;text-align:left">'+
     '<span class="t">'+esc(e.time||'종일')+'</span><span class="tx">'+esc(e.title)+'</span>'+whoChip(e.who)+'</button>';
@@ -2254,7 +2262,7 @@ function acadRows(sel){
 }
 function renderPlanDay(){
   var body=$('#planDayBody');if(!body)return;
-  var sel=planSel(),d=dt(sel),evs=eventsFor(sel);
+  var sel=planSel(),d=dt(sel),evs=dayEvents(sel);
   $('#planDayTitle').textContent=md(sel)+' '+DAY[d.getDay()]+'요일';
   $('#planDayTag').textContent=evs.length?('일정 '+evs.length+'건'):'일정 없음';
   var h='<div class="pdgrp">'+pdHead('🕒','가족 일정',evs.length+'건',
@@ -3311,7 +3319,7 @@ function m4AcadHtml(a){
   return '<div class="m4-pnote">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
 }
 function m4DayFullHtml(){
-  var sel=m4Sel(),evs=eventsFor(sel),d=dt(sel),h='';
+  var sel=m4Sel(),evs=dayEvents(sel),d=dt(sel),h='';
   h+='<div class="m4-dgh"><span class="ic">🕒</span><b>가족 일정</b><span class="n">'+evs.length+'건</span></div>';
   h+=evs.length?evs.slice(0,4).map(function(e){
       return '<button class="m4-ev" data-act="cal-day" data-date="'+sel+'"><span class="t">'+esc(e.time||'종일')+'</span>'+
