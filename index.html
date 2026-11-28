@@ -249,7 +249,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .lrow b{font-weight:800}
 .lrow .sp{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted)}
 
-/* ================= 나머지 탭 (일정 · 숲이 · 도서관) ================= */
+/* ================= 나머지 탭 (일정 · 아이 · 도서관) ================= */
 .pgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;flex:1;min-height:0}
 .r11{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
 .rlib{grid-template-rows:minmax(0,.72fr) minmax(0,1.28fr)}
@@ -322,7 +322,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .pgrid .tp label{padding:1px 0;flex-wrap:wrap}
 .pgrid .tp label .hot{margin-left:auto}
 
-/* 숲이 — 지금 */
+/* 아이 — 지금 */
 .know-clock{display:flex;align-items:baseline;gap:9px;margin-top:4px}
 .know-clock b{font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1}
 .know-clock span{font-size:13px;font-weight:800;color:var(--muted)}
@@ -420,9 +420,11 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   .top-r{width:100%;gap:8px}
   .wx{flex:1;padding:9px 12px;gap:9px}
   .wx .t{font-size:21px}
-  .wx .m{font-size:12px}
-  .wx .air{font-size:12px}
-  .wx .air span{font-size:11px}
+  .wx .m{font-size:13px;line-height:1.35}
+  .wx{flex-wrap:wrap;gap:6px 10px}
+  .wx .air{border-left:0;padding-left:0;width:100%;font-size:13px;display:flex;gap:6px;align-items:center}
+  .wx .air span{font-size:13px;display:inline}
+  .fam .when b{font-size:19px}
   .faces{display:none}
   .gear{width:42px;height:42px}
   .pages{flex:1;min-height:0;position:relative}
@@ -506,7 +508,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   .docbtns{flex-wrap:wrap}
   .todocols{gap:8px}
   .tp label{font-size:15.5px}
-  /* 숲이 */
+  /* 아이 */
   .know-clock b{font-size:40px}
   .kstate{font-size:25px}
   .ksub{font-size:16px}
@@ -533,6 +535,22 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 
 /* ================= 실서비스 추가 (시안 1 토큰 그대로) ================= */
 .app[hidden]{display:none!important}
+/* 목록·카드 넘침 방지 (태블릿 1280×800 한 화면) */
+.tp label span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tp label em{flex:0 0 auto}
+.nextr{white-space:nowrap;overflow:hidden}
+.nextr .d{flex:0 0 74px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.nextr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nextr .n{flex:0 0 auto;margin-left:auto}
+.kidnow .sub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cert .crow{padding:7px 10px}
+.cert .seal{width:40px;height:40px;flex:0 0 40px}
+.cert .crow .ct b{font-size:15.5px}
+.cert .crow .ct p{font-size:13px;margin-top:2px}
+.drow{padding:4px 0}
+.uprow{padding:5px 10px}
+.todocols .tp{overflow:hidden}
+.ach-card-climb{overflow:hidden}
 .msg-in input{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 10px;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);min-width:0;outline:none}
 .msg-in input::placeholder{color:#93A69A}
 .msg-in button{background:var(--green);color:#EAF7EE}
@@ -548,6 +566,40 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .rrow,.rr,.uprow,.drow,.crow,.lib{cursor:pointer}
 .climbfoot .stp{cursor:pointer}
 .stp{cursor:pointer}
+
+
+
+/* 좁은(=3칸) 카드용 콤팩트 — 평일 오늘 탭은 4장이 한 줄 */
+.today-lib .libs{display:flex;flex-direction:column;gap:6px}
+.today-lib .lib{flex-direction:row;align-items:center;gap:8px;padding:7px 10px;border-radius:11px}
+.today-lib .lib .nm{min-height:0;flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today-lib .lib .nm i{width:22px;height:22px;font-size:13px;margin-right:6px}
+.today-lib .lib .n{margin-top:0;flex:0 0 auto;gap:3px}
+.today-lib .lib .n b{font-size:20px}
+.today-lib .lib .n span{font-size:13px}
+.today-lib .lib .warn{margin-top:0;flex:0 0 auto;font-size:13px}
+.today-dd .dd{gap:8px}
+.today-dd .ddc{padding:10px 6px}
+.today-dd .ddc .em{font-size:18px}
+.today-dd .ddc b{font-size:22px;white-space:nowrap}
+.today-dd .ddc span{font-size:13px}
+.today-dd .ddc small{font-size:13px}
+.today-ret .rrow{padding:8px 9px;gap:7px}
+.today-ret .rrow b{font-size:15px}
+.today-ret .rrow .dt{font-size:13px}
+
+/* 성취 타일 · 자격증 카드 보정 */
+.tile.hl .vl{color:#F2FAF5}
+.tile .vl.sm{font-size:20px;color:var(--ink2)}
+.tile.hl .vl.sm{font-size:20px;color:#EAF7EE}
+.tile.hl .lb{color:#C7E6D3}
+.cert{gap:6px}
+.cert .crow{padding:5px 9px}
+.cert .crow .seal{width:38px;height:38px;flex:0 0 38px}
+.cert .crow .ct b{font-size:15px}
+.cert .crow .ct p{font-size:13px;margin-top:1px}
+/* 원본 보기 버튼은 왼쪽 정렬 */
+#docOrigin{margin-left:0}
 
 /* ================= 시트 ================= */
 .sheet3{position:fixed;inset:0;z-index:150;display:none}
@@ -722,7 +774,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
       <div class="brand"><div class="mark">🏡</div><div><b>우리 가족</b><span>가족 대시보드</span></div></div>
       <button class="navb on" data-tab="today"><span class="ni">🏠</span>오늘</button>
       <button class="navb" data-tab="plan"><span class="ni">📅</span>일정<span class="badge" id="planBadge">0</span></button>
-      <button class="navb" data-tab="kid"><span class="ni">🎒</span>숲이</button>
+      <button class="navb" data-tab="kid"><span class="ni">🎒</span><span data-kidlabel>아이</span></button>
       <button class="navb" data-tab="achieve"><span class="ni">🏆</span>성취</button>
       <button class="navb" data-tab="lib"><span class="ni">📚</span>도서관</button>
       <div class="rail-foot">
@@ -752,7 +804,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
           <div class="famrow" id="famRow"></div>
 
           <div class="card kidnow today-kid" id="kidCard" style="grid-column:span 5">
-            <div class="ch"><span class="ic">🌤️</span><b>숲이 지금</b><span class="tag ok" id="kidNowTag">—</span></div>
+            <div class="ch"><span class="ic">🌤️</span><b id="kidNowTitle">아이 지금</b><span class="tag ok" id="kidNowTag">—</span></div>
             <div class="kidtop">
               <div style="min-width:0">
                 <span class="pill" id="kidPill">—</span>
@@ -810,22 +862,22 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
           </div>
 
           <div class="card" style="grid-column:span 4">
-            <div class="ch"><span class="ic">⏰</span><b>다가오는 일정</b><span class="tag">D-day</span></div>
-            <div class="ddrow" id="upDd"></div>
-            <div class="uplist" id="upList"></div>
-          </div>
-
-          <div class="card" style="grid-column:span 4">
             <div class="ch"><span class="ic">📄</span><b>학교·학원 자료</b><span class="tag" id="docTag">—</span></div>
             <div class="docbtns">
               <button class="dbtn on" data-doc="plan">주간학습</button>
               <button class="dbtn" data-doc="meal">급식표</button>
-              <button class="dbtn" data-doc="weblis">위블리스</button>
+              <button class="dbtn" data-doc="weblis">학원</button>
             </div>
             <div class="docbody on" data-docbody="plan" id="docPlan"></div>
             <div class="docbody" data-docbody="meal" id="docMeal"></div>
             <div class="docbody" data-docbody="weblis" id="docWeblis"></div>
             <button class="chbtn" data-act="doc-origin" id="docOrigin" style="margin-top:10px;align-self:flex-start;height:36px">원본 보기 ↗</button>
+          </div>
+
+          <div class="card" style="grid-column:span 4">
+            <div class="ch"><span class="ic">⏰</span><b>다가오는 일정</b><span class="tag">D-day</span></div>
+            <div class="ddrow" id="upDd"></div>
+            <div class="uplist" id="upList"></div>
           </div>
 
           <div class="card" style="grid-column:span 8">
@@ -835,16 +887,16 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
         </div>
       </section>
 
-      <!-- ============ 숲이 ============ -->
+      <!-- ============ 아이 ============ -->
       <section class="page" id="p-kid">
         <div class="phead">
-          <h2>숲이의 하루</h2>
+          <h2 id="kidPageTitle">아이의 하루</h2>
           <span class="sub" id="kidSub2">—</span>
           <div class="sp"><button class="btn" data-go="achieve">성장 기록 ↗</button></div>
         </div>
         <div class="pgrid r11">
           <div class="card" style="grid-column:span 4">
-            <div class="ch"><span class="ic">🌤️</span><b>지금 숲이</b><span class="tag ok" id="k-tag">—</span></div>
+            <div class="ch"><span class="ic">🌤️</span><b id="kidStateTitle">지금 아이</b><span class="tag ok" id="k-tag">—</span></div>
             <div class="know-clock"><b data-now>--:--</b><span>지금 시각</span></div>
             <div class="kstate" id="k-state">—</div>
             <div class="ksub" id="k-sub"></div>
@@ -889,7 +941,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
       <!-- ============ 성취 ============ -->
       <section class="page" id="p-achieve">
         <div class="phead">
-          <h2>숲이의 성장 기록</h2>
+          <h2 id="achTitle">성장 기록</h2>
           <span class="sub" id="achSub">한자 · KMA · SR · 수영 · 줄넘기 · 클라이밍</span>
           <div class="sp"><button class="btn" data-act="ach-all">기록 전체</button><button class="btn dark" data-act="ach-add"><span class="plus">＋</span> 기록 추가</button></div>
         </div>
@@ -903,7 +955,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 
           <div class="card climb ach-card-climb" style="grid-column:span 5">
             <div class="ch"><span class="ic">🧗</span><b>클라이밍</b><span class="tag" id="climbTag">새로 시작 · 주 1회</span></div>
-            <div class="place" id="climbPlace">몽키즈클라이밍</div>
+            <div class="place" id="climbPlace">클라이밍</div>
             <div class="meta" id="climbMeta">—</div>
             <div class="steps" id="climbSteps"></div>
             <div class="climbfoot" id="climbFoot"></div>
@@ -954,7 +1006,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   <nav class="tabbar">
     <button class="on" data-tab="today"><span class="ti">🏠</span>오늘</button>
     <button data-tab="plan"><span class="ti">📅</span>일정</button>
-    <button data-tab="kid"><span class="ti">🎒</span>숲이</button>
+    <button data-tab="kid"><span class="ti">🎒</span><span data-kidlabel>아이</span></button>
     <button data-tab="achieve"><span class="ti">🏆</span>성취</button>
     <button data-tab="lib"><span class="ti">📚</span>도서관</button>
   </nav>
@@ -1018,6 +1070,25 @@ function hm(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)
 function tmText(s){s=Math.max(0,s);return pad(Math.floor(s/60))+':'+pad(s%60)}
 function member(id){return (DATA&&DATA.family||[]).filter(function(m){return m.id===id})[0]||{name:'온 가족',role:'가족',short:'가',id:'fam'}}
 function nick(id){var m=member(id);return m.nick||m.role}
+function acadTitle(subject){
+  var out='';
+  (DATA&&DATA.weekly||[]).forEach(function(w){
+    (w.items||[]).forEach(function(it){if(!out&&it.subject===subject)out=it.title});
+  });
+  return out;
+}
+function blockLabel(subject){
+  if(subject==='piano')return '피아노';
+  if(subject==='climb')return '클라이밍';
+  if(subject==='swim')return '수영';
+  return acadShort(subject,'학원');
+}
+function acadShort(subject,fb){
+  var t=acadTitle(subject);
+  if(!t)return fb||'';
+  var parts=String(t).split(' ');
+  return parts[parts.length-1];
+}
 function myRole(){try{return (window.FamSync&&window.FamSync.role&&window.FamSync.role())||'parent'}catch(e){return 'parent'}}
 function toast(msg){var t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2600)}
 function ddayLabel(s){var n=diffDays(s);if(n===null)return '';return n===0?'오늘':(n>0?'D-'+n:'D+'+(-n))}
@@ -1079,7 +1150,7 @@ function renderHeader(){
   var w=DATA.weather||{},wc=wcode(w.nowCode);
   $('#wxBox').innerHTML='<div class="t">'+Math.round(w.nowTemp==null?0:w.nowTemp)+'°<small>'+esc(wc[1])+'</small></div>'+
     '<div class="m">최저 <b>'+Math.round(w.min==null?0:w.min)+'°</b> · 최고 <b>'+Math.round(w.max==null?0:w.max)+'°</b><br>비 '+esc(w.precip==null?'-':w.precip)+'%'+(w.wind?' · 바람 '+esc(w.wind):'')+'</div>'+
-    '<div class="air">미세먼지 '+esc(w.pm10Grade||'-')+'<span>초미세 '+esc(w.pm25==null?'-':w.pm25)+' · 위례</span></div>';
+    '<div class="air">미세 '+esc(w.pm10Grade||'-')+'<span>초미세 '+esc(w.pm25==null?'-':w.pm25)+'</span></div>';
   $('#faces').innerHTML=(DATA.family||[]).map(function(m){
     return '<div class="f '+(m.id==='mom'?'m':m.id==='dad'?'d':'k')+'">'+FACE[m.id]+'</div>';
   }).join('');
@@ -1164,7 +1235,7 @@ function nextKidItems(n){
       if(out.length>=3)return;
       if(k===0&&mins(x.start)<=m)return;
       if(out.some(function(o){return o.t===x.start&&o.b===x.label}))return;
-      out.push({d:(k===0?'오늘':md(ds)+' '+DAY[dt(ds).getDay()]),t:x.start,b:x.label,n:(x.kind==='acad'?'학원':(x.kind==='school'?schoolName().replace('초등학교',''):''))});
+      out.push({d:(k===0?'오늘':md(ds)),t:x.start,b:x.label,n:(x.kind==='acad'?'학원':(x.kind==='school'?schoolName().replace('초등학교',''):'')),date:ds});
     });
   }
   return out;
@@ -1233,7 +1304,10 @@ function renderFam(){
     if(isKid){
       text=kt.line+(n.cur&&n.cur.detail?' · '+n.cur.detail:'');
       var nk=nextKidItems(n).filter(function(x){return !x.now})[0];
-      if(nk)when='<b'+(String(nk.d).indexOf('오늘')===0?' class="amber"':'')+'>'+esc(nk.d)+' '+esc(nk.t)+'</b><span>'+esc(String(nk.b).replace('몽키즈클라이밍','클라이밍').replace('아쿠아에듀스타 수영','수영'))+'</span>';
+      if(nk){
+        var wb=(String(nk.d).indexOf('오늘')===0?'오늘':DAY[dt(nk.date||ymd(today())).getDay()]);
+        when='<b'+(String(nk.d).indexOf('오늘')===0?' class="amber"':'')+'>'+esc(wb)+' '+esc(nk.t)+'</b><span>'+esc(nk.b)+'</span>';
+      }
     }else{
       var auto=(st.text==null||st.text===''||isHomeAuto(st.text));
       var evs=eventsFor(tds).filter(function(e){return e.who===m.id||e.who==='fam'});
@@ -1279,7 +1353,7 @@ function renderKidCard(){
   $('#kidSub').innerHTML=sub;
   $('#kidNowTag').textContent=isWeekend()?'주말 · 학원 없음':('평일 · '+schoolName().replace('초등학교','').replace('초등',''));
   $('#kidNexts').innerHTML=nextKidItems(n).slice(0,2).map(function(x){
-    return '<div class="nextr"><span class="d">'+esc(x.d)+' '+esc(x.t)+'</span><b>'+esc(x.b)+'</b>'+(x.n?'<span class="n">'+esc(x.n)+'</span>':'')+'</div>';
+    return '<div class="nextr"><span class="d">'+esc(x.d)+'</span><b>'+esc(x.t)+' '+esc(x.b)+'</b>'+(x.n?'<span class="n">'+esc(x.n)+'</span>':'')+'</div>';
   }).join('')||'<div class="nextr"><span class="d">—</span><b>다음 일정이 없어요</b></div>';
 }
 function weekendItems(n){
@@ -1308,7 +1382,7 @@ function todoColsHtml(limit){
   return {html:html,all:all,done:done};
 }
 function renderTodo(){
-  var r=todoColsHtml(4);
+  var r=todoColsHtml(3);
   $('#todoCols').innerHTML=r.html;
   var left=r.all-r.done;
   $('#todoTag').textContent=left?left+'개 남음':'모두 완료';
@@ -1319,7 +1393,8 @@ function renderTodo(){
 function renderReturns(){
   var l=DATA.library||{},rows=(l.returns||[]).filter(function(x){return x.kind!=='수령'});
   var soon=rows.slice(0,3);
-  $('#retTag').textContent=rows.length+'건';
+  var wk=rows.filter(function(r){var n=diffDays(r.dueFull);return n!==null&&n<=7}).length;
+  $('#retTag').textContent=wk+'건';
   $('#retList').innerHTML=soon.map(function(r){
     var n=diffDays(r.dueFull);
     return '<div class="rrow" data-act="go-lib"><span class="dt">'+esc(r.date)+'</span><b>'+esc(r.title)+'</b>'+
@@ -1331,7 +1406,7 @@ function renderReturns(){
 function renderLibMini(){
   var libs=(DATA.library||{}).libs||[];
   $('#libMini').innerHTML=libs.map(function(x){
-    var nm=String(x.name||'').replace('도서관','').replace(' 작은','').replace('위례래미안','래미안');
+    var nm=String(x.name||'').replace('도서관','').replace(' 작은','').replace(/^(.{2}).*(래미안)$/,'$2');
     var warn=x.dueSoon?('임박 '+x.dueSoon):(x.overdue?'연체 '+x.overdue:'연체 0');
     return '<div class="lib" data-act="go-lib"><div class="nm"><i>'+esc(nm.slice(0,1))+'</i>'+esc(nm)+'</div>'+
       '<div class="n"><b>'+x.loans+'</b><span>권</span></div><div class="warn" style="'+(x.dueSoon?'':'color:var(--muted)')+'">'+esc(warn)+'</div></div>';
@@ -1345,8 +1420,8 @@ function renderMealCard(){
   var t=ymd(today()),m=(DATA.meals||{})[t];
   if(!m){
     $('#mealTag').textContent='—';
-    $('#mealBody').innerHTML='<div class="empty3">오늘 급식 정보가 없어요</div>';
-    $('#mealFoot').innerHTML='';
+    $('#mealBody').innerHTML='<div class="empty3">오늘 식단 정보가 아직 없어요.<br>이번 주 식단은 일정 탭 ‘급식표’에서 볼 수 있어요.</div>';
+    $('#mealFoot').innerHTML='<span>일정 탭 급식표</span>';
     return;
   }
   $('#mealTag').textContent='급식';
@@ -1370,6 +1445,9 @@ function renderTodaySpans(){
 function renderToday(){
   renderFam();renderKidCard();renderTodo();renderReturns();renderLibMini();renderMealCard();renderDdayBox();renderTodaySpans();
   $('#todayGrid').style.gridTemplateRows='auto 292px minmax(0,1fr)';
+  $('#kidNowTitle').textContent=nick('kid')+' 지금';
+  $('#kidPageTitle').textContent=nick('kid')+'의 하루';
+  $('#achTitle').textContent=nick('kid')+'의 성장 기록';
 }
 
 /* ---------- 일정 탭 ---------- */
@@ -1423,7 +1501,7 @@ function renderCal(){
     $('#calTag').textContent=y+'년 '+(mo+1)+'월';
     $('#planSub').textContent=y+'년 '+(mo+1)+'월 · 월간 보기';
   }
-  $('#planBadge').textContent=String(nextEvents(20).length);
+  $('#planBadge').textContent=String(nextEvents(12).filter(function(e){return diffDays(e.date)<=7}).length);
 }
 function renderUpcoming(){
   var dd=ddays().slice(0,2);
@@ -1431,7 +1509,7 @@ function renderUpcoming(){
     return '<div class="ddc" data-act="go-plan"><div class="em">'+esc(d.emoji||'📌')+'</div><b>'+esc(ddayLabel(d.date))+'</b>'+
       '<span>'+esc(d.label)+'</span><small>'+esc((+String(d.date).slice(5,7))+'월 '+(+String(d.date).slice(8,10))+'일')+'</small></div>';
   }).join('')||'<div class="empty3">D-day가 아직 없어요</div>';
-  var list=nextEvents(4);
+  var list=nextEvents(3);
   $('#upList').innerHTML=list.map(function(e){
     return '<div class="uprow" data-act="cal-day" data-date="'+e.date+'"><span class="dt">'+esc(md(e.date))+' '+esc(DAY[dt(e.date).getDay()])+'</span>'+
       '<b>'+esc((e.time?e.time+' ':'')+e.title)+'</b>'+whoChip(e.who)+'</div>';
@@ -1454,7 +1532,7 @@ function renderDocs(){
     }).join('');
   var w=DATA.weblis||{},wk=(w.weeks||[])[0];
   if(wk){
-    $('#docWeblis').innerHTML='<div class="dtitle">'+esc(w.short||'위블리스')+' '+esc(w.class||'')+' · '+esc(wk.range)+'</div>'+
+    $('#docWeblis').innerHTML='<div class="dtitle">'+esc(w.short||'학원')+' '+esc(w.class||'')+' · '+esc(wk.range)+'</div>'+
       (w.rows||[]).slice(0,5).map(function(r,i){
         var cells=(wk.cells[r]||[]).filter(function(x){return x});
         return '<div class="drow'+(i===0?' first':'')+'"><span class="dw">'+esc(String(r).slice(0,2))+'</span>'+
@@ -1466,7 +1544,7 @@ function renderDocs(){
   $$('.dbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-doc')===DOCVIEW)});
 }
 
-/* ---------- 숲이 탭 ---------- */
+/* ---------- 아이 탭 ---------- */
 function renderKidState(){
   var n=kidNow(),kt=kidText(n),d=new Date();
   $('#k-tag').textContent=DAY[d.getDay()]+'요일'+(n.cur?' · 진행 중':'');
@@ -1476,7 +1554,7 @@ function renderKidState(){
   else if(isWeekend())sb='오늘은 일정 없는 쉬는 날';
   if(n.next){
     var nx=n.next;
-    sb+=(sb?' · ':'')+(nx.daysAhead?('다음은 '+DAY[dt(nx.date).getDay()]+'요일 '+esc(nx.short)+' '+esc(nx.start)):('다음은 오늘 '+esc(nx.short)+' '+esc(nx.start)));
+    sb+=(sb?' · ':'')+(nx.daysAhead?('다음은 '+DAY[dt(nx.date).getDay()]+'요일 '+esc(nx.short)):('다음은 오늘 '+esc(nx.short)+' '+esc(nx.start)));
   }
   $('#k-sub').textContent=sb;
   var rows=[];
@@ -1498,7 +1576,7 @@ function renderGantt(){
     if(dow>=1&&dow<=5)blocks.push({s:'08:50',e:'13:00',t:'학교',c:'sch'});
     ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
       blocks.push({s:it.time,e:it.end||hm(mins(it.time)+60),
-        t:(it.subject==='piano'?'피아노':it.subject==='climb'?'클라이밍':it.subject==='swim'?'수영':'위블리스'),
+        t:blockLabel(it.subject),
         c:(it.subject==='weblis'?'web':'sub')});
     });
     var ticks=[10,12,14,16].map(function(x){return '<span class="gline" style="left:'+pct(x*60)+'%"></span>'}).join('');
@@ -1513,8 +1591,8 @@ function renderGantt(){
   $('#mtt').innerHTML=rows.map(function(dow){
     var items=[];
     if(dow>=1&&dow<=5)items.push({t:info.start||'08:50',n:'학교'});
-    ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).forEach(function(it){
-      items.push({t:it.time,n:(it.subject==='piano'?'피아노':it.subject==='climb'?'클라이밍':it.subject==='swim'?'수영':'위블리스')});
+    ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
+      items.push({t:it.time,n:blockLabel(it.subject)});
     });
     return '<div class="mtrow'+(dow===NDOW?' today':'')+'"><span class="mt-d">'+DAY[dow]+'</span><span class="mt-x">'+
       (items.map(function(x){return x.t+' '+x.n}).join(' · ')||'일정 없음')+'</span></div>';
@@ -1567,8 +1645,14 @@ function renderMsg(){
 }
 function renderKidPage(){
   renderKidState();renderGantt();renderRoutine();renderMsg();
-  var sp=DATA.schoolPlan||{};
-  $('#kidSub2').textContent=[schoolName().replace('초등학교','초'),sp.gradeClass,'클랑피아노','몽키즈클라이밍','위블리스'].filter(Boolean).join(' · ');
+  var sp=DATA.schoolPlan||{},titles=[];
+  (DATA.weekly||[]).forEach(function(w){(w.items||[]).forEach(function(it){
+    var t=String(it.title||'').trim();
+    if(t&&titles.indexOf(t)<0)titles.push(t);
+  })});
+  $('#kidSub2').textContent=[schoolName().replace('초등학교','초'),sp.gradeClass].concat(titles).filter(Boolean).join(' · ');
+  $('#kidPageTitle').textContent=nick('kid')+'의 하루';
+  $('#kidNowTitle').textContent=nick('kid')+' 지금';
 }
 
 /* ---------- 성취 ---------- */
@@ -1593,9 +1677,9 @@ function renderAch(){
     {cat:'jump',em:'🪢',lb:'줄넘기',get:function(){var r=latest('jump');return r?r.value:'기록 대기'}}
   ];
   $('#achTiles').innerHTML=tiles.map(function(t){
-    var v=t.get(),small=(String(v).length>6?' style="font-size:20px;color:var(--ink2)"':'');
+    var v=t.get(),small=(String(v).length>6?' sm':'');
     return '<div class="tile'+(t.cat==='climb'?' hl':'')+'" data-act="ach-add" data-cat="'+t.cat+'"><span class="em">'+t.em+'</span>'+
-      '<div class="tx"><div class="lb">'+esc(t.lb)+'</div><div class="vl"'+small+'>'+esc(v)+'</div></div></div>';
+      '<div class="tx"><div class="lb">'+esc(t.lb)+'</div><div class="vl'+small+'">'+esc(v)+'</div></div></div>';
   }).join('');
   renderSr();
   renderClimb();
@@ -1658,8 +1742,8 @@ function renderSr(){
 }
 function renderClimb(){
   var c=DATA.climbing||{},st=S.climb||{step:1,attended:3,demo:true};
-  $('#climbPlace').textContent=c.place||'몽키즈클라이밍';
-  $('#climbMeta').textContent=c.meta||'매주 목요일 14:00–15:00 · 위블리스 전에 다녀와요';
+  $('#climbPlace').textContent=c.place||'클라이밍';
+  $('#climbMeta').textContent=c.meta||'매주 목요일 14:00–15:00';
   var steps=c.steps||['안전교육','기초 동작','색깔 코스','기록 측정'];
   var idx=Math.max(0,Math.min(3,+st.step||0));
   $('#climbSteps').innerHTML=steps.slice(0,4).map(function(nm,i){
@@ -1679,8 +1763,8 @@ function miniAdd(cat,label){
   return '<button class="btn" style="margin-top:8px;justify-content:center" data-act="ach-add" data-cat="'+cat+'"><span class="plus">＋</span> '+label+'</button>';
 }
 function renderSwim(){
-  var r=latest('swim'),place=(DATA.achievement&&DATA.achievement.swimPlace)||'아쿠아에듀스타';
-  $('#swimTag').textContent=place.replace('아쿠아에듀스타','토 09:00');
+  var r=latest('swim'),place=(DATA.achievement&&DATA.achievement.swimPlace)||acadTitle('swim')||'수영';
+  $('#swimTag').textContent='토 09:00';
   if(!r){
     $('#swimBody').innerHTML='<div class="mnum"><b style="font-size:20px;color:var(--muted)">기록 입력 대기</b></div>'+
       '<div class="mtrack"><i style="width:0"></i></div>'+
@@ -1738,9 +1822,9 @@ function renderLibPage(){
   var kid=l.kid||{},holdRows=l.holdRows||[];
   var secs=[
     {lb:'수령 대기',dt:(l.pickup?('지금 찾아갈 책 '+l.pickup+'권'):'지금 찾아갈 책은 없어요'),num:(l.pickup||0),unit:'건',mut:!l.pickup},
-    {lb:'예약',dt:(l.reserveByLib||'성남 · 하남 · 래미안'),num:(l.reserves||0),unit:'건'},
+    {lb:'예약',dt:(l.reserveByLib||''),num:(l.reserves||0),unit:'건'},
     {lb:'상호대차',dt:(holdRows.length?holdRows.map(function(h){return h.status+' · '+String(h.title).slice(0,18)+' · '+h.lib}).join(' / '):'진행 중인 상호대차가 없어요'),num:(l.holds||0),unit:'건'},
-    {lb:'숲이 대출',dt:((kid.loans||[]).length?('가장 늦은 만기 '+md((kid.loans||[]).map(function(b){return b.due}).sort().pop())):'대출 중인 책이 없어요'),num:(kid.loans||[]).length,unit:'권'}
+    {lb:nick('kid')+' 대출',dt:((kid.loans||[]).length?('가장 늦은 만기 '+md((kid.loans||[]).map(function(b){return b.due}).sort().pop())):'대출 중인 책이 없어요'),num:(kid.loans||[]).length,unit:'권'}
   ];
   $('#libSecs').innerHTML=secs.map(function(s){
     return '<div class="sec"><div class="lbl"><b>'+esc(s.lb)+'</b><span>'+esc(s.dt)+'</span></div>'+
@@ -1752,6 +1836,9 @@ function renderLibPage(){
 function renderAll(){
   if(!DATA||!S)return;
   try{
+    var kn=nick('kid');
+    $$('[data-kidlabel]').forEach(function(el){el.textContent=kn});
+    $('#kidStateTitle').textContent='지금 '+kn;
     renderHeader();renderToday();renderCal();renderUpcoming();renderDocs();
     renderKidPage();renderTimer();renderAch();renderLibPage();
   }catch(e){console.error('renderAll',e)}
@@ -1884,7 +1971,7 @@ function mWx(){
     '<div class="listrow3"><span class="g">미세먼지</span><span class="d">'+esc(w.pm10Grade||'-')+' ('+esc(w.pm10==null?'-':w.pm10)+')</span></div>'+
     '<div class="listrow3"><span class="g">초미세먼지</span><span class="d">'+esc(w.pm25Grade||'-')+' ('+esc(w.pm25==null?'-':w.pm25)+')</span></div>'+
     '<div class="listrow3"><span class="g">내일</span><span class="d">'+esc(wc[0])+' '+Math.round(tm.min==null?0:tm.min)+'° / '+Math.round(tm.max==null?0:tm.max)+'° · 비 '+esc(tm.precip==null?'-':tm.precip)+'%</span></div>'+
-    '<div class="sheetnote3">지역 '+esc(w.place||'위례')+' · 출처 '+esc(w.source||'')+' · '+esc(w.asOf||'')+'</div>'+
+    '<div class="sheetnote3">지역 '+esc(w.place||'')+' · 출처 '+esc(w.source||'')+' · '+esc(w.asOf||'')+'</div>'+
     '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button></div>');
 }
 function mStatus(id){
@@ -1989,7 +2076,7 @@ document.addEventListener('click',function(e){
       save();mDay(d0);toast('일정을 지웠어요');break;
     }
     case 'doc-origin':{
-      var titles={plan:'주간학습안내 원본',meal:'급식표 원본',weblis:'위블리스 학습안내 원본'};
+      var titles={plan:'주간학습안내 원본',meal:'급식표 원본',weblis:'학원 학습안내 원본'};
       openViewer(titles[DOCVIEW]||'원본',DATA.asOf||'',mediaBody(DOCVIEW));
       if(!MEDIA&&!MEDIAERR){ensureMedia(function(){if($('#viewer').classList.contains('on'))$('#viewerBody').innerHTML=mediaBody(DOCVIEW)})}
       break;
