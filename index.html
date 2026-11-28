@@ -252,6 +252,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 /* ================= 나머지 탭 (일정 · 아이 · 도서관) ================= */
 .pgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;flex:1;min-height:0}
 .r11{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
+.rplan{grid-template-rows:auto auto auto;flex:0 0 auto}
+#p-plan{overflow-y:auto;overflow-x:hidden;padding-top:2px}
+#p-plan .phead{flex:0 0 auto}
 .rlib{grid-template-rows:minmax(0,.72fr) minmax(0,1.28fr)}
 .seg{margin-left:auto;display:inline-flex;gap:2px;background:var(--line2);border-radius:11px;padding:3px}
 .seg button{font-size:13.5px;font-weight:800;color:var(--muted);padding:6px 13px;border-radius:9px;line-height:1}
@@ -266,6 +269,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;flex:1;min-height:0}
 .day{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:9px 8px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
 .day.today{background:var(--mint);border-color:#BFDCCB}
+.day.sel{border-color:var(--green2);box-shadow:inset 0 0 0 1.5px var(--green2)}
+.day.today.sel{border-color:var(--green)}
 .day .dh{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;min-width:0}
 .day .dw{font-size:13px;font-weight:800;color:var(--muted)}
 .day .dn{font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1}
@@ -283,6 +288,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .mcell{border:1px solid var(--line2);border-radius:10px;background:var(--card2);padding:5px 7px;min-width:0;overflow:hidden}
 .mcell.out{background:transparent;border-color:transparent}
 .mcell.today{background:var(--mint);border-color:#BFDCCB}
+.mcell.sel{border-color:var(--green2);box-shadow:inset 0 0 0 1.5px var(--green2)}
 .mcell.today .dn{color:var(--green)}
 .mcell.out .dn{color:#B4C2B9}
 .mcell.sun .dn{color:#B23434}
@@ -297,7 +303,46 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .uprow .dt{flex:0 0 54px;font-size:13px;font-weight:800;color:var(--muted)}
 .uprow b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .uprow .chip{margin-left:auto}
-/* 학교·학원 자료 */
+/* 일정 탭 — 날짜별 전 교시 · 학원 진도 · 식단표 */
+.pday{display:flex;flex-direction:column;gap:14px}
+.pdgrp{min-width:0}
+.pdgh{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.pdgh .ic{width:26px;height:26px;border-radius:9px;background:var(--mint);display:grid;place-items:center;font-size:14px;flex:0 0 26px}
+.pdgh b{font-size:15px;font-weight:800;color:var(--ink)}
+.pdgh .n{font-size:13px;font-weight:800;color:var(--muted)}
+.pdgh .n2{margin-left:auto;font-size:13px;font-weight:800;color:var(--muted)}
+.pdgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.pdev{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line2);min-width:0}
+.pdev .t{flex:0 0 46px;font-size:13px;font-weight:800;color:var(--green2)}
+.pdev .tx{font-size:15px;font-weight:800;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdev .chip{margin-left:auto}
+.pde{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-top:1px dashed var(--line2);min-width:0}
+.pde .p{flex:0 0 44px;padding-top:1px}
+.pde.nop{padding-left:0}
+.pde .p b{display:block;font-size:13px;font-weight:800;color:var(--green2)}
+.pde .p span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:1px}
+.pde .c{min-width:0;flex:1}
+.pde .c b{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:800;color:var(--ink)}
+.pde .c b i{font-style:normal;width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:var(--green2)}
+.pde .c .d{display:block;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.35;margin-top:2px}
+.pde .c .d em{font-style:normal;font-size:13px;font-weight:800;color:var(--muted);margin-left:5px;white-space:nowrap}
+.pde.lunch .p b,.pde.lunch .c b{color:var(--muted)}
+.pde.lunch .p b{font-size:13px}
+.pdnote{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.45}
+.pdnote b{font-weight:800}
+.pdempty{font-size:13.5px;font-weight:700;color:var(--muted);padding:7px 0}
+.pmeal{display:flex;flex-direction:column;gap:0}
+.pmealr{display:flex;gap:8px;padding:6px 0;border-top:1px dashed var(--line2);min-width:0}
+.pmealr:first-child{border-top:0}
+.pmealr .dw{flex:0 0 56px;font-size:13px;font-weight:800;color:var(--green2);line-height:1.3;white-space:nowrap}
+.pmealr .dw span{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.pmealr .ds{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.4}
+.pmealr .ds em{font-style:normal;display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.pmealr.miss .ds{color:var(--muted);font-weight:700}
+.pmealnote{font-size:13px;font-weight:700;color:var(--muted);line-height:1.45;margin-top:7px;padding-top:7px;border-top:1px solid var(--line2)}
+.porig{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;flex:0 0 auto}
+.porig .chbtn{height:34px;font-size:13px}
+/* 옛 자료 탭 (뷰어·퀵시트에서 재사용) */
 .docbtns{display:flex;gap:7px;margin-bottom:10px;flex:0 0 auto}
 .dbtn{height:34px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-size:13.5px;font-weight:800;color:var(--ink2);white-space:nowrap}
 .dbtn.on{background:var(--green);border-color:var(--green);color:#F1FAF4}
@@ -935,6 +980,43 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4-dbtn{height:2.2rem;padding:0 .75rem;border-radius:.75rem;border:1px solid var(--line);background:#fff;
   font-size:.86rem;font-weight:800;color:var(--ink2);white-space:nowrap}
 #m4 .m4-dbtn.on{background:var(--ink);border-color:var(--ink);color:#FFFDF7}
+#m4 .m4-obtns{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+#m4 .m4-obtn{height:2.5rem;padding:0 .85rem;border-radius:.85rem;border:1px solid var(--line);background:#fff;
+  font-size:.84rem;font-weight:800;color:var(--ink2);box-shadow:var(--shadow);white-space:nowrap}
+/* 날짜별 일정 · 학교 전 교시 · 학원 진도 */
+#m4 .m4-dgh{display:flex;align-items:center;gap:.5rem;padding:.75rem .95rem .3rem}
+#m4 .m4-dgh .ic{width:1.6rem;height:1.6rem;border-radius:.55rem;display:grid;place-items:center;font-size:.85rem;flex:0 0 1.6rem;background:var(--mint-bg)}
+#m4 .m4-dgh b{font-size:.96rem;font-weight:800;letter-spacing:-.03em}
+#m4 .m4-dgh .n{font-size:.78rem;font-weight:800;color:var(--muted)}
+#m4 .m4-dgh .n2{margin-left:auto;font-size:.78rem;font-weight:800;color:var(--muted);white-space:nowrap}
+#m4 .m4-per{display:flex;gap:.55rem;padding:.5rem .95rem;border-top:1px solid #F7F2E7;min-width:0}
+#m4 .m4-per:first-of-type{border-top:0}
+#m4 .m4-per .p{flex:0 0 3rem;min-width:0}
+#m4 .m4-per .p b{display:block;font-size:.84rem;font-weight:800;color:var(--mint-ink);letter-spacing:-.02em;line-height:1.2}
+#m4 .m4-per .p span{display:block;font-size:.78rem;font-weight:800;color:var(--muted);margin-top:.1rem}
+#m4 .m4-per .c{flex:1;min-width:0}
+#m4 .m4-per .c b{display:flex;align-items:center;gap:.32rem;font-size:.94rem;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+#m4 .m4-per .c b i{font-style:normal;width:.36rem;height:.36rem;border-radius:50%;flex:0 0 .36rem;background:var(--mint)}
+#m4 .m4-per .c .d{display:block;font-size:.85rem;font-weight:700;color:var(--ink2);line-height:1.32;margin-top:.12rem}
+#m4 .m4-per .c .d em{font-style:normal;font-size:.78rem;font-weight:800;color:var(--muted);margin-left:.28rem;white-space:nowrap}
+#m4 .m4-per.lunch .p b,#m4 .m4-per.lunch .c b{color:var(--muted)}
+#m4 .m4-per.lunch .p b{font-size:.78rem}
+#m4 .m4-per .c .txt{font-size:.9rem;font-weight:700;color:var(--ink2);line-height:1.35}
+#m4 .m4-per.nop{padding-left:.95rem}
+#m4 .m4-per.nop .c b{font-size:.9rem}
+#m4 .m4-pnote{margin:.1rem .95rem .8rem;background:#FBF7EC;border:1px solid #F1E8D3;border-radius:.85rem;
+  padding:.55rem .7rem;font-size:.84rem;font-weight:700;color:var(--ink2);line-height:1.45}
+#m4 .m4-pnote b{font-weight:800}
+/* 식단표 */
+#m4 .m4-mealr{display:flex;gap:.55rem;padding:.55rem .95rem;border-top:1px solid #F7F2E7;min-width:0}
+#m4 .m4-mealr:first-child{border-top:0}
+#m4 .m4-mealr .dw{flex:0 0 3rem;min-width:0}
+#m4 .m4-mealr .dw b{display:block;font-size:.84rem;font-weight:800;color:var(--mint-ink);line-height:1.2}
+#m4 .m4-mealr .dw span{display:block;font-size:.78rem;font-weight:800;color:var(--muted);margin-top:.1rem}
+#m4 .m4-mealr .ds{flex:1;min-width:0;font-size:.86rem;font-weight:700;color:var(--ink2);line-height:1.38}
+#m4 .m4-mealr .ds em{font-style:normal;display:block;font-size:.78rem;font-weight:800;color:var(--muted)}
+#m4 .m4-mealr.miss .ds{color:var(--muted)}
+#m4 .m4-mealnote{padding:.55rem .95rem .7rem;font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.45;border-top:1px dashed #F1EBDD}
 #m4 .m4-drow{font-size:.9rem;font-weight:700;color:var(--ink2);line-height:1.4;display:flex;gap:.5rem;padding:.45rem 0;
   border-top:1px dashed #F1EBDD;min-width:0}
 #m4 .m4-drow:first-child{border-top:0}
@@ -1222,7 +1304,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
           <span class="sub" id="planSub">—</span>
           <div class="sp"><button class="btn dark" data-act="cal-add"><span class="plus">＋</span> 일정 추가</button></div>
         </div>
-        <div class="pgrid r11">
+        <div class="pgrid rplan">
           <div class="card" style="grid-column:span 8">
             <div class="ch"><span class="ic">📅</span><b>가족 캘린더</b><span class="tag" id="calTag">—</span>
               <div class="seg"><button class="on" data-cal="week">주간</button><button data-cal="month">월간</button></div>
@@ -1232,25 +1314,26 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
           </div>
 
           <div class="card" style="grid-column:span 4">
-            <div class="ch"><span class="ic">📄</span><b>학교·학원 자료</b><span class="tag" id="docTag">—</span></div>
-            <div class="docbtns">
-              <button class="dbtn on" data-doc="plan">주간학습</button>
-              <button class="dbtn" data-doc="meal">급식표</button>
-              <button class="dbtn" data-doc="weblis">학원</button>
-            </div>
-            <div class="docbody on" data-docbody="plan" id="docPlan"></div>
-            <div class="docbody" data-docbody="meal" id="docMeal"></div>
-            <div class="docbody" data-docbody="weblis" id="docWeblis"></div>
-            <button class="chbtn" data-act="doc-origin" id="docOrigin" style="margin-top:10px;align-self:flex-start;height:36px">원본 보기 ↗</button>
-          </div>
-
-          <div class="card" style="grid-column:span 4">
             <div class="ch"><span class="ic">⏰</span><b>다가오는 일정</b><span class="tag">D-day</span></div>
             <div class="ddrow" id="upDd"></div>
             <div class="uplist" id="upList"></div>
           </div>
 
           <div class="card" style="grid-column:span 8">
+            <div class="ch"><span class="ic">🗓️</span><b id="planDayTitle">선택한 날</b><span class="tag" id="planDayTag">—</span></div>
+            <div class="pday" id="planDayBody"></div>
+          </div>
+
+          <div class="card" style="grid-column:span 4">
+            <div class="ch"><span class="ic">🍚</span><b>식단표</b><span class="tag" id="planMealTag">이번 주</span></div>
+            <div class="pmeal" id="planMeal"></div>
+            <div class="porig">
+              <button class="chbtn" data-act="doc-origin" data-kind="plan">📄 주간학습안내 원본</button>
+              <button class="chbtn" data-act="doc-origin" data-kind="weblis" id="wbOrigin">📚 학원 12월 안내</button>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column:span 12">
             <div class="ch"><span class="ic">✅</span><b>가족 할 일 전체</b><span class="tag" id="planTodoTag">—</span></div>
             <div class="todocols" id="planTodoCols"></div>
           </div>
@@ -1454,16 +1537,16 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
             <div class="m4-card m4-day" id="m4PlanDay"></div>
           </div>
           <div class="m4-sec">
-            <div class="m4-sh"><b>D-day</b><span class="cnt">가족</span></div>
-            <div class="m4-grid2" id="m4Ddays"></div>
+            <div class="m4-sh"><b>식단표</b><span class="cnt" id="m4MealTag">이번 주</span></div>
+            <div class="m4-card" id="m4MealBody" style="padding:.2rem 0 .35rem"></div>
+            <div class="m4-obtns">
+              <button class="m4-obtn" data-act="m4docorigin" data-kind="plan">📄 주간학습안내 원본</button>
+              <button class="m4-obtn" data-act="m4docorigin" data-kind="weblis" id="m4WbOrigin">📚 학원 12월 안내</button>
+            </div>
           </div>
           <div class="m4-sec">
-            <div class="m4-sh"><b>학교·학원 자료</b><span class="cnt" id="m4DocTag">—</span></div>
-            <div class="m4-docbtns"><button class="m4-dbtn on" data-act="m4doc" data-kind="plan" data-docbtn="plan">주간학습</button>
-              <button class="m4-dbtn" data-act="m4doc" data-kind="meal" data-docbtn="meal">급식표</button>
-              <button class="m4-dbtn" data-act="m4doc" data-kind="weblis" data-docbtn="weblis">학원</button></div>
-            <div class="m4-card p2" id="m4DocBody"></div>
-            <button class="m4-shbtn" style="margin-top:.7rem" data-act="m4docorigin" data-kind="plan" id="m4DocOrigin">원본 보기 ↗</button>
+            <div class="m4-sh"><b>D-day</b><span class="cnt">가족</span></div>
+            <div class="m4-grid2" id="m4Ddays"></div>
           </div>
         </div>
       </section>
@@ -1724,6 +1807,48 @@ function weblisFor(dateStr){
     }
   }
   return null;
+}
+
+/* ---------- 날짜별: 학교 전 교시 · 학원 진도 ---------- */
+var SUBC={'국어':'#E2557F','수학':'#12B886','과학':'#2E7CF6','사회':'#FFA800','도덕':'#7B61FF','체육':'#FF6A5A',
+          '음악':'#C2456B','미술':'#B07CFF','영어':'#2E7CF6','자율':'#9A9184','진로':'#FFA800','창체':'#9A9184'};
+function subjColor(s){return SUBC[String(s||'').slice(0,2)]||'#12B886'}
+function periodTime(i,which){
+  var pt=(DATA.school&&DATA.school.periodTimes)||[];
+  return (pt[i]||[])[which?1:0]||'';
+}
+function schoolDayInfo(dateStr){
+  var sp=DATA.schoolPlan||{},dow=dt(dateStr).getDay();
+  var base={cls:sp.gradeClass||'',week:sp.weekNo||'',from:sp.from,to:sp.to};
+  if(dow<1||dow>5)return {kind:'weekend',cls:base.cls};
+  var sd=schoolFor(dateStr);
+  if(sd&&(sd.periods||[]).length)return {kind:'plan',periods:sd.periods,cls:base.cls,week:base.week,date:dateStr};
+  return {kind:'none',cls:base.cls,week:base.week,from:base.from,to:base.to};
+}
+function acadDayInfo(dateStr){
+  var dow=dt(dateStr).getDay();
+  var w=(DATA.weekly||[]).filter(function(x){return x.dow===dow})[0];
+  var item=w&&(w.items||[]).filter(function(it){return it.subject==='weblis'})[0];
+  if(!item)return {kind:'none'};
+  var W=DATA.weblis||{};
+  var info={time:item.time||'',end:item.end||'',place:item.title||'학원',cls:W.class||''};
+  var ev=(W.events||[]).filter(function(e){return e.date===dateStr})[0];
+  if(ev){info.kind='event';info.label=ev.label||'수업 없음';return info}
+  var vac=(W.vacations||[]).filter(function(v){return dateStr>=v.from&&dateStr<=v.to})[0];
+  if(vac){info.kind='vacation';info.label=vac.label||'방학';return info}
+  var wb=weblisFor(dateStr);
+  if(wb){info.kind='plan';info.cells=wb.cells;info.range=wb.range;return info}
+  info.kind='nodata';return info;
+}
+function weekdaysOf(dateStr){
+  /* 학교 식단표는 월~금 기준 — 주말을 고르면 다가오는 평일 주를 보여준다 */
+  var d=dt(dateStr),dow=d.getDay(),mon=new Date(d);
+  if(dow===0)mon.setDate(d.getDate()+1);
+  else if(dow===6)mon.setDate(d.getDate()+2);
+  else mon.setDate(d.getDate()-((dow+6)%7));
+  var out=[];
+  for(var i=0;i<5;i++){var x=new Date(mon);x.setDate(mon.getDate()+i);out.push(ymd(x))}
+  return out;
 }
 function kidTimeline(dateStr){
   var d=dt(dateStr),dow=d.getDay(),out=[],info=DATA.school||{};
@@ -2013,7 +2138,7 @@ function renderCal(){
     for(var i=0;i<7;i++){
       var d=new Date(t);d.setDate(t.getDate()+i);
       var s=ymd(d),evs=eventsFor(s);
-      html+='<div class="day'+(s===tds?' today':'')+'" data-act="cal-day" data-date="'+s+'">'+
+      html+='<div class="day'+(s===tds?' today':'')+(s===planSel()?' sel':'')+'" data-act="day-sel" data-date="'+s+'">'+
         '<div class="dh"><span class="dw">'+DAY[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span></div>'+
         '<div class="evs">'+(evs.slice(0,3).map(function(e){
           return '<div class="ev2 '+e.tone+'"><b>'+esc(e.short||e.title)+'</b>'+(e.time?'<i>'+esc(e.time)+'</i>':'')+'</div>';
@@ -2038,7 +2163,7 @@ function renderCal(){
     for(var w=0;w<weeks*7;w++){
       var dd=new Date(start);dd.setDate(start.getDate()+w);
       var ds=ymd(dd),out=dd.getMonth()!==mo,isT=ds===tds,evs=eventsFor(ds);
-      html+='<div class="mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(isT?' today':'')+'" data-act="cal-day" data-date="'+ds+'">'+
+      html+='<div class="mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(isT?' today':'')+(ds===planSel()?' sel':'')+'" data-act="day-sel" data-date="'+ds+'">'+
         '<span class="dn">'+dd.getDate()+'</span>'+
         (evs.length?'<span class="mdots">'+evs.slice(0,3).map(function(e){return '<i class="'+e.tone+'"></i>'}).join('')+'</span>':'')+'</div>';
     }
@@ -2046,7 +2171,7 @@ function renderCal(){
       var d2=new Date(start);d2.setDate(start.getDate()+q);
       if(d2.getMonth()!==mo)continue;
       eventsFor(ymd(d2)).forEach(function(e){
-        listRows+='<div class="drow" data-act="cal-day" data-date="'+ymd(d2)+'"><span class="dw">'+d2.getDate()+'</span><b>'+esc(e.title)+'</b>'+
+        listRows+='<div class="drow" data-act="day-sel" data-date="'+ymd(d2)+'"><span class="dw">'+d2.getDate()+'</span><b>'+esc(e.title)+'</b>'+
           '<span class="tx">'+(e.time?esc(e.time)+' · ':'')+esc(DAY[d2.getDay()])+'요일</span>'+whoChip(e.who)+'</div>';
       });
     }
@@ -2072,34 +2197,91 @@ function renderUpcoming(){
       '<b>'+esc((e.time?e.time+' ':'')+e.title)+'</b>'+whoChip(e.who)+'</div>';
   }).join('')||'<div class="empty3">이번 주는 일정이 없어요</div>';
 }
-function renderDocs(){
-  var sp=DATA.schoolPlan||{};
-  var rows=(sp.days||[]).slice(0,5).map(function(d,i){
-    var per=(d.periods||[])[0]||{s:'',d:'',pg:''};
-    return '<div class="drow'+(i===0?' first':'')+'"><span class="dw">'+DAY[d.dow]+'</span><b>'+esc(per.s)+'</b>'+
-      '<span class="tx">'+esc(per.d)+'</span><span class="sup">'+esc(per.pg||'')+'</span></div>';
-  }).join('');
-  $('#docPlan').innerHTML='<div class="dtitle">'+esc(schoolName().replace('초등학교','초'))+' '+esc(sp.gradeClass||'')+' · '+esc(sp.weekNo||'')+' ('+esc(md(sp.from))+'–'+esc(md(sp.to))+')</div>'+rows;
-  var meals=DATA.meals||{},mkeys=Object.keys(meals).sort().slice(-5);
-  $('#docMeal').innerHTML='<div class="dtitle">이번 주 급식 ('+(mkeys.length?esc(md(mkeys[0]))+'–'+esc(md(mkeys[mkeys.length-1])):'—')+')</div>'+
-    mkeys.map(function(k,i){
-      var m=meals[k]||{},d=dt(k);
-      return '<div class="drow'+(i===0?' first':'')+'"><span class="dw">'+DAY[d.getDay()]+'</span>'+
-        '<span class="tx">'+esc((m.dishes||[]).join(' · '))+'</span><span class="sup">'+esc(m.kcal||'')+'</span></div>';
-    }).join('');
-  var w=DATA.weblis||{},wk=(w.weeks||[])[0];
-  if(wk){
-    $('#docWeblis').innerHTML='<div class="dtitle">'+esc(w.short||'학원')+' '+esc(w.class||'')+' · '+esc(wk.range)+'</div>'+
-      (w.rows||[]).slice(0,5).map(function(r,i){
-        var cells=(wk.cells[r]||[]).filter(function(x){return x});
-        return '<div class="drow'+(i===0?' first':'')+'"><span class="dw">'+esc(String(r).slice(0,2))+'</span>'+
-          '<span class="tx">'+esc(cells[0]||'—')+'</span><span class="sup">'+esc(wk.range)+'</span></div>';
-      }).join('');
-  }else $('#docWeblis').innerHTML='<div class="empty3">학원 자료가 없어요</div>';
-  $('#docTag').textContent=DOCVIEW==='plan'?(sp.weekNo||'주간'):(DOCVIEW==='meal'?'11/23–27':(w.class||'12월'));
-  $$('.docbody').forEach(function(el){el.classList.toggle('on',el.getAttribute('data-docbody')===DOCVIEW)});
-  $$('.dbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-doc')===DOCVIEW)});
+/* 일정 탭 — 선택한 날짜: 가족 일정 + 학교 전 교시 + 학원 진도 */
+var PLANSEL='';
+function planSel(){return PLANSEL||planDefault()}
+function pdHead(icon,title,count,right){
+  return '<div class="pdgh"><span class="ic">'+icon+'</span><b>'+title+'</b>'+
+    (count?'<span class="n">'+count+'</span>':'')+(right?'<span class="n2">'+right+'</span>':'')+'</div>';
 }
+function pdevRow(sel,e){
+  return '<button class="pdev" data-act="cal-day" data-date="'+sel+'" style="width:100%;text-align:left">'+
+    '<span class="t">'+esc(e.time||'종일')+'</span><span class="tx">'+esc(e.title)+'</span>'+whoChip(e.who)+'</button>';
+}
+function strSchool(){return schoolName().replace('초등학교','초')}
+function schoolPeriodsHtml(sel){
+  var s=schoolDayInfo(sel),h='';
+  if(s.kind==='weekend')return '<div class="pdempty" style="grid-column:1/-1">주말이라 학교 수업이 없어요</div>';
+  if(s.kind!=='plan'){
+    return '<div class="pdnote" style="grid-column:1/-1">이 주 주간학습안내는 아직 없어요.'+
+      (s.from?' <b>'+esc(md(s.from))+'–'+esc(md(s.to))+'</b> 자료만 있어요.':'')+'</div>';
+  }
+  var lunch=(DATA.school&&DATA.school.lunch)||['12:10','13:00'],done=0;
+  (s.periods||[]).slice().sort(function(a,b){return a.p-b.p}).forEach(function(x){
+    if(!done&&periodTime(x.p-1,0)>='12:50'){
+      h+='<div class="pde lunch"><span class="p"><b>점심</b><span>'+esc(lunch[0])+'</span></span>'+
+        '<span class="c"><b>🍚 급식</b><span class="d">'+esc(lunch[0])+'–'+esc(lunch[1])+'</span></span></div>';
+      done=1;
+    }
+    h+='<div class="pde"><span class="p"><b>'+x.p+'교시</b><span>'+esc(periodTime(x.p-1,0))+'</span></span>'+
+      '<span class="c"><b><i style="background:'+subjColor(x.s)+'"></i>'+esc(x.s)+'</b>'+
+      (x.d?'<span class="d">'+esc(x.d)+(x.pg?'<em>'+esc(x.pg)+'</em>':'')+'</span>':'')+'</span></div>';
+  });
+  if(!done&&s.periods&&s.periods.length){
+    h+='<div class="pde lunch"><span class="p"><b>점심</b><span>'+esc(lunch[0])+'</span></span>'+
+      '<span class="c"><b>🍚 급식</b><span class="d">'+esc(lunch[0])+'–'+esc(lunch[1])+'</span></span></div>';
+  }
+  return h;
+}
+function acadRows(sel){
+  var a=acadDayInfo(sel),h='';
+  if(a.kind==='plan'){
+    (a.cells||[]).forEach(function(c){
+      h+='<div class="pde nop"><span class="c"><b><i style="background:'+subjColor(c.row)+'"></i>'+esc(c.row)+'</b>'+
+        '<span class="d">'+esc(c.text)+'</span></span></div>';
+    });
+    return h;
+  }
+  if(a.kind==='event'||a.kind==='vacation')
+    return '<div class="pdnote" style="grid-column:1/-1"><b>'+esc(a.label)+'</b> — 이 날은 수업이 없어요</div>';
+  return '<div class="pdnote" style="grid-column:1/-1">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
+}
+function renderPlanDay(){
+  var body=$('#planDayBody');if(!body)return;
+  var sel=planSel(),d=dt(sel),evs=eventsFor(sel);
+  $('#planDayTitle').textContent=md(sel)+' '+DAY[d.getDay()]+'요일';
+  $('#planDayTag').textContent=evs.length?('일정 '+evs.length+'건'):'일정 없음';
+  var h='<div class="pdgrp">'+pdHead('🕒','가족 일정',evs.length+'건',
+    '<button class="chbtn" style="height:30px;font-size:13px;padding:0 12px" data-act="cal-day" data-date="'+sel+'">일정 보기 · 지우기 ›</button>')+
+    (evs.length?evs.map(function(e){return pdevRow(sel,e)}).join(''):'<div class="pdempty">이 날은 가족 일정이 없어요</div>')+'</div>';
+  var s=schoolDayInfo(sel);
+  h+='<div class="pdgrp">'+pdHead('🏫','학교 시간표',s.kind==='plan'?((s.periods||[]).length+'교시'):'',[s.cls,s.week].filter(Boolean).join(' · '))+
+    '<div class="pdgrid">'+schoolPeriodsHtml(sel)+'</div></div>';
+  var a=acadDayInfo(sel);
+  if(a.kind!=='none'){
+    h+='<div class="pdgrp">'+pdHead('📚',esc(a.place||'학원'),'',
+      (a.time?(a.time+(a.end?'–'+a.end:''))+' · ':'')+esc(a.cls))+'<div class="pdgrid">'+acadRows(sel)+'</div></div>';
+  }
+  body.innerHTML=h;
+}
+function renderMealWeek(){
+  var body=$('#planMeal');if(!body)return;
+  var days=weekdaysOf(planSel()),meals=DATA.meals||{},todayS=ymd(today());
+  var tg=$('#planMealTag');if(tg)tg.textContent=md(days[0])+'–'+md(days[4]);
+  var h=days.map(function(ds){
+    var m=meals[ds],d=dt(ds),miss=!m;
+    var missTxt=ds>todayS?'12월 식단 미게시 (게시 전)':'식단 정보 없음';
+    return '<div class="pmealr'+(miss?' miss':'')+'"><span class="dw">'+DAY[d.getDay()]+'<span>'+esc(md(ds))+'</span></span>'+
+      '<span class="ds">'+(miss?esc(missTxt):esc((m.dishes||[]).join(' · '))+(m.kcal?'<em>'+esc(m.kcal)+' kcal</em>':''))+'</span></div>';
+  }).join('');
+  if(DATA.mealNote)h+='<div class="pmealnote">'+esc(DATA.mealNote)+'</div>';
+  body.innerHTML=h;
+}
+function renderDocs(){
+  renderPlanDay();renderMealWeek();
+  var wb=$('#wbOrigin');if(wb)wb.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' 12월 안내';
+}
+
 
 /* ---------- 아이 탭 ---------- */
 function renderKidState(){
@@ -2688,13 +2870,14 @@ document.addEventListener('click',function(e){
       save();closeSheet();toast('일정을 저장했어요');break;
     }
     case 'cal-day':mDay(el.getAttribute('data-date'));break;
+    case 'day-sel':PLANSEL=el.getAttribute('data-date')||'';renderCal();renderDocs();break;
     case 'ev-del':{
       var d0=el.getAttribute('data-date')||'';
       if(String(id).indexOf(d0+'|')===0){S.hidden=(S.hidden||[]).concat([id])}
       else{S.events=(S.events||[]).filter(function(x){return x.id!==id})}
-      save();mDay(d0);toast('일정을 지웠어요');break;
+      save();mDay(d0);renderDocs();toast('일정을 지웠어요');break;
     }
-    case 'doc-origin':openDocOrigin(DOCVIEW);break;
+    case 'doc-origin':openDocOrigin(el.getAttribute('data-kind')||DOCVIEW);break;
     case 'ach-add':closeSheet();mAch(null,el.getAttribute('data-cat')||null);break;
     case 'ach-edit':closeSheet();mAch(id);break;
     case 'ach-all':mAchAll();break;
@@ -2736,8 +2919,7 @@ document.addEventListener('click',function(e){
     case 'm4day':M4SEL=el.getAttribute('data-date')||'';m4Header();m4Page(TAB);break;
     case 'm4wk':M4WKOFF+=(+el.getAttribute('data-d')||1);M4SEL='';m4Header();m4Page(TAB);break;
     case 'm4cal':M4CALV=el.getAttribute('data-view')==='month'?'month':'week';m4Plan();break;
-    case 'm4doc':M4DOCV=el.getAttribute('data-kind')||'plan';m4Plan();break;
-    case 'm4docorigin':openDocOrigin(el.getAttribute('data-kind')||M4DOCV);break;
+    case 'm4docorigin':openDocOrigin(el.getAttribute('data-kind')||'plan');break;
     case 'm4rt':M4RT=el.getAttribute('data-k')==='after'?'after':'morning';m4Kid();break;
     case 'm4tt':M4TT=el.getAttribute('data-k')==='all'?'all':'today';m4Kid();break;
     case 'm4cert':M4CERT=!M4CERT;m4Ach();break;
@@ -2810,7 +2992,7 @@ function tick(){
    모바일 화면 v5 (≤900px) — 센티프짐형
    배너 → 게이지 카드 → 4열 타일 → 주간 1줄 캘린더 / 탭별 비-리스트 시각화
    ================================================================== */
-var M4WHO='all',M4TASKS=false,M4WKOFF=0,M4SEL='',M4CALV='week',M4DOCV='plan',
+var M4WHO='all',M4TASKS=false,M4WKOFF=0,M4SEL='',M4CALV='week',
     M4RT='morning',M4TT='today',M4CERT=false,M4RET=false,M4HOLD=false;
 function m4El(id){return document.getElementById(id)}
 function m4Set(id,html){var e=m4El(id);if(e)e.innerHTML=html}
@@ -2818,7 +3000,13 @@ function m4IsMobile(){try{return window.matchMedia('(max-width:900px)').matches}
 function m4WhoCls(id){return id==='mom'?'mom':(id==='dad'?'dad':(id==='kid'?'kid':'e'))}
 function m4Name(m){return m.id==='dad'?m.name:(m.nick||m.name)}
 function m4Day(ds){var n=diffDays(ds);if(n===0)return '오늘';if(n===1)return '내일';return md(ds)+' '+DAY[dt(ds).getDay()]+'요일'}
-function m4Sel(){return M4SEL||ymd(today())}
+function planDefault(){
+  var t=today(),d=t.getDay();
+  if(d===0){var x=new Date(t);x.setDate(t.getDate()+1);return ymd(x)}
+  if(d===6){var y=new Date(t);y.setDate(t.getDate()+2);return ymd(y)}
+  return ymd(t);
+}
+function m4Sel(){return M4SEL||planDefault()}
 function m4DueOf(text){
   var m=String(text||'').match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
   if(!m)return '';
@@ -3080,31 +3268,70 @@ function m4Today(){
 }
 
 /* ---------- 일정 ---------- */
-function m4DocHtml(kind){
-  if(kind==='meal'){
-    var meals=DATA.meals||{},keys=Object.keys(meals).sort().slice(-5);
-    if(!keys.length)return '<div class="m4-empty">급식 정보가 아직 없어요</div>';
-    return keys.map(function(k){var m=meals[k]||{},d=dt(k);
-      return '<div class="m4-drow"><b>'+DAY[d.getDay()]+' '+esc(md(k))+'</b><span>'+esc((m.dishes||[]).join(' · '))+'</span><i>'+esc(m.kcal||'')+'</i></div>';
-    }).join('');
-  }
-  if(kind==='weblis'){
-    var w=DATA.weblis||{},wk=(w.weeks||[])[0];
-    if(!wk)return '<div class="m4-empty">학원 자료가 없어요</div>';
-    return '<div class="m4-drow"><b>'+esc(wk.range)+'</b><span>'+esc(w.short||'학원')+' '+esc(w.class||'')+'</span></div>'+
-      (w.rows||[]).map(function(r){
-        var cells=(wk.cells[r]||[]),first='';
-        for(var i=0;i<cells.length;i++){if(cells[i]){first=cells[i];break}}
-        return '<div class="m4-drow"><b>'+esc(String(r).slice(0,3))+'</b><span>'+esc(first||'—')+'</span></div>';
-      }).join('');
-  }
-  var sp=DATA.schoolPlan||{};
-  if(!sp.days)return '<div class="m4-empty">주간학습안내가 없어요</div>';
-  return '<div class="m4-drow"><b>'+esc(sp.weekNo||'주간')+'</b><span>'+esc(sp.gradeClass||'')+' · '+esc(md(sp.from))+'–'+esc(md(sp.to))+'</span></div>'+
-    sp.days.slice(0,5).map(function(d){var p=(d.periods||[])[0]||{s:'',d:'',pg:''};
-      return '<div class="m4-drow"><b>'+DAY[d.dow]+' '+esc(md(d.date))+'</b><span>'+esc(p.s)+' · '+esc(p.d)+'</span></div>';
-    }).join('');
+function m4LunchRow(){
+  var lc=(DATA.school&&DATA.school.lunch)||['12:10','13:00'];
+  return '<div class="m4-per lunch"><span class="p"><b>점심</b><span>'+esc(lc[0])+'</span></span>'+
+    '<span class="c"><b>🍚 급식</b><span class="d">'+esc(lc[0])+'–'+esc(lc[1])+'</span></span></div>';
 }
+function m4SchoolHtml(sel,s){
+  if(s.kind==='weekend')return '<div class="m4-empty" style="padding:.8rem .9rem">주말이라 학교 수업이 없어요</div>';
+  if(s.kind!=='plan')return '<div class="m4-pnote">이 주 주간학습안내는 아직 없어요.'+
+    (s.from?' <b>'+esc(md(s.from))+'–'+esc(md(s.to))+'</b> 자료만 있어요.':'')+'</div>';
+  var done=0,h='';
+  (s.periods||[]).slice().sort(function(a,b){return a.p-b.p}).forEach(function(x){
+    if(!done&&periodTime(x.p-1,0)>='12:50'){h+=m4LunchRow();done=1}
+    h+='<div class="m4-per"><span class="p"><b>'+x.p+'교시</b><span>'+esc(periodTime(x.p-1,0))+'</span></span>'+
+      '<span class="c"><b><i style="background:'+subjColor(x.s)+'"></i>'+esc(x.s)+'</b>'+
+      (x.d?'<span class="d">'+esc(x.d)+(x.pg?'<em>'+esc(x.pg)+'</em>':'')+'</span>':'')+'</span></div>';
+  });
+  if(!done&&(s.periods||[]).length)h+=m4LunchRow();
+  return h;
+}
+function m4AcadHtml(a){
+  if(a.kind==='plan'){
+    return (a.cells||[]).map(function(c){
+      return '<div class="m4-per nop"><span class="c"><b><i style="background:'+subjColor(c.row)+'"></i>'+esc(c.row)+'</b>'+
+        '<span class="d">'+esc(c.text)+'</span></span></div>';
+    }).join('');
+  }
+  if(a.kind==='event'||a.kind==='vacation')
+    return '<div class="m4-pnote"><b>'+esc(a.label)+'</b> — 이 날은 수업이 없어요</div>';
+  return '<div class="m4-pnote">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
+}
+function m4DayFullHtml(){
+  var sel=m4Sel(),evs=eventsFor(sel),d=dt(sel),h='';
+  h+='<div class="m4-dgh"><span class="ic">🕒</span><b>가족 일정</b><span class="n">'+evs.length+'건</span></div>';
+  h+=evs.length?evs.slice(0,4).map(function(e){
+      return '<button class="m4-ev" data-act="cal-day" data-date="'+sel+'"><span class="t">'+esc(e.time||'종일')+'</span>'+
+        '<span class="tx">'+esc(e.title)+'</span><span class="av '+m4WhoCls(e.who)+'">'+esc(member(e.who).short.slice(0,1))+'</span></button>';
+    }).join(''):'<div class="m4-empty" style="padding:.75rem .9rem .85rem">이 날은 일정이 없어요</div>';
+  var s=schoolDayInfo(sel);
+  h+='<div class="m4-dgh"><span class="ic">🏫</span><b>학교</b><span class="n">'+(s.kind==='plan'?((s.periods||[]).length+'교시'):'')+'</span>'+
+    '<span class="n2">'+esc(s.cls)+' · '+esc(s.week)+'</span></div>';
+  h+=m4SchoolHtml(sel,s);
+  var a=acadDayInfo(sel);
+  if(a.kind!=='none'){
+    h+='<div class="m4-dgh"><span class="ic">📚</span><b>'+esc(a.place||'학원')+'</b>'+
+      '<span class="n2">'+(a.time?(a.time+(a.end?'–'+a.end:''))+' · ':'')+esc(a.cls)+'</span></div>';
+    h+=m4AcadHtml(a);
+    h+='<div style="height:.6rem"></div>';
+  }
+  h+='<div class="m4-dayfoot"><span class="lb">'+esc(md(sel)+' '+DAY[d.getDay()]+'요일')+(evs.length?' · 일정 '+evs.length+'건':'')+'</span>'+
+    '<button data-act="cal-add" data-date="'+sel+'">＋ 일정</button></div>';
+  return h;
+}
+function m4MealHtml(){
+  var days=weekdaysOf(m4Sel()),meals=DATA.meals||{},todayS=ymd(today()),h='';
+  h+=days.map(function(ds){
+    var m=meals[ds],d=dt(ds),miss=!m;
+    var missTxt=ds>todayS?'12월 식단 미게시':'식단 정보 없음';
+    return '<div class="m4-mealr'+(miss?' miss':'')+'"><span class="dw"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></span>'+
+      '<span class="ds">'+(miss?esc(missTxt):esc((m.dishes||[]).join(' · '))+(m.kcal?'<em>'+esc(m.kcal)+' kcal</em>':''))+'</span></div>';
+  }).join('');
+  if(DATA.mealNote)h+='<div class="m4-mealnote">'+esc(DATA.mealNote)+'</div>';
+  return h;
+}
+
 function m4DdaysHtml(){
   var ds=(ddays()||[]).filter(function(x){return diffDays(x.date)>=0}).slice(0,2);
   var tones=['butter','sky','mint','lilac'];
@@ -3127,14 +3354,13 @@ function m4Plan(){
   if(sw)sw.classList.toggle('on',M4CALV==='week');
   if(sm)sm.classList.toggle('on',M4CALV==='month');
   m4Set('m4CalMain',M4CALV==='month'?('<div class="m4-mon">'+m4MonthGrid()+'</div>'):('<div class="m4-week">'+m4WeekStrip()+'</div>'));
-  m4Set('m4PlanDay',m4DayCardHtml(4));
+  m4Set('m4PlanDay',m4DayFullHtml());
   m4Set('m4Ddays',m4DdaysHtml());
-  $$('#m4 .m4-dbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-kind')===M4DOCV)});
-  var org=m4El('m4DocOrigin');
-  if(org)org.setAttribute('data-kind',M4DOCV);
-  var tag=m4El('m4DocTag');
-  if(tag)tag.textContent=M4DOCV==='plan'?((DATA.schoolPlan||{}).weekNo||'주간'):(M4DOCV==='meal'?'이번 주':((DATA.weblis||{}).class||'12월'));
-  m4Set('m4DocBody',m4DocHtml(M4DOCV));
+  var wbo=m4El('m4WbOrigin');
+  if(wbo)wbo.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' 12월 안내';
+  var days=weekdaysOf(m4Sel()),mt=m4El('m4MealTag');
+  if(mt)mt.textContent=md(days[0])+'–'+md(days[4]);
+  m4Set('m4MealBody',m4MealHtml());
 }
 
 /* ---------- 아이 ---------- */
