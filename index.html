@@ -1410,7 +1410,7 @@ function renderMsg(){
   var letter=last?('<div class="letter" data-act="letter-open" data-id="'+last.id+'"><div class="ln">'+esc(last.text||'그림 편지')+'</div>'+
       '<div class="from">'+esc(member(last.from||'kid').role)+' · '+esc((last.at||'').slice(5,10).replace('-','/'))+'</div><div class="wax">💌</div></div>')
     :'<div class="letter emptyletter" data-act="letter-new"><span class="ln">＋ 첫 편지 쓰기</span></div>';
-  var emptyNote='<div class="note" style="background:#FFFCF5;border:1.3px dashed #F1DDBD;box-shadow:none;transform:none"><div class="who">가족 메시지</div><p style="font-family:inherit;font-size:11.5px;font-weight:700;color:#B08B62;line-height:1.45">아직 메시지가 없어요.<br>아래에 남겨 보세요.</p></div>';
+  var emptyNote='<div class="note" style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#FFFCF5;border:1.3px dashed #F1DDBD;box-shadow:none;transform:none"><div class="who" style="justify-content:center">가족 메시지</div><p style="font-family:inherit;font-size:11.5px;font-weight:700;color:#B08B62;line-height:1.5">아직 메시지가 없어요.<br>아래에 남겨 보세요.</p></div>';
   $('#cMsg').innerHTML='<div class="notebox">'+(notes||emptyNote)+'</div>'+
     letter+'<div class="write"><input id="msgQuick" placeholder="메시지 남기기" maxlength="60"><button data-act="msg-send">↑</button></div>';
 }
