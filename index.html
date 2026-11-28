@@ -550,9 +550,14 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .cert .crow .ct b{font-size:15.5px}
 .cert .crow .ct p{font-size:13px;margin-top:2px}
 /* 월간 달력: 6주짜리 달도 넘침 없이 */
-.mon .mcell{padding:2px 5px}
-.mon .mcell .dn{font-size:13px;line-height:1.05}
-.mon .mcell .mev{font-size:13px;line-height:1.1;margin-top:0}
+.mon .mcell{padding:3px 5px}
+.mon .mcell .dn{font-size:13px;line-height:1.2}
+.mdots{display:flex;gap:3px;margin-top:3px}
+.mdots i{width:6px;height:6px;border-radius:50%;background:var(--green2);display:block}
+.mdots i.m{background:var(--mom)}
+.mdots i.d{background:var(--dad)}
+.mdots i.k{background:var(--kid)}
+.mdots i.e{background:var(--green2)}
 .mon.mon-w5{grid-template-rows:auto repeat(5,minmax(0,1fr))}
 .mon.mon-w6{grid-template-rows:auto repeat(6,minmax(0,1fr))}
 @media (max-width:900px){
@@ -1495,7 +1500,8 @@ function renderCal(){
       var dd=new Date(start);dd.setDate(start.getDate()+w);
       var ds=ymd(dd),out=dd.getMonth()!==mo,isT=ds===tds,evs=eventsFor(ds);
       html+='<div class="mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(isT?' today':'')+'" data-act="cal-day" data-date="'+ds+'">'+
-        '<span class="dn">'+dd.getDate()+'</span>'+(evs.length?'<span class="mev '+evs[0].tone+'">'+esc(evs[0].title)+'</span>':'')+'</div>';
+        '<span class="dn">'+dd.getDate()+'</span>'+
+        (evs.length?'<span class="mdots">'+evs.slice(0,3).map(function(e){return '<i class="'+e.tone+'"></i>'}).join('')+'</span>':'')+'</div>';
     }
     for(var q=0;q<weeks*7;q++){
       var d2=new Date(start);d2.setDate(start.getDate()+q);
