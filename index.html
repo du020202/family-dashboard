@@ -257,6 +257,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #p-plan .phead{flex:0 0 auto}
 .rlib{grid-template-rows:minmax(0,.72fr) minmax(0,1.28fr)}
 .seg{margin-left:auto;display:inline-flex;gap:2px;background:var(--line2);border-radius:11px;padding:3px}
+.cnav{display:inline-flex;gap:4px;margin-left:6px;flex:0 0 auto}
+.cnavb{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:15px;font-weight:800;line-height:1;display:grid;place-items:center}
+.cnavb:hover{background:var(--mint)}
 .seg button{font-size:13.5px;font-weight:800;color:var(--muted);padding:6px 13px;border-radius:9px;line-height:1}
 .seg button.on{background:var(--card);color:var(--green);box-shadow:0 1px 4px rgba(17,34,26,.14)}
 .chip{font-size:13px;font-weight:800;border-radius:7px;padding:2px 7px;flex:0 0 auto;white-space:nowrap}
@@ -1308,6 +1311,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
           <div class="card" style="grid-column:span 8">
             <div class="ch"><span class="ic">📅</span><b>가족 캘린더</b><span class="tag" id="calTag">—</span>
               <div class="seg"><button class="on" data-cal="week">주간</button><button data-cal="month">월간</button></div>
+              <span class="cnav"><button class="cnavb" data-act="cal-nav" data-d="-1" aria-label="이전">‹</button><button class="cnavb" data-act="cal-nav" data-d="1" aria-label="다음">›</button></span>
             </div>
             <div class="week" id="calWeek"></div>
             <div class="mon" id="calMonth" style="display:none"></div>
@@ -1667,7 +1671,7 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var DATA=null,S=null;
 var TAB='today';
-var MONOFF=0;
+var MONOFF=0,CALWKOFF=0;
 var CALVIEW='week',DOCVIEW='plan';
 var timer={min:10,left:600,running:false,tick:null,end:0};
 var SAVER=false,SAVEDISMISS=0;
@@ -2135,8 +2139,9 @@ function renderToday(){
 function renderCal(){
   var t=today(),tds=ymd(t),html='';
   if(CALVIEW==='week'){
+    var wk=new Date(t);wk.setDate(t.getDate()+CALWKOFF*7);
     for(var i=0;i<7;i++){
-      var d=new Date(t);d.setDate(t.getDate()+i);
+      var d=new Date(wk);d.setDate(wk.getDate()+i);
       var s=ymd(d),evs=eventsFor(s);
       html+='<div class="day'+(s===tds?' today':'')+(s===planSel()?' sel':'')+'" data-act="day-sel" data-date="'+s+'">'+
         '<div class="dh"><span class="dw">'+DAY[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span></div>'+
@@ -2147,9 +2152,10 @@ function renderCal(){
     $('#calWeek').innerHTML=html;
     $('#calWeek').style.display='';
     $('#calMonth').style.display='none';
-    var last=new Date(t);last.setDate(t.getDate()+6);
-    $('#calTag').textContent=(t.getMonth()+1)+'/'+t.getDate()+' – '+(last.getMonth()+1)+'/'+last.getDate();
-    $('#planSub').textContent=(t.getMonth()+1)+'월 '+t.getDate()+'일 – '+(last.getMonth()+1)+'월 '+last.getDate()+'일 · 오늘부터 7일';
+    var last=new Date(wk);last.setDate(wk.getDate()+6);
+    $('#calTag').textContent=(wk.getMonth()+1)+'/'+wk.getDate()+' – '+(last.getMonth()+1)+'/'+last.getDate();
+    $('#planSub').textContent=(wk.getMonth()+1)+'월 '+wk.getDate()+'일 – '+(last.getMonth()+1)+'월 '+last.getDate()+'일'+
+      (CALWKOFF===0?' · 오늘부터 7일':(CALWKOFF>0?' · '+(CALWKOFF)+'주 뒤':' · '+(-CALWKOFF)+'주 전'));
   }else{
     var base=new Date(t.getFullYear(),t.getMonth()+MONOFF,1);
     var y=base.getFullYear(),mo=base.getMonth();
@@ -2871,6 +2877,12 @@ document.addEventListener('click',function(e){
     }
     case 'cal-day':mDay(el.getAttribute('data-date'));break;
     case 'day-sel':PLANSEL=el.getAttribute('data-date')||'';renderCal();renderDocs();break;
+    case 'cal-nav':{
+      var dd0=+el.getAttribute('data-d')||1;
+      if(CALVIEW==='month'){MONOFF+=dd0}
+      else{CALWKOFF+=dd0}
+      renderCal();break;
+    }
     case 'ev-del':{
       var d0=el.getAttribute('data-date')||'';
       if(String(id).indexOf(d0+'|')===0){S.hidden=(S.hidden||[]).concat([id])}
@@ -2917,7 +2929,7 @@ document.addEventListener('click',function(e){
       break;
     }
     case 'm4day':M4SEL=el.getAttribute('data-date')||'';m4Header();m4Page(TAB);break;
-    case 'm4wk':M4WKOFF+=(+el.getAttribute('data-d')||1);M4SEL='';m4Header();m4Page(TAB);break;
+    case 'm4wk':M4WKOFF+=(+el.getAttribute('data-d')||1)*(M4CALV==='month'?4:1);M4SEL='';m4Header();m4Page(TAB);break;
     case 'm4cal':M4CALV=el.getAttribute('data-view')==='month'?'month':'week';m4Plan();break;
     case 'm4docorigin':openDocOrigin(el.getAttribute('data-kind')||'plan');break;
     case 'm4rt':M4RT=el.getAttribute('data-k')==='after'?'after':'morning';m4Kid();break;
