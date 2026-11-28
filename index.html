@@ -662,7 +662,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   .fam .st{font-size:16px;padding-right:0;white-space:normal;line-height:1.35;-webkit-line-clamp:2}
   .fam .when{position:static;margin-left:auto;text-align:right;flex:0 0 auto}
   .fam .when b{font-size:20px}
-  .fam .when span{font-size:12.5px;margin-top:2px}
+  .fam .when span{font-size:13px;margin-top:2px}
   .todocols{grid-template-columns:1fr}
   .tp label{font-size:15.5px;line-height:1.36}
   .today-meal .meal-list{font-size:15px}
@@ -1878,11 +1878,47 @@ function ensureMedia(cb){
   MEDIABUSY=true;
   window.FamMedia.load().then(function(m){MEDIA=m;MEDIABUSY=false;cb(m)},function(){MEDIAERR=true;MEDIABUSY=false;cb(null)});
 }
+function docTable(kind){
+  if(kind==='meal'){
+    var meals=DATA.meals||{},keys=Object.keys(meals).sort().slice(-5);
+    return '<div class="vmsg3" style="text-align:left;color:var(--ink)">이번 주 급식표 (나이스 제공)</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:14px">'+keys.map(function(k){
+        var m=meals[k]||{},d=dt(k);
+        return '<tr><th style="text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap">'+DAY[d.getDay()]+' '+md(k)+'</th>'+
+          '<td style="padding:6px 8px;border-top:1px solid var(--line)">'+esc((m.dishes||[]).join(' · '))+'</td>'+
+          '<td style="padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap">'+esc(m.kcal||'')+' kcal</td></tr>';
+      }).join('')+'</table>';
+  }
+  if(kind==='weblis'){
+    var w=DATA.weblis||{},wk=(w.weeks||[])[0];
+    if(!wk)return '<div class="vmsg3">학원 자료가 없어요.</div>';
+    return '<div class="vmsg3" style="text-align:left;color:var(--ink)">'+esc(w.title||'')+' · '+esc(wk.range)+'</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th></th>'+wk.dows.map(function(d){return '<th style="padding:4px">'+esc(d)+'</th>'}).join('')+'</tr>'+
+      (w.rows||[]).map(function(r){
+        return '<tr><th style="text-align:left;padding:6px 4px">'+esc(r)+'</th>'+(wk.cells[r]||[]).map(function(c){
+          return '<td style="padding:6px 4px;border-top:1px solid var(--line);font-size:13.5px">'+esc(c)+'</td>';
+        }).join('')+'</tr>';
+      }).join('')+'</table>';
+  }
+  var sp=DATA.schoolPlan||{};
+  if(!sp.days)return '<div class="vmsg3">주간학습안내가 없어요.</div>';
+  var maxP=0;sp.days.forEach(function(d){(d.periods||[]).forEach(function(pp){if(pp.p>maxP)maxP=pp.p})});
+  var rows='';
+  for(var i=1;i<=maxP;i++){
+    rows+='<tr><th style="padding:6px 4px;white-space:nowrap">'+i+'교시</th>'+sp.days.map(function(d){
+      var it=(d.periods||[]).filter(function(x){return x.p===i})[0];
+      return '<td style="padding:6px 6px;border-top:1px solid var(--line);font-size:13.5px">'+(it?('<b>'+esc(it.s)+'</b><br>'+esc(it.d)+(it.pg?'<br><span style="color:var(--muted)">'+esc(it.pg)+'</span>':'')):'')+'</td>';
+    }).join('')+'</tr>';
+  }
+  return '<div class="vmsg3" style="text-align:left;color:var(--ink)">'+esc(sp.gradeClass||'')+' · '+esc(sp.weekNo||'')+' · '+esc(sp.from)+'~'+esc(sp.to)+'</div>'+
+    '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th></th>'+
+    sp.days.map(function(d){return '<th style="padding:4px;white-space:nowrap">'+DAY[d.dow]+' '+md(d.date)+'</th>'}).join('')+'</tr>'+rows+'</table></div>';
+}
 function mediaBody(kind){
   var map={plan:'pdf',meal:'meal',weblis:'weblis'};
-  var list=MEDIA?(MEDIA[map[kind]]||[]):[];
   if(!MEDIA)return '<div class="vmsg3">원본을 복호화하는 중…</div>';
-  if(!list.length)return '<div class="vmsg3">원본 사진이 아직 없어요.</div>';
+  var list=MEDIA[map[kind]]||[];
+  if(!list.length)return docTable(kind);
   return list.map(function(m){
     return '<div class="vmsg3" style="padding:4px 0;text-align:left">'+esc(m.label||'')+'</div><img src="'+m.src+'" alt="'+esc(m.label||'원본')+'">';
   }).join('');
