@@ -2206,6 +2206,23 @@ function renderUpcoming(){
 /* 일정 탭 — 선택한 날짜: 가족 일정 + 학교 전 교시 + 학원 진도 */
 var PLANSEL='';
 function planSel(){return PLANSEL||planDefault()}
+function mondayOf(d){
+  var x=new Date(d),off=(x.getDay()+6)%7;
+  x.setDate(x.getDate()-off);return x;
+}
+function firstWeekdayFrom(d){
+  var x=new Date(d);
+  for(var i=0;i<7;i++){
+    var y=new Date(x);y.setDate(x.getDate()+i);
+    if(y.getDay()>=1&&y.getDay()<=5)return ymd(y);
+  }
+  return ymd(x);
+}
+function firstWeekdayOf(y,m){
+  var d=new Date(y,m,1);
+  while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
+  return ymd(d);
+}
 function pdHead(icon,title,count,right){
   return '<div class="pdgh"><span class="ic">'+icon+'</span><b>'+title+'</b>'+
     (count?'<span class="n">'+count+'</span>':'')+(right?'<span class="n2">'+right+'</span>':'')+'</div>';
@@ -2887,9 +2904,16 @@ document.addEventListener('click',function(e){
     case 'day-sel':PLANSEL=el.getAttribute('data-date')||'';renderCal();renderDocs();break;
     case 'cal-nav':{
       var dd0=+el.getAttribute('data-d')||1;
-      if(CALVIEW==='month'){MONOFF+=dd0}
-      else{CALWKOFF+=dd0}
-      renderCal();break;
+      if(CALVIEW==='month'){
+        MONOFF+=dd0;
+        var mb=new Date(today().getFullYear(),today().getMonth()+MONOFF,1);
+        PLANSEL=firstWeekdayOf(mb.getFullYear(),mb.getMonth());
+      }else{
+        CALWKOFF+=dd0;
+        var wb=new Date(today());wb.setDate(today().getDate()+CALWKOFF*7);
+        PLANSEL=firstWeekdayFrom(wb);
+      }
+      renderCal();renderDocs();break;
     }
     case 'ev-del':{
       var d0=el.getAttribute('data-date')||'';
@@ -2937,7 +2961,11 @@ document.addEventListener('click',function(e){
       break;
     }
     case 'm4day':M4SEL=el.getAttribute('data-date')||'';m4Header();m4Page(TAB);break;
-    case 'm4wk':M4WKOFF+=(+el.getAttribute('data-d')||1)*(M4CALV==='month'?4:1);M4SEL='';m4Header();m4Page(TAB);break;
+    case 'm4wk':{
+      M4WKOFF+=(+el.getAttribute('data-d')||1)*(M4CALV==='month'?4:1);
+      M4SEL=firstWeekdayFrom(m4WeekStart(M4WKOFF));
+      m4Header();m4Page(TAB);break;
+    }
     case 'm4cal':M4CALV=el.getAttribute('data-view')==='month'?'month':'week';m4Plan();break;
     case 'm4docorigin':openDocOrigin(el.getAttribute('data-kind')||'plan');break;
     case 'm4rt':M4RT=el.getAttribute('data-k')==='after'?'after':'morning';m4Kid();break;
