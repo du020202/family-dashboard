@@ -1096,8 +1096,15 @@ function isNight(){var h=new Date().getHours()+new Date().getMinutes()/60;return
 function renderHeader(){
   if(!DATA)return;
   var d=new Date(),h=d.getHours();
-  var greet=h<11?'좋은 아침이에요':(h<17?'좋은 오후예요':'좋은 저녁이에요');
-  $('#greet').innerHTML=greet+', <em>'+esc(nick('mom'))+' 님</em> 🌿';
+  /* 아이 태블릿 모드는 아이에게 하는 인사말, 부모 모드는 부모 기준 인사말 */
+  if(myRole()==='kid'){
+    var kg=h<11?'좋은 아침이야':(h<17?'안녕':'좋은 저녁이야');
+    var kem=h<11?'☀️':(h<17?'🌿':'🌙');
+    $('#greet').innerHTML=kg+', <em>'+esc(nick('kid'))+'</em>! '+kem;
+  }else{
+    var greet=h<11?'좋은 아침이에요':(h<17?'좋은 오후예요':'좋은 저녁이에요');
+    $('#greet').innerHTML=greet+', <em>'+esc(nick('mom'))+' 님</em> 🌿';
+  }
   var kn=kidNow(),kt=kidText(kn);
   var hh=h%12;if(hh===0)hh=12;
   $('#gsub').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+DAY[d.getDay()]+'요일 · '+(h<12?'오전':'오후')+' '+hh+'시 '+d.getMinutes()+'분 · '+kt.line;
@@ -2339,7 +2346,7 @@ else renderHeader();
   var ITER=100000;
   var K_PIN='fd.pin', K_REM='fd.remember', K_PAT='fd.pat', K_STATE='fd.state', K_AT='fd.localAt', K_SYNC='fd.syncedAt', K_ROLE='fd.role';
   var $=function(id){return document.getElementById(id)};
-  var S={mk:null,role:null,mounted:false,fails:0,lockUntil:0,seq:0};
+  var S={mk:null,role:null,mounted:false,fails:0,lockUntil:0,seq:0,typedAt:0};
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -2509,7 +2516,7 @@ else renderHeader();
     try{document.documentElement.setAttribute('data-role',S.role)}catch(e){}
   }
   function lockUI(msg){
-    S.mk=null;S.role=null;S.mounted=false;mediaCache=null;state=null;
+    S.mk=null;S.role=null;S.mounted=false;mediaCache=null;state=null;S.typedAt=0;S.seq++;submitting=false;
     try{document.documentElement.removeAttribute('data-role')}catch(e){}
     var app=document.querySelector('.app');if(app)app.hidden=true;
     var lock=$('lock');if(lock)lock.classList.remove('off');
@@ -2534,8 +2541,11 @@ else renderHeader();
   function unlock(pin,opts){
     opts=opts||{};
     var my=++S.seq;
-    var R=function(o){o.ok=!!o.ok;return o};
+    var R=function(o){o.ok=!!o.ok;o.seq=my;return o};
     if(S.mk) return Promise.resolve(R({ok:true,role:S.role}));
+    /* 기기에 기억된 비밀번호로 자동으로 열던 중이라도, 사용자가 직접 입력을 시작했으면
+       자동 열기를 물러나게 한다(입력한 비밀번호·모드가 이긴다). */
+    if(opts.auto&&S.typedAt) return Promise.resolve(R({ok:false,kind:'stale'}));
     if(!hasCrypto()){
       var m='이 브라우저에서는 암호화를 쓸 수 없습니다 (https 필요)';
       if(opts.ui)showErr(m);
@@ -2555,6 +2565,7 @@ else renderHeader();
       return fetchJson(DATA_PATH).then(function(env){return decEnv(env,mk)}).then(function(d){
         return fetchJson(STATE_PATH).then(function(env){return decEnv(env,mk)},function(){return null}).then(function(rem){
           if(my!==S.seq) return R({ok:false,kind:'stale'});
+          if(opts.auto&&S.typedAt) return R({ok:false,kind:'stale'});
           var st=rem||defaultState();
           var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
           var dirty=(localAt&&localAt!==syncedAt);
@@ -2632,13 +2643,14 @@ else renderHeader();
     if(pi){pi.value='';try{pi.focus()}catch(e){}}
     lsDel(K_PIN);
   }
+  function lockSub(msg){var s=$('lockSub');if(s)s.textContent=msg||'가족 대시보드 · 비밀번호를 입력하면 열립니다'}
   function submitPin(){
     if(submitting||S.mk)return;
     var el=$('pinInput');var v=el?String(el.value).replace(/[^0-9]/g,''):'';
     if(v.length<4){showErr('비밀번호 숫자를 입력해 주세요');return}
-    submitting=true;setBusy(true,'복호화 중');showErr('');
+    submitting=true;setBusy(true,'복호화 중');showErr('');lockSub('비밀번호 확인 중…');
     unlock(v,{ui:true}).then(function(r){
-      submitting=false;setBusy(false);
+      submitting=false;setBusy(false);lockSub('');
       if(r.ok) return;
       if(r.kind==='badpin') badPinUI();
       else if(r.kind!=='stale') showErr(r.msg||'');
@@ -2647,10 +2659,16 @@ else renderHeader();
   /* 부모 5자리는 다 치는 순간, 아이 6자리도 다 치는 순간 바로 열린다.
      틀린 5자리는 아이 PIN의 앞자리일 수 있으므로 조용히 기다리고, 6자리까지 틀리면 알린다. */
   function autoTry(v){
+    lockSub('비밀번호 확인 중…');
     unlock(v,{}).then(function(r){
-      if(r.ok||r.kind!=='badpin') return;
+      if(r.seq!==S.seq) return;          /* 그 사이 새로 입력했으면 이 결과는 버린다 */
+      lockSub('');
+      if(r.ok) return;
       var pi=$('pinInput');
-      if(v.length>=6&&pi&&String(pi.value)===v) badPinUI();
+      if(r.kind==='badpin'){
+        if(v.length>=6){ if(pi&&String(pi.value)===v) badPinUI(); }
+        else showErr('5자리가 맞지 않습니다 · 6자리 비밀번호라면 계속 입력해 주세요');
+      }else if(r.kind!=='stale'){ showErr(r.msg||''); }
     });
   }
   /* 왼쪽 위 로고 5번 두드리면 잠금 화면으로 (겉으로 보이는 버튼 없음) */
@@ -2667,7 +2685,9 @@ else renderHeader();
     var pi=$('pinInput');
     if(pi){
       pi.addEventListener('input',function(){
-        var v=String(pi.value).replace(/[^0-9]/g,'').slice(0,12);pi.value=v;showErr('');
+        var v=String(pi.value).replace(/[^0-9]/g,'').slice(0,12);pi.value=v;
+        S.typedAt=Date.now();      /* 직접 입력 시작 — 기억된 비밀번호 자동 열기는 취소된다 */
+        showErr('');
         if(v.length===5||v.length===6) autoTry(v);
       });
       pi.addEventListener('keydown',function(e){if(e.key==='Enter')submitPin()});
@@ -2706,10 +2726,11 @@ else renderHeader();
     var chk=$('rememberChk');if(chk)chk.checked=rem;
     var saved=ls(K_PIN);
     if(rem&&saved&&saved.length>=4){
-      var sub=$('lockSub');if(sub)sub.textContent='이 기기에서 자동으로 여는 중…';
-      unlock(saved,{}).then(function(r){
+      lockSub('이 기기에서 자동으로 여는 중…');
+      unlock(saved,{auto:true}).then(function(r){
         if(r.ok) return;
-        var s2=$('lockSub');if(s2)s2.textContent='비밀번호를 입력하면 열립니다';
+        if(r.seq!==S.seq||S.typedAt) return;   /* 사용자가 입력 중이면 자동 열기는 조용히 물러난다 */
+        lockSub('');
         try{$('pinInput').focus()}catch(e){}
       });
     } else {
