@@ -3054,7 +3054,8 @@ function planDefault(){
   if(d===6){var y=new Date(t);y.setDate(t.getDate()+2);return ymd(y)}
   return ymd(t);
 }
-function m4Sel(){return M4SEL||planDefault()}
+function m4Sel(){return M4SEL||ymd(today())}
+function m4PlanSel(){return M4SEL||planDefault()}
 function m4DueOf(text){
   var m=String(text||'').match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
   if(!m)return '';
@@ -3247,8 +3248,8 @@ function m4WeekStart(off){
   d.setDate(d.getDate()-d.getDay()+(off||0)*7);
   return d;
 }
-function m4WeekStrip(){
-  var start=m4WeekStart(M4WKOFF),tds=ymd(today()),sel=m4Sel(),h='';
+function m4WeekStrip(selIn){
+  var start=m4WeekStart(M4WKOFF),tds=ymd(today()),sel=selIn||m4Sel(),h='';
   for(var i=0;i<7;i++){
     var d=new Date(start);d.setDate(start.getDate()+i);
     var s=ymd(d),evs=eventsFor(s),dots='',seen={},cnt=0;
@@ -3263,9 +3264,9 @@ function m4WeekStrip(){
   }
   return h;
 }
-function m4MonthGrid(){
+function m4MonthGrid(selIn){
   var base=m4WeekStart(M4WKOFF);
-  var y=base.getFullYear(),mo=base.getMonth(),tds=ymd(today()),sel=m4Sel();
+  var y=base.getFullYear(),mo=base.getMonth(),tds=ymd(today()),sel=selIn||m4Sel();
   var first=new Date(y,mo,1),start=new Date(first);
   start.setDate(1-((first.getDay()+6)%7));
   var days=new Date(y,mo+1,0).getDate();
@@ -3347,7 +3348,7 @@ function m4AcadHtml(a){
   return '<div class="m4-pnote">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
 }
 function m4DayFullHtml(){
-  var sel=m4Sel(),evs=dayEvents(sel),d=dt(sel),h='';
+  var sel=m4PlanSel(),evs=dayEvents(sel),d=dt(sel),h='';
   h+='<div class="m4-dgh"><span class="ic">🕒</span><b>가족 일정</b><span class="n">'+evs.length+'건</span></div>';
   h+=evs.length?evs.slice(0,4).map(function(e){
       return '<button class="m4-ev" data-act="cal-day" data-date="'+sel+'"><span class="t">'+esc(e.time||'종일')+'</span>'+
@@ -3369,7 +3370,7 @@ function m4DayFullHtml(){
   return h;
 }
 function m4MealHtml(){
-  var days=weekdaysOf(m4Sel()),meals=DATA.meals||{},todayS=ymd(today()),h='';
+  var days=weekdaysOf(m4PlanSel()),meals=DATA.meals||{},todayS=ymd(today()),h='';
   h+=days.map(function(ds){
     var m=meals[ds],d=dt(ds),miss=!m;
     var missTxt=ds>todayS?'12월 식단 미게시':'식단 정보 없음';
@@ -3397,16 +3398,16 @@ function m4Plan(){
   var rg=m4El('m4PlanRange');
   if(rg)rg.textContent='이번 주 '+weekN+'건';
   var pc=m4El('m4PlanCnt');
-  if(pc)pc.textContent=DAY[dt(m4Sel()).getDay()]+'요일 '+eventsFor(m4Sel()).length+'건';
+  if(pc)pc.textContent=DAY[dt(m4PlanSel()).getDay()]+'요일 '+eventsFor(m4PlanSel()).length+'건';
   var sw=m4El('m4SegW'),sm=m4El('m4SegM');
   if(sw)sw.classList.toggle('on',M4CALV==='week');
   if(sm)sm.classList.toggle('on',M4CALV==='month');
-  m4Set('m4CalMain',M4CALV==='month'?('<div class="m4-mon">'+m4MonthGrid()+'</div>'):('<div class="m4-week">'+m4WeekStrip()+'</div>'));
+  m4Set('m4CalMain',M4CALV==='month'?('<div class="m4-mon">'+m4MonthGrid(m4PlanSel())+'</div>'):('<div class="m4-week">'+m4WeekStrip(m4PlanSel())+'</div>'));
   m4Set('m4PlanDay',m4DayFullHtml());
   m4Set('m4Ddays',m4DdaysHtml());
   var wbo=m4El('m4WbOrigin');
   if(wbo)wbo.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' 12월 안내';
-  var days=weekdaysOf(m4Sel()),mt=m4El('m4MealTag');
+  var days=weekdaysOf(m4PlanSel()),mt=m4El('m4MealTag');
   if(mt)mt.textContent=md(days[0])+'–'+md(days[4]);
   m4Set('m4MealBody',m4MealHtml());
 }
