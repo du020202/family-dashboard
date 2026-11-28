@@ -838,7 +838,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 14p
             <div class="ch"><span class="ic sage">⏱️</span><b>정리 타이머</b><span class="tag">한 번에 시작</span></div>
             <div class="timerbox" id="cTimer"></div>
           </article>
-          <article class="card c3" data-act="meal-edit">
+          <article class="card c3" id="cMealCard" data-act="meal-edit">
             <div class="ch"><span class="ic sage">🍚</span><b>오늘 급식</b><span class="tag" id="mealTag">—</span></div>
             <div id="cMeal" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
           </article>
@@ -860,7 +860,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 14p
       <!-- ================= 일정 ================= -->
       <section class="page" id="p-plan">
         <div class="phead"><span id="planSub">—</span>
-          <div class="sp"><button class="btn" data-act="cal-today">오늘</button><button class="btn dark" data-act="cal-add">＋ 일정 추가</button></div>
+          <div class="sp"><button class="btn" data-act="meal-week" aria-label="이번 주 급식표" title="이번 주 급식표">🍚 급식표</button><button class="btn" data-act="cal-today">오늘</button><button class="btn dark" data-act="cal-add">＋ 일정 추가</button></div>
         </div>
         <div class="g2">
           <div class="card c8" style="grid-row:1 / span 2">
@@ -1043,6 +1043,8 @@ function pad(n){return (n<10?'0':'')+n}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function dt(s){var a=String(s).split('-');return new Date(+a[0],+a[1]-1,+a[2])}
 function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+function isWeekend(){var dw=new Date().getDay();return dw===0||dw===6}
+function dayLabel(){return isWeekend()?'주말':'평일'}
 function diffDays(s){if(!s)return 0;return Math.round((dt(s)-today())/86400000)}
 function md(s){if(!s)return '';var a=String(s).split('-');return (+a[1])+'/'+(+a[2])}
 function fmtDate(s){if(!s)return '';return String(s).replace(/-/g,'.')}
@@ -1179,7 +1181,7 @@ function kidNow(){
   for(i=0;i<tl.length;i++){if(m>=mins(tl[i].start)&&m<mins(tl[i].end)){cur=tl[i];break}}
   for(i=0;i<tl.length;i++){if(mins(tl[i].start)>m){next=tl[i];break}}
   for(i=0;i<tl.length;i++){if(mins(tl[i].end)<=m)prev=tl[i]}
-  if(!next){
+  if(!next&&!isWeekend()){
     var nd=new Date(now);nd.setDate(nd.getDate()+1);
     var tl2=kidTimeline(ymd(nd));
     if(tl2.length)next={start:tl2[0].start,end:tl2[0].end,place:tl2[0].place,label:tl2[0].label,short:tl2[0].short,detail:'',kind:tl2[0].kind,tomorrow:true};
@@ -1196,6 +1198,8 @@ function kidText(n){
     return {line:(c.kind==='acad'?c.place:c.kind==='lunch'?'점심시간':'수업 중'),badge:badge,eta:eta,cur:c,where:where};
   }
   var nx=n.next;
+  if(isWeekend()&&!nx)
+    return {line:'주말 · 쉬는 중',badge:'🌿 주말',eta:'',cur:null,where:'집'};
   return {line:nx?(nx.tomorrow?'내일 '+nx.start+' '+nx.place:'다음은 '+nx.place):'오늘 일정 끝',
     badge:'🏠 집에서',eta:nx?(nx.tomorrow?'내일 일정':'다음 일정까지'):'',cur:null,where:'집'};
 }
@@ -1226,8 +1230,68 @@ function renderFam(){
       (eta?'<div class="eta"><b>'+esc(eta)+'</b><span>'+esc(etaLab)+'</span></div>':'')+'</div>';
   }).join('');
 }
+/* 주말(토·일) 숲이 지금 — 평일 학교·학원 시간표를 끌어오지 않고, 그날 실제 주말 일정만 보여 준다. */
+function weekendItems(tds,tl){
+  var items=tl.slice(),d=dt(tds);
+  eventsFor(tds).forEach(function(e){
+    if(e.who!=='kid'||!e.time)return;
+    if(items.some(function(x){return x.start===e.time&&x.label===e.title}))return;
+    items.push({start:e.time,end:hm(mins(e.time)+60),place:'',label:e.title,short:e.title,kind:'acad'});
+  });
+  return items.sort(function(a,b){return mins(a.start)-mins(b.start)});
+}
+function renderKidWeekend(n,d){
+  var tds=ymd(today());
+  var items=weekendItems(tds,n.tl);
+  var cur=items.filter(function(x){return n.now>=mins(x.start)&&n.now<mins(x.end)})[0]||null;
+  var next=items.filter(function(x){return mins(x.start)>n.now})[0]||null;
+  var done=items.filter(function(x){return mins(x.end)<=n.now});
+  var place=cur?(cur.place||'학원'):'집';
+  $('#kidNowTag').textContent=DAY[d.getDay()]+'요일 '+pad(d.getHours())+':'+pad(d.getMinutes())+' · '+place;
+  var badge,big,sub,etaTxt='',etaLab='',tlbl='',steps='';
+  if(cur){
+    badge='✏️ 진행 중';
+    big=cur.label;
+    sub=(cur.place?cur.place+' · ':'')+cur.start+'–'+cur.end;
+    var left=mins(cur.end)-n.now;
+    etaTxt=Math.floor(left/60)+':'+pad(left%60);etaLab='끝까지';
+    var pct=Math.round((n.now-mins(cur.start))/(mins(cur.end)-mins(cur.start)||1)*100);
+    tlbl='<div class="track"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>'+
+      '<div class="tlbl"><span>'+esc(cur.start)+' 시작</span><b>'+pct+'% · '+esc(cur.end)+' 끝</b></div>';
+  }else if(next){
+    badge='🌿 주말';
+    big='다음은 '+next.label;
+    sub=(next.place?next.place+' · ':'')+next.start+'–'+next.end;
+    var l2=mins(next.start)-n.now;
+    etaTxt=Math.floor(l2/60)+':'+pad(l2%60);etaLab='다음 일정까지';
+    tlbl='<div class="tlbl" style="margin:10px 0 0"><span>오늘('+dayLabel()+') 일정</span><b>'+esc(items.map(function(x){return x.start+' '+x.short}).join(' · '))+'</b></div>';
+  }else if(items.length){
+    badge='🌿 주말';
+    big='오늘 일정은 다 끝났어요';
+    sub=items.map(function(x){return x.start+'–'+x.end+' '+x.label}).join(' · ');
+    tlbl='<div class="tlbl" style="margin:10px 0 0"><span>오늘('+dayLabel()+') 일정</span><b>마침</b></div>';
+  }else{
+    badge='🌿 주말';
+    big='주말은 푹 쉬는 날';
+    sub='오늘은 예정된 일정이 없어요';
+    tlbl='<div class="tlbl" style="margin:10px 0 0"><span>오늘('+dayLabel()+') 일정</span><b>없음</b></div>';
+  }
+  if(items.length){
+    steps=items.slice(0,5).map(function(x){
+      var st=cur&&x===cur?'now':(mins(x.end)<=n.now?'done':'');
+      return '<div class="'+st+'"><b>'+esc(x.start)+'</b>'+esc(x.short||x.label)+'</div>';
+    }).join('');
+  }
+  $('#cKidNow').innerHTML='<div class="kidline"><div style="min-width:0;flex:1">'+
+      '<span class="kidbadge">'+badge+'</span>'+
+      '<div class="kidbig">'+esc(big)+'</div>'+
+      '<div class="kidsub">'+esc(sub)+'</div></div>'+
+      (etaTxt?'<div class="kidtime"><b>'+etaTxt+'</b><span>'+etaLab+'</span></div>':'')+'</div>'+
+      tlbl+(steps?'<div class="steps">'+steps+'</div>':'');
+}
 function renderKidNow(){
   var n=kidNow(),c=n.cur,tl=n.tl,kt=kidText(n),d=new Date();
+  if(isWeekend())return renderKidWeekend(n,d);
   var place=c?(c.kind==='acad'?c.place:(c.kind==='school'||c.kind==='lunch'?schoolName():'집')):'집';
   $('#kidNowTag').textContent=DAY[d.getDay()]+'요일 '+pad(d.getHours())+':'+pad(d.getMinutes())+' · '+place;
   var big,badge,sub,etaTxt,etaLab,pct=0,tlbl='';
@@ -1346,6 +1410,10 @@ function mealFor(dateStr){
   return {date:k,meal:m[k]};
 }
 function renderMeal(){
+  /* 주말에는 학교 급식이 없다 — 어제·평일 급식을 끌어오지 않고 카드 자체를 숨긴다(식단표는 일정 탭). */
+  var card=$('#cMealCard');
+  if(card)card.style.display=isWeekend()?'none':'';
+  if(isWeekend())return;
   var cur=mealFor(ymd(today()));
   var dishes=cur?(cur.meal.dishes||[]):[];
   var gc=(DATA.schoolPlan&&DATA.schoolPlan.gradeClass)||'';
@@ -1362,9 +1430,8 @@ function weekDates(){
   var out=[];for(var i=0;i<5;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);out.push(d)}
   return out;
 }
-function renderMealTable(){
-  var days=weekDates(),tds=ymd(today()),rows='';
-  var kcals=[];
+function mealWeekData(){
+  var days=weekDates(),tds=ymd(today()),rows='',kcals=[];
   days.forEach(function(d){
     var s=ymd(d),mm=(DATA.meals||{})[s];
     var lab=DAY[d.getDay()];
@@ -1372,10 +1439,28 @@ function renderMealTable(){
     kcals.push(parseFloat(mm.kcal)||0);
     rows+='<tr class="'+(s===tds?'today':'')+'"><td>'+lab+'</td><td title="'+esc((mm.dishes||[]).join(' · '))+'">'+esc((mm.dishes||[]).join(' · '))+'</td><td>'+esc(mm.kcal)+'</td></tr>';
   });
-  $('#cMealTable').innerHTML='<tr><th>요일</th><th>메뉴</th><th>kcal</th></tr>'+rows;
   var avg=kcals.length?Math.round(kcals.reduce(function(a,b){return a+b},0)/kcals.length):0;
-  $('#mealWeekTag').textContent=md(ymd(days[0]))+'–'+md(ymd(days[4]));
-  $('#mealTableFoot').innerHTML='<span>이번 주 평균 <b>'+avg+' kcal</b></span><span style="margin-left:auto">'+esc((DATA.schoolPlan&&DATA.schoolPlan.gradeClass)||'')+'</span>';
+  return {rows:rows,avg:avg,range:md(ymd(days[0]))+'–'+md(ymd(days[4])),
+    gc:(DATA.schoolPlan&&DATA.schoolPlan.gradeClass)||''};
+}
+function renderMealTable(){
+  var w=mealWeekData();
+  if(!$('#cMealTable'))return;
+  $('#cMealTable').innerHTML='<tr><th>요일</th><th>메뉴</th><th>kcal</th></tr>'+w.rows;
+  $('#mealWeekTag').textContent=w.range;
+  $('#mealTableFoot').innerHTML='<span>이번 주 평균 <b>'+w.avg+' kcal</b></span><span style="margin-left:auto">'+esc(w.gc)+'</span>';
+}
+/* 일정 탭 '🍚 급식표' — 주말에도 이번 주 전체 식단을 볼 수 있게 */
+function mMealWeek(){
+  var w=mealWeekData();
+  openSheet(sheetHead('이번 주 급식표')+
+    '<div class="syncstate2">'+esc(w.range)+' · '+esc(schoolName())+' '+esc(w.gc)+'</div>'+
+    '<div style="overflow:auto"><table class="mtable">'+
+      '<tr><th>요일</th><th>메뉴</th><th>kcal</th></tr>'+w.rows+'</table></div>'+
+    '<div class="mfoot"><span>이번 주 평균 <b>'+w.avg+' kcal</b></span>'+
+    '<span style="margin-left:auto">주말·휴일은 급식이 없어요</span></div>'+
+    '<div class="footrow"><button class="ghost2" data-act="sheet-close">닫기</button>'+
+    '<button class="prim2" data-act="meal-edit">간식·저녁 수정</button></div>');
 }
 
 /* ---------- 사진 ---------- */
@@ -2243,6 +2328,7 @@ document.addEventListener('click',function(e){
       save();closeSheet();break;
     }
     case 'meal-edit':mMeal();break;
+    case 'meal-week':mMealWeek();break;
     case 'meal-save':
       S.dinner=$('#mealDinner').value.trim();S.snack=$('#mealSnack').value.trim();
       save();closeSheet();break;
