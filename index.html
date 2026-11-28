@@ -2802,6 +2802,7 @@ function mWx(){
     '<div class="listrow3"><span class="g">초미세먼지</span><span class="d">'+esc(w.pm25Grade||'-')+' ('+esc(w.pm25==null?'-':w.pm25)+')</span></div>'+
     '<div class="listrow3"><span class="g">내일</span><span class="d">'+esc(wc[0])+' '+Math.round(tm.min==null?0:tm.min)+'° / '+Math.round(tm.max==null?0:tm.max)+'° · 비 '+esc(tm.precip==null?'-':tm.precip)+'%</span></div>'+
     '<div class="sheetnote3">지역 '+esc(w.place||'')+' · 출처 '+esc(w.source||'')+' · '+esc(w.asOf||'')+'</div>'+
+    '<div class="sheetnote3" style="font-size:12px">날씨 <a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener">Apple Weather</a> · 대기질 <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">AirKorea</a></div>'+
     '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button></div>');
 }
 function mStatus(id){
