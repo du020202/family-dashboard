@@ -606,6 +606,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .today-ret .rrow{padding:8px 9px;gap:7px}
 .today-ret .rrow b{font-size:15px}
 .today-ret .rrow .dt{font-size:13px}
+.today-ret .rrow .lb{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--muted)}
 
 /* 성취 타일 · 자격증 카드 보정 */
 .tile.hl .vl{color:#F2FAF5}
@@ -1422,8 +1423,8 @@ function renderReturns(){
   $('#retTag').textContent=wk+'건';
   $('#retList').innerHTML=order.slice(0,3).map(function(k){
     var g=groups[k],r=g[0],n=diffDays(r.dueFull);
-    var title=r.title+(g.length>1?(' 외 '+(g.length-1)+'권'):'');
-    return '<div class="rrow" data-act="go-lib"><span class="dt">'+esc(r.date)+'</span><b>'+esc(title)+'</b>'+
+    return '<div class="rrow" data-act="go-lib"><span class="dt">'+esc(r.date)+'</span><b>'+esc(r.title)+'</b>'+
+      (g.length>1?'<span class="lb">+'+(g.length-1)+'</span>':'')+
       '<span class="dd'+(n!==null&&n<=2?' hot':'')+'">'+esc(r.dueFull?ddayLabel(r.dueFull):'—')+'</span></div>';
   }).join('')||'<div class="empty3">오늘 챙길 책은 없어요</div>';
   $('#retSum').innerHTML='<span>연체 <b>'+(l.overdue||0)+'</b></span><span>예약 <b>'+(l.reserves||0)+'</b></span>'+
