@@ -2777,6 +2777,10 @@ else renderHeader();
         if(v.length===5||v.length===6) autoTry(v);
       });
       pi.addEventListener('keydown',function(e){if(e.key==='Enter')submitPin()});
+      /* 칸을 누르기만 해도 '사용자가 직접 열려고 한다'로 보고 기억된 자동 열기를 물러나게 한다 */
+      ['pointerdown', 'touchstart'].forEach(function(ev){
+        pi.addEventListener(ev, function(){ S.typedAt = Date.now(); }, {passive: true});
+      });
     }
     var ub=$('unlockBtn');if(ub)ub.addEventListener('click',submitPin);
     var fb=$('forgetBtn');if(fb)fb.addEventListener('click',function(){lsDel(K_PIN);lsDel(K_ROLE);showErr('');toast('이 기기에 기억된 비밀번호를 지웠습니다')});
