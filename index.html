@@ -1586,7 +1586,8 @@ function allRecords(){
 function recsOf(cat){return allRecords().filter(function(r){return r.cat===cat}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))})}
 function latest(cat){return recsOf(cat)[0]||null}
 function renderAch(){
-  var demo=!!(DATA.achievement&&DATA.achievement.demo);
+  var userAch=((S.achRecords||[]).length>0)||Object.keys(S.achEdits||{}).length>0;
+  var demo=!!(DATA.achievement&&DATA.achievement.demo)&&!userAch;
   $('#achSub').textContent='한자 · KMA · SR 지수 · 수영 · 줄넘기';
   $('#achDemo').innerHTML=demo?'<span class="demoTag">예시값 · ＋로 바꿔요</span>':'';
   /* 메달 */
