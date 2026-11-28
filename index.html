@@ -536,6 +536,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 }
 
 /* ================= 실서비스 추가 (시안 1 토큰 그대로) ================= */
+.libcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-height:0}
+@media (max-width:900px){.libcards{display:flex;flex-direction:column;gap:12px}}
 .app[hidden]{display:none!important}
 /* 목록·카드 넘침 방지 (태블릿 1280×800 한 화면) */
 .tp label span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1003,7 +1005,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
           <div class="sp"><a class="btn dark" id="libTopLink" href="https://du020202.github.io/library-dashboard/" target="_blank" rel="noopener">도서관 대시보드 열기 ↗</a></div>
         </div>
         <div class="pgrid rlib">
-          <div id="libCards" style="grid-column:span 12;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-height:0"></div>
+          <div id="libCards" class="libcards" style="grid-column:span 12"></div>
 
           <div class="card" style="grid-column:span 7">
             <div class="ch"><span class="ic">📚</span><b>반납 임박 · 예정</b><span class="tag" id="libRowsTag">—</span></div>
