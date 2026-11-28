@@ -272,8 +272,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .day.today .dn{color:var(--green)}
 .day .evs{display:flex;flex-direction:column;gap:5px;min-width:0}
 .dayfree{font-size:13px;font-weight:700;color:#9AAAA0}
-.ev2{background:var(--mint2);color:#0B4A34;border-radius:8px;padding:5px 7px;font-size:13px;font-weight:800;line-height:1.25;min-width:0}
-.ev2 b{display:block;font-weight:800;white-space:normal;word-break:keep-all}
+.ev2{background:var(--mint2);color:#0B4A34;border-radius:8px;padding:5px 7px;font-size:13px;font-weight:800;line-height:1.25;min-width:0;overflow:hidden}
+.ev2 b{display:block;font-weight:800;white-space:normal;word-break:break-all}
 .ev2 i{display:block;font-style:normal;font-size:13px;font-weight:700;color:#3F7A5B;margin-top:1px}
 .ev2.k{background:var(--kidbg);color:#8A6206}.ev2.k i{color:#96700C}
 .ev2.m{background:var(--mombg);color:#A3315A}.ev2.m i{color:#A3315A}
@@ -1097,6 +1097,11 @@ function acadTitle(subject){
   });
   return out;
 }
+function shortLabel(it){
+  var t=String(it.title||'');
+  if(it.subject)return blockLabel(it.subject);
+  return t;
+}
 function blockLabel(subject){
   if(subject==='piano')return '피아노';
   if(subject==='climb')return '클라이밍';
@@ -1271,12 +1276,12 @@ function eventsFor(dstr){
   }
   ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
     var key=dstr+'|'+it.title;
-    if((S.hidden||[]).indexOf(key)<0)add({id:key,date:dstr,time:it.time,title:it.title,who:it.who,tone:toneOf(it.who),src:'weekly'});
+    if((S.hidden||[]).indexOf(key)<0)add({id:key,date:dstr,time:it.time,title:it.title,who:it.who,tone:toneOf(it.who),src:'weekly',short:shortLabel(it)});
   });
   (DATA.once||[]).forEach(function(e){
     if(e.date!==dstr)return;
     var key=dstr+'|'+e.title;
-    if((S.hidden||[]).indexOf(key)<0)add({id:key,date:dstr,time:e.time||'',title:e.title,who:e.who,tone:toneOf(e.who),src:'once'});
+    if((S.hidden||[]).indexOf(key)<0)add({id:key,date:dstr,time:e.time||'',title:e.title,who:e.who,tone:toneOf(e.who),src:'once',short:String(e.title).replace(/^도서관 /,'')});
   });
   (S.events||[]).forEach(function(e){
     if(e.date!==dstr)return;
@@ -1487,7 +1492,7 @@ function renderCal(){
       html+='<div class="day'+(s===tds?' today':'')+'" data-act="cal-day" data-date="'+s+'">'+
         '<div class="dh"><span class="dw">'+DAY[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span></div>'+
         '<div class="evs">'+(evs.slice(0,3).map(function(e){
-          return '<div class="ev2 '+e.tone+'"><b>'+esc(e.title)+'</b>'+(e.time?'<i>'+esc(e.time)+'</i>':'')+'</div>';
+          return '<div class="ev2 '+e.tone+'"><b>'+esc(e.short||e.title)+'</b>'+(e.time?'<i>'+esc(e.time)+'</i>':'')+'</div>';
         }).join('')||'<span class="dayfree">일정 없음</span>')+(evs.length>3?'<span class="dayfree">+'+(evs.length-3)+'</span>':'')+'</div></div>';
     }
     $('#calWeek').innerHTML=html;
