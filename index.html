@@ -413,9 +413,10 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .tabbar{display:none}
 @media (max-width:900px){
   :root{--fs-greet:27px;--fs-title:21px;--fs-body:16px;--fs-aux:13.5px}
-  .app{max-width:412px}
+  /* 폰·태블릿 세로: 화면 가로를 꽉 채운다 (412px 고정 폭은 넓은 폰에서 좌우 여백을 크게 남겼다) */
+  .app{max-width:none;width:100%;margin:0}
   .rail{display:none}
-  main{padding:14px 14px 84px}
+  main{padding:14px 12px 84px}
   .top{flex:0 0 auto;flex-wrap:wrap;gap:10px;margin-bottom:12px}
   .greet{font-size:var(--fs-greet)}
   .gsub{font-size:13px;margin-top:5px}
@@ -473,7 +474,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   .steps{flex-wrap:wrap}
   .stp{flex:1 1 46%}
   .crow .ct b{font-size:15px}
-  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;max-width:412px;margin:0 auto}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;width:100%;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20;max-width:none;margin:0}
   .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:800;color:var(--muted);padding:6px 0;border-radius:12px}
   .tabbar button .ti{font-size:20px}
   .tabbar button.on{color:var(--green);background:var(--mint)}
