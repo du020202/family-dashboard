@@ -2779,7 +2779,7 @@ else renderHeader();
       pi.addEventListener('keydown',function(e){if(e.key==='Enter')submitPin()});
       /* 칸을 누르기만 해도 '사용자가 직접 열려고 한다'로 보고 기억된 자동 열기를 물러나게 한다 */
       ['pointerdown', 'touchstart'].forEach(function(ev){
-        pi.addEventListener(ev, function(){ S.typedAt = Date.now(); }, {passive: true});
+        pi.addEventListener(ev, function(){ S.typedAt = Date.now(); if(!S.mk) lockSub(''); }, {passive: true});
       });
     }
     var ub=$('unlockBtn');if(ub)ub.addEventListener('click',submitPin);
@@ -2817,12 +2817,20 @@ else renderHeader();
     var saved=ls(K_PIN);
     if(rem&&saved&&saved.length>=4){
       lockSub('이 기기에서 자동으로 여는 중…');
-      unlock(saved,{auto:true}).then(function(r){
-        if(r.ok) return;
-        if(r.seq!==S.seq||S.typedAt) return;   /* 사용자가 입력 중이면 자동 열기는 조용히 물러난다 */
-        lockSub('');
-        try{$('pinInput').focus()}catch(e){}
-      });
+      /* 곧바로 열지 않고 잠깐 기다린다 — 부모가 그 사이 칸을 누르거나 입력하면 자동 열기는 취소된다. */
+      setTimeout(function(){
+        if(S.typedAt){
+          if(!S.mk)lockSub('');
+          try{if(!S.mk)$('pinInput').focus()}catch(e){}
+          return;
+        }
+        unlock(saved,{auto:true}).then(function(r){
+          if(r.ok) return;
+          if(r.seq!==S.seq||S.typedAt) return;   /* 사용자가 입력 중이면 자동 열기는 조용히 물러난다 */
+          lockSub('');
+          try{$('pinInput').focus()}catch(e){}
+        });
+      }, 700);
     } else {
       try{$('pinInput').focus()}catch(e){}
     }
