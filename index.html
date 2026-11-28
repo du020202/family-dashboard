@@ -1310,6 +1310,11 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
       <div class="m4-pad">
         <div class="m4-stats" id="m4Stats"></div>
         <div class="m4-now" id="m4NowBody"></div>
+        <div class="m4-sec" id="m4MealSec" style="display:none">
+          <div class="m4-sh"><b>오늘 급식</b><span class="cnt" id="m4MealTag">—</span>
+            <span class="m4-shrt"><button class="m4-shbtn" data-go="plan">급식표 ›</button></span></div>
+          <div class="m4-card p2" id="m4Meal"></div>
+        </div>
         <div class="m4-sec">
           <div class="m4-sh"><b>오늘 할 일</b><span class="cnt" id="m4TaskCnt">—</span>
             <span class="m4-shrt"><button class="m4-shbtn mut" data-act="m4done" id="m4DoneBtn">완료 숨기기</button>
@@ -2778,6 +2783,19 @@ function m4Today(){
       '<span class="ds">'+(soon.length?('가장 빠른 '+esc(soon[0].date)):'D-7 이내 없음')+'</span></button>';
   var nb=m4El('m4NowBody');
   if(nb)nb.innerHTML=m4HeroHtml('🧸');
+  /* 평일만: 오늘 급식 (주말에는 숨김) */
+  var mSec=m4El('m4MealSec'),mBody=m4El('m4Meal'),mTag=m4El('m4MealTag');
+  var meal=(DATA.meals||{})[ymd(today())];
+  if(mSec)mSec.style.display=isWeekend()?'none':'';
+  if(mBody){
+    if(meal){
+      mBody.innerHTML='<div class="m4-drow"><b>'+DAY[new Date().getDay()]+'</b><span>'+esc((meal.dishes||[]).join(' · '))+'</span><i>'+esc(meal.kcal||'')+(meal.kcal?' kcal':'')+'</i></div>';
+      if(mTag)mTag.textContent=schoolName().replace('초등학교','')+(meal.kcal?' · '+meal.kcal+' kcal':'');
+    }else{
+      mBody.innerHTML='<div class="m4-empty">오늘 식단 정보가 아직 없어요.<br>급식표에서 이번 주 식단을 볼 수 있어요.</div>';
+      if(mTag)mTag.textContent='—';
+    }
+  }
   var cnt=m4El('m4TaskCnt');
   if(cnt)cnt.textContent=total+'개'+(left?' · '+left+' 남음':'');
   var db=m4El('m4DoneBtn');
