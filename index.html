@@ -1609,7 +1609,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
             </div>
           </div>
 
-          <div class="m4-sec">
+          <div class="m4-sec" id="m4TodayWeek">
             <div class="m4-sh"><b id="m4MonthLb">—</b>
               <span class="m4-shrt"><button class="m4-nav" data-act="m4wk" data-d="-1" aria-label="지난주">‹</button>
                 <button class="m4-nav" data-act="m4wk" data-d="1" aria-label="다음주">›</button></span></div>
@@ -3332,11 +3332,14 @@ document.addEventListener('click',function(e){
       M4SEL=el.getAttribute('data-date')||'';
       var inPlan=!!(el.closest&&el.closest('#m4-plan'));
       m4Header();m4Page(TAB);
-      if(inPlan)m4Top('m4PlanWeek');   /* 직접 날짜를 골랐을 때만 그 주 영역을 상단으로 */
+      /* 직접 날짜를 골랐을 때만 그 주 영역을 상단으로 (일정·홈 둘 다) */
+      if(inPlan)m4Top('m4PlanWeek');else m4Top('m4TodayWeek');
       break;
     }
     case 'm4wk':{
-      M4WKOFF+=(+el.getAttribute('data-d')||1)*(M4CALV==='month'?4:1);
+      /* 홈 주간 띠는 항상 1주씩 — 월간은 일정 탭에서만 4주 */
+      var wkStep=(el.closest&&el.closest('#m4-plan')&&M4CALV==='month')?4:1;
+      M4WKOFF+=(+el.getAttribute('data-d')||1)*wkStep;
       M4SEL=firstWeekdayFrom(m4WeekStart(M4WKOFF));
       m4Header();m4Page(TAB);break;
     }
@@ -3364,15 +3367,17 @@ document.addEventListener('keydown',function(e){
 
 /* ---------- 좌우 스와이프 결선 (모바일 720 · 태블릿/PC) ---------- */
 function wireSwipe(){
-  var msel='#m4PlanDay .m4-dayin';
-  function m4Live(dx,on){
-    var el=document.querySelector(msel);
-    if(!el)return;
-    if(!on){el.style.transition='transform .18s ease,opacity .18s ease';el.style.transform='translate3d(0,0,0)';el.style.opacity='1';return}
-    var d=Math.max(-22,Math.min(22,dx*0.15));          /* 손가락을 부드럽게 따라오는 보조 피드백 */
-    el.style.transition='none';
-    el.style.transform='translate3d('+Math.round(d)+'px,0,0)';
-    el.style.opacity=String(Math.max(.72,1-Math.abs(dx)/900));
+  /* 날짜 상세 카드가 손가락을 부드럽게 따라오는 보조 피드백 (선택자를 인자로) */
+  function liveFor(sel){
+    return function(dx,on){
+      var el=document.querySelector(sel);
+      if(!el)return;
+      if(!on){el.style.transition='transform .18s ease,opacity .18s ease';el.style.transform='translate3d(0,0,0)';el.style.opacity='1';return}
+      var d=Math.max(-22,Math.min(22,dx*0.15));
+      el.style.transition='none';
+      el.style.transform='translate3d('+Math.round(d)+'px,0,0)';
+      el.style.opacity=String(Math.max(.72,1-Math.abs(dx)/900));
+    };
   }
   var mp=document.getElementById('m4-plan');
   if(mp)swBind({
@@ -3382,8 +3387,27 @@ function wireSwipe(){
     track:function(){return document.getElementById('m4CalTrack')},
     width:function(){var e=document.getElementById('m4CalMain');return (e&&e.clientWidth)||320},
     commit:m4SwipeCommit,
-    live:m4Live
+    live:liveFor('#m4PlanDay .m4-dayin')
   });
+
+  /* 홈(오늘) 탭 — 주간 캘린더 띠 + 선택한 날 카드에서 같은 스와이프 */
+  var hp=document.getElementById('m4-today');
+  if(hp){
+    var hhosts=[];
+    ['m4Cal','m4DayCard'].forEach(function(id){
+      var e=document.getElementById(id);
+      if(e&&hhosts.indexOf(e)<0)hhosts.push(e);
+    });
+    swBind({
+      root:hp,
+      hosts:hhosts,
+      wrap:function(){return document.querySelector('#m4Cal .m4-sw')},
+      track:function(){return document.getElementById('m4CalTrackHome')},
+      width:function(){var e=document.getElementById('m4Cal');return (e&&e.clientWidth)||320},
+      commit:m4SwipeCommitHome,
+      live:liveFor('#m4DayCard .m4-dayin')
+    });
+  }
 
   var pp=document.getElementById('p-plan');
   if(pp){
@@ -3708,6 +3732,15 @@ function m4CalPages(selIn, offIn){
   return '<div class="m4-sw" id="m4CalSw"><div class="m4-track" id="m4CalTrack">'+
     page(off-step,'')+page(off,sel)+page(off+step,'')+'</div></div>';
 }
+/* 홈(오늘) 탭 주간 띠 — 일정 탭과 같은 이전 · 지금 · 다음 3장 트랙(주 단위 고정) */
+function m4CalPagesHome(selIn, offIn){
+  var off=(offIn===undefined?M4WKOFF:offIn), sel=(selIn===undefined?m4Sel():selIn);
+  function page(o,s){
+    return '<div class="m4-page'+(o===off?' sw-mid':'')+'"><div class="m4-week">'+m4WeekStrip(s,o)+'</div></div>';
+  }
+  return '<div class="m4-sw" id="m4CalSwHome"><div class="m4-track" id="m4CalTrackHome">'+
+    page(off-1,'')+page(off,sel)+page(off+1,'')+'</div></div>';
+}
 function m4FitSw(){
   setTimeout(function(){swFit(document.querySelector('#m4CalMain .m4-sw'));swFit(document.querySelector('#m4Cal .m4-sw'))},0);
 }
@@ -3719,6 +3752,15 @@ function m4SwipeCommit(dir){
   if(cur)M4SEL=swShift(cur,dir*step*7);
   m4Header();
   if(TAB==='plan')m4Page('plan');
+  m4FitSw();
+}
+/* 홈 주간 띠 스와이프 — 같은 요일을 그대로 두고 한 주씩 옮긴다 */
+function m4SwipeCommitHome(dir){
+  var cur=m4Sel();
+  M4WKOFF+=dir;
+  M4SEL=swShift(cur,dir*7);
+  m4Header();
+  if(TAB==='today')m4Today();
   m4FitSw();
 }
 /* 직접 날짜를 골랐을 때만 그 주 영역을 상단으로 부드럽게 맞춘다 */
@@ -3778,9 +3820,10 @@ function m4Today(){
   if(cnt)cnt.textContent=done+'/'+rows.length+' 완료';
   m4Set('m4LibCard',m4LibCardHtml());
   var ls=m4El('m4LibSum');if(ls)ls.textContent=((DATA.library||{}).libs||[]).length+'곳 · '+((DATA.library||{}).loans||0)+'권';
-  m4Set('m4Cal','<div class="m4-week">'+m4WeekStrip()+'</div>');
-  m4Set('m4DayCard',m4DayCardHtml(2));
+  m4Set('m4Cal',m4CalPagesHome(m4Sel()));
+  m4Set('m4DayCard','<div class="m4-dayin">'+m4DayCardHtml(2)+'</div>');
   m4Set('m4Recs',m4RecsHtml());
+  m4FitSw();
 }
 
 /* ---------- 일정 ---------- */
