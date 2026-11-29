@@ -78,7 +78,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .card.soft{background:var(--card2)}
 .ch{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex:0 0 auto}
 .ch .ic{width:34px;height:34px;border-radius:11px;background:var(--mint);display:grid;place-items:center;font-size:17px;flex:0 0 34px}
-.ch b{font-size:var(--fs-title);font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+.ch b{font-size:var(--fs-title);font-weight:800;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
 .ch .tag{margin-left:auto;font-size:13.5px;font-weight:800;color:var(--muted);white-space:nowrap}
 .ch .tag.warn{background:#FDECEC;color:#B23434;border-radius:8px;padding:4px 9px}
 .ch .tag.ok{background:var(--mint);color:var(--green2);border-radius:8px;padding:4px 9px}
@@ -173,7 +173,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 
 /* achievement */
 .ach-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:110px 246px minmax(0,1fr);gap:14px;flex:1;min-height:0}
-.tiles{grid-column:span 12;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;min-height:0}
+.tiles{grid-column:span 12;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-height:0}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);min-width:0}
 .tile .em{font-size:26px;flex:0 0 auto}
 .tile .tx{min-width:0}
@@ -197,27 +197,59 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .crow .ct p{font-size:13.5px;font-weight:700;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* climbing hero */
-.climb{background:linear-gradient(150deg,#0B4A34 0%,#10603F 60%,#14724C 100%);border:0;color:#EFFAF3;border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;box-shadow:0 14px 30px -20px rgba(11,74,52,.9)}
+.climb{background:linear-gradient(150deg,#0B4A34 0%,#10603F 60%,#14724C 100%);border:0;color:#EFFAF3;border-radius:var(--r);padding:15px 17px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;box-shadow:0 14px 30px -20px rgba(11,74,52,.9)}
 .climb::after{content:"🧗";position:absolute;right:-12px;bottom:-24px;font-size:130px;opacity:.1;transform:rotate(-8deg)}
 .climb .ch b{color:#fff}
 .climb .ch .ic{background:rgba(255,255,255,.16)}
 .climb .ch .tag{background:rgba(255,255,255,.16);color:#DFF4E6;border-radius:8px;padding:4px 9px}
 .climb .place{font-size:21px;font-weight:800;letter-spacing:-.035em}
 .climb .meta{font-size:14.5px;font-weight:700;color:#C9E6D5;margin-top:4px}
-.steps{display:flex;gap:7px;margin-top:14px;position:relative;z-index:1}
+.steps{display:flex;gap:7px;margin-top:10px;position:relative;z-index:1}
 .stp{flex:1;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
 .stp b{display:block;font-size:13.5px;font-weight:800;color:#EAF8EF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stp span{display:block;font-size:13px;font-weight:700;color:#B4D5C1;margin-top:2px}
 .stp.on{background:#E9F7EE;border-color:#fff}
 .stp.on b{color:#0B4A34}
 .stp.on span{color:#3F7A5B}
-.climbfoot{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.climbfoot{margin-top:auto;padding-top:9px;display:flex;align-items:center;gap:10px;position:relative;z-index:1}
 .dots{display:flex;gap:5px}
 .dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22);display:block}
 .dots i.f{background:#C7F1D5}
 .climbfoot .lb{font-size:13px;font-weight:800;color:#BFE0CC}
 .climbfoot .btn{margin-left:auto;height:34px;font-size:13px;background:#E9F7EE;border-color:#fff;color:#0B4A34;padding:0 12px}
 .climbfoot .demo{font-size:13px;font-weight:700;color:#9FC7AF;background:rgba(255,255,255,.1);border-radius:6px;padding:2px 6px}
+
+/* 수영 단계 칩 */
+.swchips{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.swch{font-size:13px;font-weight:800;color:var(--muted);background:var(--line2);border-radius:6px;padding:3px 7px;white-space:nowrap}
+.swch.on{background:var(--mint);color:var(--green2)}
+.swch.now{background:var(--green);color:#EFFAF3}
+
+/* 르네상스 · 리딩앤 압축 카드 (PC/태블릿) */
+.abx-big{display:flex;align-items:baseline;gap:6px}
+.abx-big b{font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.abx-big span{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.abx-big em{font-style:normal;margin-left:auto;font-size:13px;font-weight:800;color:var(--green2);background:var(--mint);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.abx-bar{height:11px;border-radius:99px;background:var(--line2);margin:9px 0 7px;overflow:hidden}
+.abx-bar i{display:block;height:100%;border-radius:99px;background:var(--green2)}
+.abx-ln{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.55}
+.abx-ln>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abx-ln b{color:var(--ink2);font-weight:800}
+.abx-foot{margin-top:auto;padding-top:9px}
+.abx-foot button{width:100%;height:31px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:800;color:var(--ink2)}
+
+/* 상세 시트 (르네상스 · 리딩앤) */
+.dsheet .dsec{margin-top:14px}
+.dsheet .dsec:first-child{margin-top:0}
+.dsheet .dk{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:2px}
+.dsheet .drw{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line2);font-size:14.5px;font-weight:700;color:var(--ink2)}
+.dsheet .drw>b{font-weight:800;color:var(--ink);text-align:right}
+.dsheet .dnote{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px;line-height:1.45}
+.dsheet .dok{font-size:12px;font-weight:800;color:var(--green2);background:var(--mint);border-radius:5px;padding:1px 6px;margin-left:2px;white-space:nowrap}
+.dsheet .dq{display:flex;align-items:baseline;gap:8px;padding:8px 0;border-top:1px dashed var(--line2);font-size:14px;font-weight:700;color:var(--ink2);min-width:0}
+.dsheet .dq .d{flex:0 0 40px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.dsheet .dq .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsheet .dq b{flex:0 0 auto;font-size:14px;font-weight:800;color:var(--green)}
 
 .mini{display:flex;flex-direction:column;flex:1;min-height:0}
 .mnum{display:flex;align-items:baseline;gap:8px}
@@ -516,7 +548,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   .tile .em{font-size:22px}
   .tile .lb{font-size:13px}
   .tile .vl{font-size:25px}
-  .ach-card-sr{order:3}.ach-card-climb{order:2}.ach-card-cert{order:4}.ach-card-swim{order:5}.ach-card-jump{order:6}.ach-card-tl{order:7}
+  .ach-card-sr{order:3}.ach-card-climb{order:2}.ach-card-cert{order:4}.ach-card-swim{order:5}.ach-card-ren{order:6}.ach-card-readn{order:7}
   .chart{height:230px;flex:0 0 auto}
   .climb{padding:16px}
   .steps{flex-wrap:wrap}
@@ -531,8 +563,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 }
 
 /* ===== 나머지 탭 모바일 ===== */
-@media (max-width:900px){
-  .pgrid{display:flex;flex-direction:column;gap:12px;flex:0 0 auto}
+@media (max-width:900px){  .pgrid{display:flex;flex-direction:column;gap:12px;flex:0 0 auto}
   .pgrid > *{flex:0 0 auto}
   /* 일정 */
   .seg{padding:2px}
@@ -1042,6 +1073,23 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4-srrow .tr2>i{display:block;height:100%;border-radius:99px;background:var(--lilac)}
 #m4 .m4-srrow .vv{flex:0 0 2rem;text-align:right;font-size:.82rem;font-weight:800}
 
+/* 영어 리딩 압축 카드 (르네상스 · 리딩앤) */
+#m4 .m4-rn{padding:.95rem 1rem 1rem}
+#m4 .m4-rn .hd{display:flex;align-items:center;gap:.4rem;font-size:.86rem;font-weight:800;color:var(--muted)}
+#m4 .m4-rn .hd b{font-size:.9rem;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+#m4 .m4-rn .bg{font-size:.8rem;font-weight:800;background:#F0EBDF;color:var(--ink2);border-radius:.4rem;padding:.1rem .42rem}
+#m4 .m4-rn .bg.ok{background:var(--mint);color:var(--green2)}
+#m4 .m4-rn .big{display:flex;align-items:baseline;gap:.35rem;margin-top:.5rem}
+#m4 .m4-rn .big b{font-size:1.9rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+#m4 .m4-rn .big span{font-size:.85rem;font-weight:800;color:var(--muted);white-space:nowrap}
+#m4 .m4-rn .big i{font-style:normal;margin-left:auto;font-size:.8rem;font-weight:800;color:var(--ink2);white-space:nowrap}
+#m4 .m4-rn .bar{height:.62rem;border-radius:99px;background:#F0EBDF;margin:.6rem 0 .45rem;overflow:hidden}
+#m4 .m4-rn .bar>i{display:block;height:100%;border-radius:99px;background:var(--mint)}
+#m4 .m4-rn .sub{font-size:.8rem;font-weight:800;color:var(--muted);line-height:1.4}
+#m4 .m4-rn .lk{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;margin-top:.6rem;padding-top:.55rem;
+  border-top:1px dashed #F1EBDD;font-size:.8rem;font-weight:800;color:var(--ink2);text-align:left}
+#m4 .m4-rn .lk .ar{color:var(--green2);flex:0 0 auto}
+
 /* 타이머 */
 #m4 .m4-tw{font-size:3.3rem;font-weight:800;letter-spacing:-.045em;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
 #m4 .m4-twbar{height:.68rem;border-radius:99px;background:#F0EBDF;margin:.9rem 0 0;overflow:hidden}
@@ -1105,8 +1153,32 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
   .sheetnote3{font-size:.86rem}
   .listrow3{font-size:.95rem}
   .listrow3 .d{font-size:.82rem}
+  .dsheet .dk{font-size:.84rem}
+  .dsheet .drw{font-size:.94rem;padding:.55rem 0}
+  .dsheet .dnote{font-size:.82rem}
+  .dsheet .dok{font-size:.78rem}
+  .dsheet .dq{font-size:.9rem;padding:.55rem 0}
+  .dsheet .dq .d{font-size:.78rem;flex:0 0 2.7rem}
+  .dsheet .dq b{font-size:.92rem}
   .lockttl{font-size:1.3rem}
   .viewerb3{font-size:.95rem}
+}
+
+/* 세로가 짧은 PC 창(1024×768 등)에서는 카드가 잘리지 않게 성취 탭만 세로 스크롤 */
+@media (min-width:901px) and (max-height:790px){
+  #p-achieve{overflow-y:auto;overflow-x:hidden}
+  .ach-grid{flex:0 0 auto;grid-template-rows:110px auto auto;align-items:start}
+  .ach-card-sr{min-height:246px}
+}
+
+/* 좁은 PC 창(901~1180px)은 성취 카드를 2열로 펴서 글씨·단계가 잘리지 않게 */
+@media (min-width:901px) and (max-width:1180px){
+  #p-achieve{overflow-y:auto;overflow-x:hidden}
+  .ach-grid{flex:0 0 auto;grid-template-rows:auto;align-items:start;row-gap:14px}
+  .ach-grid>.tiles{grid-column:span 12;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ach-grid>.card{grid-column:span 6!important}
+  .ach-card-sr{min-height:250px}
+  .ach-card-climb{min-height:236px}
 }
 
 /* 넓게 잡히는 폰 CSS 뷰포트(예: 720px)에서도 체감 글씨가 작아지지 않게 — rem 기준 자체를 키운다 */
@@ -1399,18 +1471,28 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
       <section class="page" id="p-achieve">
         <div class="phead">
           <h2 id="achTitle">성장 기록</h2>
-          <span class="sub" id="achSub">한자 · KMA · SR · 수영 · 줄넘기 · 클라이밍</span>
+          <span class="sub" id="achSub">한자 · KMA · SR · 수영 · 클라이밍 · 르네상스 AR · 리딩앤</span>
           <div class="sp"><button class="btn" data-act="ach-all">기록 전체</button><button class="btn dark" data-act="ach-add"><span class="plus">＋</span> 기록 추가</button></div>
         </div>
         <div class="ach-grid">
           <div class="tiles" id="achTiles"></div>
 
-          <div class="card ach-card-sr" style="grid-column:span 7">
+          <div class="card ach-card-sr" style="grid-column:span 4">
             <div class="ch"><span class="ic">📈</span><b>SR 지수 추이</b><span class="tag ok" id="srTag">—</span></div>
             <div class="chart" id="srChart"></div>
           </div>
 
-          <div class="card climb ach-card-climb" style="grid-column:span 5">
+          <div class="card ach-card-ren" style="grid-column:span 4">
+            <div class="ch"><span class="ic">🌳</span><b>르네상스 · AR</b><span class="tag" id="renTag">—</span></div>
+            <div id="renBody" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+          </div>
+
+          <div class="card ach-card-readn" style="grid-column:span 4">
+            <div class="ch"><span class="ic">📱</span><b>리딩앤</b><span class="tag" id="readnTag">—</span></div>
+            <div id="readnBody" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+          </div>
+
+          <div class="card climb ach-card-climb" style="grid-column:span 4">
             <div class="ch"><span class="ic">🧗</span><b>클라이밍</b><span class="tag" id="climbTag">새로 시작 · 주 1회</span></div>
             <div class="place" id="climbPlace">클라이밍</div>
             <div class="meta" id="climbMeta">—</div>
@@ -1418,7 +1500,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
             <div class="climbfoot" id="climbFoot"></div>
           </div>
 
-          <div class="card ach-card-cert" style="grid-column:span 6">
+          <div class="card ach-card-cert" style="grid-column:span 5">
             <div class="ch"><span class="ic">🎖️</span><b>자격증 · 수상</b><span class="tag" id="certTag">—</span></div>
             <div class="cert" id="certList"></div>
           </div>
@@ -1426,11 +1508,6 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
           <div class="card ach-card-swim" style="grid-column:span 3">
             <div class="ch"><span class="ic">🏊</span><b>수영</b><span class="tag" id="swimTag">토 09:00</span></div>
             <div class="mini" id="swimBody"></div>
-          </div>
-
-          <div class="card ach-card-jump" style="grid-column:span 3">
-            <div class="ch"><span class="ic">🪢</span><b>줄넘기</b><span class="tag">1분 기준</span></div>
-            <div class="mini" id="jumpBody"></div>
           </div>
         </div>
       </section>
@@ -1606,6 +1683,11 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
             <div class="m4-card p2" id="m4SrBars"></div>
           </div>
           <div class="m4-sec">
+            <div class="m4-sh"><b>영어 리딩</b><span class="cnt">르네상스 · 리딩앤</span></div>
+            <div class="m4-card m4-rn" id="m4Ren"></div>
+            <div class="m4-card m4-rn" id="m4Readn" style="margin-top:.55rem"></div>
+          </div>
+          <div class="m4-sec">
             <div class="m4-sh"><b>자격 · 수료</b><span class="cnt" id="m4CertTag">—</span>
               <span class="m4-shrt"><button class="m4-shbtn" data-act="ach-add">＋ 기록</button></span></div>
             <div class="m4-card" id="m4Certs"></div>
@@ -1679,7 +1761,7 @@ var DAY=['일','월','화','수','목','금','토'];
 var FACE={mom:'엄',dad:'아',kid:'숲'};
 var CAT={hanja:{label:'한자급수',short:'한자'},kma:{label:'수학경시',short:'KMA'},
   sr:{label:'영어 읽기',short:'SR'},swim:{label:'수영 진도',short:'수영'},
-  jump:{label:'줄넘기',short:'줄넘기'},climb:{label:'클라이밍',short:'클라이밍'},
+  climb:{label:'클라이밍',short:'클라이밍'},
   note:{label:'기록',short:'기록'}};
 var TONE={mom:'m',dad:'d',kid:'k',fam:'e'};
 var STD_PT=[['09:00','09:40'],['09:50','10:30'],['10:40','11:20'],['11:30','12:10'],['13:00','13:40'],['13:50','14:30'],['14:40','15:20']];
@@ -2455,17 +2537,17 @@ function allRecords(){
 function recsOf(cat){return allRecords().filter(function(r){return r.cat===cat}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))})}
 function latest(cat){return recsOf(cat)[0]||null}
 function renderAch(){
+  var A=DATA.achievement||{},sw=A.swim||{};
   var tiles=[
-    {cat:'hanja',em:'🈶',lb:'한자급수',get:function(){var r=latest('hanja');return r?r.value:'기록 대기'}},
-    {cat:'sr',em:'📖',lb:'영어 읽기 SR',get:function(){var r=latest('sr');return r?r.value:'기록 대기'}},
-    {cat:'climb',em:'🧗',lb:'클라이밍 · NEW',get:function(){var r=latest('climb');return r?r.value:(DATA.climbing&&DATA.climbing.time?'목 '+DATA.climbing.time:'진행 중')}},
-    {cat:'swim',em:'🏊',lb:'수영',get:function(){var r=latest('swim');return r?r.value:'기록 대기'}},
-    {cat:'jump',em:'🪢',lb:'줄넘기',get:function(){var r=latest('jump');return r?r.value:'기록 대기'}}
+    {cat:'hanja',em:'🈶',lb:'한자급수',v:(function(){var r=latest('hanja');return r?r.value:'기록 대기'})(),sm:'7·8급'},
+    {cat:'sr',em:'📖',lb:'영어 읽기 SR',v:(function(){var r=latest('sr');return r?r.value:'기록 대기'})(),sm:'GE · Star 947'},
+    {cat:'climb',em:'🧗',lb:'클라이밍',v:(function(){var r=latest('climb');return r?r.value:(DATA.climbing&&DATA.climbing.time?'목 '+DATA.climbing.time:'진행 중')})(),sm:'주 1회'},
+    {cat:'swim',em:'🏊',lb:'수영',v:(sw.current||(function(){var r=latest('swim');return r?r.value:'기록 대기'})()),sm:'자유형 · 배영 완료'}
   ];
   $('#achTiles').innerHTML=tiles.map(function(t){
-    var v=t.get(),small=(String(v).length>6?' sm':'');
+    var v=t.v,small=(String(v).length>6?' sm':'');
     return '<div class="tile'+(t.cat==='climb'?' hl':'')+'" data-act="ach-add" data-cat="'+t.cat+'"><span class="em">'+t.em+'</span>'+
-      '<div class="tx"><div class="lb">'+esc(t.lb)+'</div><div class="vl'+small+'">'+esc(v)+'</div></div></div>';
+      '<div class="tx"><div class="lb">'+esc(t.lb)+'</div><div class="vl'+small+'">'+esc(v)+(t.sm?' <small>'+esc(t.sm)+'</small>':'')+'</div></div></div>';
   }).join('');
   renderSr();
   renderClimb();
@@ -2473,11 +2555,11 @@ function renderAch(){
   $('#certTag').innerHTML='<b>'+certs.length+'</b>건 ›';
   $('#certList').innerHTML=certs.map(function(r){
     var tag=String(r.sub||'').split('·')[0].trim();
+    var meta=r.date?fmtDate(r.date)+(r.sub?' · '+r.sub:''):(r.note||r.sub||'');
     return '<div class="crow" data-act="ach-edit" data-id="'+esc(r.id)+'"><div class="seal"><b>'+esc(r.value)+'</b><small>'+esc((CAT[r.cat]||CAT.note).short)+'</small></div>'+
-      '<div class="ct"><b>'+esc(r.name||r.value)+' <span class="lvl">'+esc(tag)+'</span></b><p>'+esc(fmtDate(r.date))+' · '+esc(r.sub||'')+'</p></div></div>';
-  }).join('')+
-  (latest('kma')?'':'<div class="crow" data-act="ach-add" data-cat="kma"><div class="seal"><b>＋</b><small>KMA</small></div><div class="ct"><b>KMA 수학경시 <span class="lvl">기록 입력 대기</span></b><p>점수·등수를 넣으면 바로 반영돼요</p></div></div>');
-  renderSwim();renderJump();
+      '<div class="ct"><b>'+esc(r.name||r.value)+(tag?' <span class="lvl">'+esc(tag)+'</span>':'')+'</b><p>'+esc(meta)+'</p></div></div>';
+  }).join('');
+  renderRen();renderReadn();renderSwim();
 }
 function srPoints(){
   var base=((DATA.achievement&&DATA.achievement.srSeries)||[]).map(function(p){return {m:p.m,v:+p.v}});
@@ -2549,38 +2631,92 @@ function miniAdd(cat,label){
   return '<button class="btn" style="margin-top:8px;justify-content:center" data-act="ach-add" data-cat="'+cat+'"><span class="plus">＋</span> '+label+'</button>';
 }
 function renderSwim(){
-  var r=latest('swim'),place=(DATA.achievement&&DATA.achievement.swimPlace)||acadTitle('swim')||'수영';
-  $('#swimTag').textContent='토 09:00';
-  if(!r){
-    $('#swimBody').innerHTML='<div class="mnum"><b style="font-size:20px;color:var(--muted)">기록 입력 대기</b></div>'+
-      '<div class="mtrack"><i style="width:0"></i></div>'+
-      '<div class="mlbl"><span>'+esc(place)+'</span><b>토 09:00</b></div>'+
-      '<div class="kv" style="margin-top:auto"><span>확인할 것</span><b>단계 · 거리</b></div>'+miniAdd('swim','기록 추가');
-    return;
-  }
-  var lv=parseInt(String(r.value).replace(/[^0-9]/g,''),10)||0;
-  var pct=Math.max(8,Math.min(100,lv/5*100));
-  $('#swimBody').innerHTML='<div class="mnum"><b>'+esc(r.value)+'</b><span>단계</span></div>'+
-    '<div class="mtrack"><i style="width:'+pct+'%"></i></div>'+
-    '<div class="mlbl"><span>'+esc(md(r.date))+' 통과</span><b>'+esc(r.sub||'')+'</b></div>'+
-    '<div class="kv" style="margin-top:auto"><span>수업</span><b>매주 토 09:00</b></div>'+miniAdd('swim','기록 추가');
+  var A=DATA.achievement||{},sw=A.swim||{};
+  var place=sw.place||A.swimPlace||acadTitle('swim')||'수영';
+  var stages=sw.stages||['자유형','배영','평형','접영'],done=Math.max(0,Math.min(stages.length,+sw.done||0)),n=stages.length;
+  $('#swimTag').textContent=sw.day||'토 09:00';
+  var chips=stages.map(function(s,i){
+    return '<span class="swch '+(i<done?'on':(i===done?'now':''))+'" style="'+(i===done?'':'')+'">'+esc(s)+'</span>';
+  }).join('');
+  $('#swimBody').innerHTML=
+    '<div class="mnum"><b>'+esc(sw.current||'—')+'</b><span>배우는 중</span></div>'+
+    '<div class="mtrack"><i style="width:'+Math.round(done/n*100)+'%"></i></div>'+
+    '<div class="mlbl"><span>'+n+'단계 중 '+done+'단계 완료</span><b>'+esc(place)+'</b></div>'+
+    '<div class="swchips">'+chips+'</div>'+
+    '<div class="kv" style="margin-top:auto"><span>수업</span><b>매주 '+esc(sw.day||'토 09:00')+'</b></div>'+miniAdd('swim','기록 추가');
 }
-function renderJump(){
-  var r=latest('jump');
-  if(!r){
-    $('#jumpBody').innerHTML='<div class="mnum"><b style="font-size:20px;color:var(--muted)">기록 입력 대기</b></div>'+
-      '<div class="mtrack"><i style="width:0"></i></div>'+
-      '<div class="mlbl"><span>목표 140개</span><b>—</b></div>'+
-      '<div class="kv" style="margin-top:auto"><span>측정</span><b>매주 목요일</b></div>'+miniAdd('jump','기록 추가');
-    return;
-  }
-  var val=parseInt(String(r.value).replace(/[^0-9]/g,''),10)||0;
-  var target=parseInt((String(r.note||'').match(/(\d+)\s*개/)||[])[1],10)||140;
-  var pct=Math.max(4,Math.min(100,Math.round(val/target*100)));
-  $('#jumpBody').innerHTML='<div class="mnum"><b>'+val+'</b><span>개 / 1분</span></div>'+
-    '<div class="mtrack"><i style="width:'+pct+'%"></i></div>'+
-    '<div class="mlbl"><span>진행 '+pct+'%</span><b>'+esc(r.note||('목표 '+target+'개'))+'</b></div>'+
-    '<div class="kv" style="margin-top:auto"><span>최근 기록</span><b>'+esc(md(r.date))+' · '+val+'개</b></div>'+miniAdd('jump','기록 추가');
+/* 르네상스 · 리딩앤 — 기본 화면은 핵심 숫자·진행 바만, 상세는 시트로 */
+function renderRen(){
+  var A=DATA.achievement||{},r=A.ren||{},ar=r.ar||{};
+  var tag=$('#renTag');if(tag)tag.textContent=r.term?String(r.term).replace(/^20/,'').replace('~20','~'):'AR';
+  var body=$('#renBody');if(!body)return;
+  body.innerHTML=
+    '<div class="abx-big"><b>'+(ar.points==null?'—':String(ar.points).replace(/\.0$/,''))+'</b><span>포인트</span>'+
+      (ar.pointsGoalMet?'<em>목표 달성</em>':'')+'</div>'+
+    '<div class="abx-bar"><i style="width:'+(ar.pointsGoalMet?100:0)+'%"></i></div>'+
+    '<div class="abx-ln"><span>통과 <b>'+(ar.pass||0)+'권</b> · 평균 <b>'+(ar.quizAvg||0)+'%</b></span><span>누적 <b>'+esc(String(ar.pointsCumulative==null?'—':ar.pointsCumulative))+'</b></span></div>'+
+    '<div class="abx-ln"><span>읽은 단어 <b>'+(ar.words||0).toLocaleString()+'</b></span><span>ATOS '+esc(String(ar.atos==null?'—':ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</span></div>'+
+    '<div class="abx-foot"><button data-act="ach-ren">SR 947 · 최근 퀴즈 ›</button></div>';
+}
+function renderReadn(){
+  var A=DATA.achievement||{},r=A.readn||{},st=r.stage||{},nv=r.nov||{};
+  var tag=$('#readnTag');if(tag)tag.textContent='Lv.'+(r.level==null?'—':r.level);
+  var body=$('#readnBody');if(!body)return;
+  var pct=st.total?Math.round((+st.done||0)/st.total*100):0;
+  body.innerHTML=
+    '<div class="abx-big"><b>'+(st.done==null?'—':st.done)+'</b><span>/'+(st.total||'—')+'권</span><em>Stage 6</em></div>'+
+    '<div class="abx-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="abx-ln"><span>11월 출석 <b>'+(nv.attended||0)+'일</b></span><span>완독 <b>'+(nv.completed||0)+'권</b></span></div>'+
+    '<div class="abx-ln"><span>누적 출석 <b>'+((r.total||{}).attended||0)+'일</b></span><span>'+esc(st.nick||'')+'</span></div>'+
+    '<div class="abx-foot"><button data-act="ach-readn">최근 학습 · 메달 ›</button></div>';
+}
+function dRow(k,v){return '<div class="drw"><span>'+esc(k)+'</span><b>'+v+'</b></div>'}
+function achRenDetail(){
+  var A=DATA.achievement||{},r=A.ren||{},sr=r.sr||{},ar=r.ar||{};
+  var h=sheetHead('르네상스 · SR / AR');
+  h+='<div class="dsheet">';
+  h+='<div class="dsec"><div class="dk">SR · Star Reading'+(sr.asOf?(' · '+esc(fmtDate(sr.asOf))+' 측정'):'')+'</div>'+
+     dRow('Star Reading SS','947')+
+     dRow('GE · ZPD','3.2 · '+esc(sr.zpd||''))+
+     dRow('PR · IRL',esc(sr.pr||'—')+' · '+esc(String(sr.irl==null?'—':sr.irl)))+
+     '<div class="dnote">GE 이력 6시점은 성취 탭 SR 그래프에 있어요.</div></div>';
+  h+='<div class="dsec"><div class="dk">AR 독서 퀴즈 · 학기 '+esc(r.term||'')+'</div>'+
+     dRow('포인트',(ar.points==null?'—':esc(String(ar.points)))+(ar.pointsGoalMet?' <span class="dok">목표 달성</span>':''))+
+     dRow('누적 포인트',esc(String(ar.pointsCumulative==null?'—':ar.pointsCumulative)))+
+     dRow('통과',(ar.pass||0)+'권 <span class="dok">응시 '+(ar.attempts||0)+'건</span>')+
+     dRow('읽은 단어',(ar.words||0).toLocaleString())+
+     dRow('퀴즈 평균',(ar.quizAvg||0)+'% (목표 '+(ar.quizGoal||0)+'%)')+
+     dRow('평균 책 수준','ATOS '+esc(String(ar.atos==null?'—':ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile)))+
+     '</div>';
+  h+='<div class="dsec"><div class="dk">최근 퀴즈</div>'+((ar.recent||[]).map(function(q){
+        return '<div class="dq"><span class="d">'+esc(q.d)+'</span><span class="t">'+esc(q.title)+'</span><b>'+esc(String(q.pct))+'%</b></div>';
+      }).join('')||'<div class="dnote">최근 퀴즈 기록이 없어요.</div>')+'</div>';
+  h+='</div><div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button></div>';
+  openSheet(h);
+}
+function achReadnDetail(){
+  var A=DATA.achievement||{},r=A.readn||{},st=r.stage||{},nv=r.nov||{},ttl=r.total||{},oct=r.oct||{};
+  var h=sheetHead('리딩앤 · Lv.'+(r.level==null?'—':r.level));
+  h+='<div class="dsheet">';
+  h+='<div class="dsec"><div class="dk">현재'+(r.asOf?(' · '+esc(fmtDate(r.asOf))):'')+'</div>'+
+     dRow('Level',esc(String(r.level==null?'—':r.level)))+
+     dRow('Stage',esc(st.name||'')+(st.nick?' · '+esc(st.nick):''))+
+     dRow('단계 완독',(st.done==null?'—':st.done)+'/'+(st.total||'—')+'권')+
+     dRow('11월 출석',(nv.attended||0)+'일')+
+     dRow('11월 완독',(nv.completed||0)+'권')+'</div>';
+  h+='<div class="dsec"><div class="dk">최근 학습</div>'+((r.recent||[]).map(function(q){
+        return '<div class="dq"><span class="d">'+esc(q.d)+'</span><span class="t">'+esc(q.title)+'</span><b>Lv.'+esc(String(q.lv==null?'':q.lv))+' '+esc(q.kind||'')+'</b></div>';
+      }).join('')||'<div class="dnote">최근 학습 기록이 없어요.</div>')+'</div>';
+  h+='<div class="dsec"><div class="dk">누적</div>'+
+     dRow('출석',(ttl.attended||0)+'일 <span class="dok">함께 학습 '+(ttl.together||0)+'일</span>')+
+     dRow('완독 메달',(r.medals||[]).map(function(m){return esc(m.n)+'회 '+esc(String(m.c))}).join(' · '))+'</div>';
+  h+='<div class="dsec"><div class="dk">10월 월별 리포트</div>'+
+     dRow('완독',(oct.books||0)+'권 · '+(oct.sessions||0)+'회')+
+     dRow('읽은 단어',(oct.words||0).toLocaleString())+
+     dRow('LAURA 평균',(oct.laura||0)+'점')+
+     '<div class="dnote">클래스노트 11/2 게시 리포트 · 이전 Stage 5(Wise Whale) 기록</div></div>';
+  h+='</div><div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button></div>';
+  openSheet(h);
 }
 
 /* ---------- 도서관 ---------- */
@@ -2745,7 +2881,7 @@ function mAch(id,cat){
     '<div class="field3"><label>종목</label><select id="achCat">'+opts+'</select></div>'+
     '<div class="field3"><label>이름</label><input id="achName" value="'+esc(r.name||'')+'" placeholder="예: 한자급수 8급 / KMA 수학경시"></div>'+
     '<div class="row3"><div class="field3"><label>기록 · 급수 · 점수</label><input id="achValue" value="'+esc(r.value||'')+'" placeholder="예: 7급 / 96점 / 3.2"></div>'+
-    '<div class="field3"><label>날짜</label><input id="achDate" type="date" value="'+esc(r.date||ymd(today()))+'"></div></div>'+
+    '<div class="field3"><label>날짜 (모르면 비워 두세요)</label><input id="achDate" type="date" value="'+esc(r.date||'')+'"></div></div>'+
     '<div class="field3"><label>설명 (기관 · 점수 · 단계)</label><input id="achSubTxt" value="'+esc(r.sub||'')+'" placeholder="예: 대한검정회 제109회"></div>'+
     '<div class="field3"><label>다음 목표 · 메모</label><input id="achNote" value="'+esc(r.note||'')+'" placeholder="예: 다음 목표 6급"></div>'+
     '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">취소</button>'+
@@ -2924,6 +3060,8 @@ document.addEventListener('click',function(e){
     }
     case 'doc-origin':openDocOrigin(el.getAttribute('data-kind')||DOCVIEW);break;
     case 'ach-add':closeSheet();mAch(null,el.getAttribute('data-cat')||null);break;
+    case 'ach-ren':achRenDetail();break;
+    case 'ach-readn':achReadnDetail();break;
     case 'ach-edit':closeSheet();mAch(id);break;
     case 'ach-all':mAchAll();break;
     case 'ach-save':{
@@ -3484,33 +3622,55 @@ function m4Kid(){
 /* ---------- 성취 ---------- */
 function m4Ach(){
   if(!DATA||!S)return;
-  var hj=latest('hanja'),sr=latest('sr'),sw=latest('swim'),jmp=latest('jump'),kma=latest('kma');
-  var cl=DATA.climbing||{},pts=srPoints();
+  var hj=latest('hanja'),sr=latest('sr'),sw=AchSwim(),kma=latest('kma');
+  var A=DATA.achievement||{},cl=DATA.climbing||{},pts=srPoints();
   var pr=(String((sr||{}).sub||'').match(/PR\s*([\d.]+)\s*%/)||[])[1];
   var ap=m4El('m4AchPill');if(ap)ap.textContent=nick('kid')+' 기록';
   m4Set('m4AchTiles',
-    '<button class="m4-tile" style="background:var(--lilac-bg);color:var(--lilac-ink)" data-act="ach-add" data-cat="hanja"><em>한자</em><b>'+esc(hj?hj.value:'—')+'</b><span>'+esc(hj?(fmtDate(hj.date).slice(2)+((/우수상/.test(hj.sub||''))?' 우수상':'')):'＋ 기록 추가')+'</span></button>'+
-    '<button class="m4-tile" style="background:var(--sky-bg);color:var(--sky-ink)" data-act="ach-add" data-cat="sr"><em>SR 지수</em><b>'+esc(sr?sr.value:(pts.length?String(pts[pts.length-1].v):'—'))+'</b><span>'+esc(pr?('PR '+pr+'%'):'＋ 기록 추가')+'</span></button>'+
+    '<button class="m4-tile" style="background:var(--lilac-bg);color:var(--lilac-ink)" data-act="ach-all"><em>한자</em><b>'+esc(hj?hj.value:'—')+'</b><span>'+esc(hj?(fmtDate(hj.date).slice(2)+((/우수상/.test(hj.sub||''))?' 우수상':'')):'＋ 기록 추가')+'</span></button>'+
+    '<button class="m4-tile" style="background:var(--sky-bg);color:var(--sky-ink)" data-act="ach-ren"><em>SR 지수</em><b>'+esc(sr?sr.value:(pts.length?String(pts[pts.length-1].v):'—'))+'</b><span>'+esc(pr?('PR '+pr+'%'):'Star Reading 947')+'</span></button>'+
     '<button class="m4-tile" style="background:var(--butter-bg);color:var(--butter-ink)" data-act="ach-add" data-cat="climb"><em>클라이밍</em><b>'+esc('목 '+(cl.time||'14:00'))+'</b><span>'+esc((cl.place||'클라이밍')+' · 주 1회')+'</span></button>'+
-    '<button class="m4-tile" style="background:var(--mint-bg);color:var(--mint-ink)" data-act="ach-add" data-cat="swim"><em>수영</em><b>'+esc(sw?sw.value:'토 09:00')+'</b><span>'+esc((DATA.achievement&&DATA.achievement.swimPlace)||'수영')+'</span></button>');
+    '<button class="m4-tile" style="background:var(--mint-bg);color:var(--mint-ink)" data-act="ach-add" data-cat="swim"><em>수영</em><b>'+esc(sw.current||'—')+'</b><span>'+esc(sw.done?('자유형 · 배영 완료'):'단계 확인')+'</span></button>');
   if(pts.length>1&&+pts[pts.length-1].v===+pts[pts.length-2].v)pts=pts.slice(0,-1);
   var max=0;pts.forEach(function(p){if(+p.v>max)max=+p.v});
   m4Set('m4SrBars',pts.map(function(p){
     return '<div class="m4-srrow"><span class="lbl">'+esc(p.m)+'</span><span class="tr2"><i style="width:'+(max?Math.max(8,Math.round((+p.v)/(max*1.1)*100)):0)+'%"></i></span><span class="vv">'+(+p.v).toFixed(1)+'</span></div>';
   }).join('')||'<div class="m4-empty">SR 기록이 없어요</div>');
   var stg=m4El('m4SrTag');
-  if(stg)stg.textContent=pts.length?(String(pts[0].v)+' → '+String(pts[pts.length-1].v)):'—';
-  var list=allRecords().filter(function(r){return ['hanja','kma','note','swim','jump'].indexOf(r.cat)>=0})
-    .sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+  if(stg)stg.textContent='GE '+((sr&&sr.value)||'—')+' · ZPD '+(A.ren&&A.ren.sr&&A.ren.sr.zpd?A.ren.sr.zpd:'2.7~3.8');
+  m4Set('m4Ren',m4RenHtml());m4Set('m4Readn',m4ReadnHtml());
+  var list=allRecords().filter(function(r){return ['hanja','kma','note','swim'].indexOf(r.cat)>=0})
+    .sort(function(a,b){
+      var ca=(a.cat==='hanja'||a.cat==='kma')?1:0,cb=(b.cat==='hanja'||b.cat==='kma')?1:0;
+      if(ca!==cb)return cb-ca;
+      return String(b.date).localeCompare(String(a.date));
+    });
   var ct=m4El('m4CertTag');
   if(ct)ct.textContent=list.length+'건';
   var shown=M4CERT?list:list.slice(0,3);
   m4Set('m4Certs',(shown.map(function(r){
-    return '<button class="m4-li" data-act="ach-edit" data-id="'+esc(r.id)+'"><span class="d"><b>'+esc(fmtDate(r.date).slice(2,7))+'</b><span>'+esc((CAT[r.cat]||CAT.note).short)+'</span></span>'+
+    return '<button class="m4-li" data-act="ach-edit" data-id="'+esc(r.id)+'"><span class="d"><b>'+esc(r.date?fmtDate(r.date).slice(2,7):'미정')+'</b><span>'+esc((CAT[r.cat]||CAT.note).short)+'</span></span>'+
       '<span class="tx">'+esc(r.name||r.value)+(r.sub?'<em>'+esc(r.sub)+'</em>':'')+'</span><span class="rt">'+esc(r.emoji||'✨')+'</span></button>';
   }).join('')||'<div class="m4-empty">기록이 없어요</div>')+
-  (list.length>3?'<button class="m4-more" data-act="m4cert">'+(M4CERT?'접기':(list.length-3)+'건 더 보기')+'</button>':'')+
-  (kma?'':'<button class="m4-li" style="background:#FFFDF8" data-act="ach-add" data-cat="kma"><span class="d"><b>＋</b><span>KMA</span></span><span class="tx">KMA 수학경시<em>점수·등수를 넣으면 반영</em></span><span class="rt">✏️</span></button>'));
+  (list.length>3?'<button class="m4-more" data-act="m4cert">'+(M4CERT?'접기':(list.length-3)+'건 더 보기')+'</button>':''));
+}
+function AchSwim(){var s=((DATA.achievement||{}).swim)||{};return {current:s.current||'',done:+s.done||0,place:s.place||((DATA.achievement||{}).swimPlace||'')}}
+function m4RenHtml(){
+  var r=((DATA.achievement||{}).ren)||{},ar=r.ar||{},sr=r.sr||{};
+  return '<div class="hd"><b>르네상스 AR</b>'+(ar.pointsGoalMet?'<span class="bg ok">목표 달성</span>':'')+'<span class="bg">'+(ar.points==null?'—':esc(String(ar.points)))+' pt</span></div>'+
+    '<div class="big"><b>'+(ar.pass||0)+'</b><span>권 통과</span><i>평균 '+(ar.quizAvg||0)+'%</i></div>'+
+    '<div class="bar"><i style="width:'+(ar.pointsGoalMet?100:0)+'%"></i></div>'+
+    '<div class="sub">'+(ar.words||0).toLocaleString()+'단어 · ATOS '+esc(String(ar.atos==null?'—':ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</div>'+
+    '<button class="lk" data-act="ach-ren"><span>SR '+((sr.ge==null)?'—':esc(String(sr.ge)))+' · ZPD '+esc(sr.zpd||'—')+'</span><span class="ar">자세히 ›</span></button>';
+}
+function m4ReadnHtml(){
+  var r=((DATA.achievement||{}).readn)||{},st=r.stage||{},nv=r.nov||{};
+  var pct=st.total?Math.round((+st.done||0)/st.total*100):0;
+  return '<div class="hd"><b>리딩앤</b><span class="bg">Lv.'+(r.level==null?'—':r.level)+'</span><span class="bg">Stage 6</span></div>'+
+    '<div class="big"><b>'+(st.done==null?'—':st.done)+'</b><span>/'+(st.total||'—')+'권</span><i>11월 완독 '+(nv.completed||0)+'권</i></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="sub">11월 출석 '+(nv.attended||0)+'일 · '+esc(st.nick||'')+'</div>'+
+    '<button class="lk" data-act="ach-readn"><span>최근 학습 · 누적 메달</span><span class="ar">자세히 ›</span></button>';
 }
 
 /* ---------- 도서관 ---------- */
