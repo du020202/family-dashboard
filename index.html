@@ -2255,8 +2255,14 @@ function ddays(){
 function hasSync(){try{var p=localStorage.getItem('fd.pat');return !!(p&&p.length>20)}catch(e){return false}}
 function syncBadge(){
   var el=$('#syncBadge');if(!el)return;
-  if(hasSync()){el.className='sync-badge on';el.textContent='동기화됨';el.title='변경이 GitHub에 암호화 저장되고 다른 기기와 함께 보여요'}
-  else{el.className='sync-badge off';el.textContent='이 기기에만';el.title='동기화 토큰이 없어 이 기기에만 저장됩니다 — 눌러서 토큰 넣기'}
+  if(!hasSync()){
+    el.className='sync-badge off';el.textContent='이 기기에만';
+    el.title='동기화 토큰이 없어 이 기기에만 저장됩니다 — 눌러서 토큰 넣기';return;
+  }
+  var at='',sy='';
+  try{at=localStorage.getItem('fd.localAt')||'';sy=localStorage.getItem('fd.syncedAt')||''}catch(e){}
+  if(at&&at!==sy){el.className='sync-badge off';el.textContent='저장 대기';el.title='이 기기의 변경이 아직 GitHub에 올라가지 않았어요'}
+  else{el.className='sync-badge on';el.textContent='동기화됨';el.title='변경이 GitHub에 암호화 저장되고 다른 기기와 함께 보여요'}
 }
 /* D-day 직접 관리 — 부모 모드만. 아이 태블릿 모드는 보기 전용 */
 function ddSeed(id){var a=(DATA.ddays||[]).filter(function(x){return x.id===id});return a[0]||null}
@@ -4646,6 +4652,7 @@ else wire();
       $('patInput2').value='';
       syncState('토큰 확인됨 ✓ 이제 변경이 자동 저장됩니다');
       toast('동기화 토큰 등록 완료 ✓');
+      try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}   /* 동기화 배지도 바로 갱신 */
       queuePush();
     }).catch(function(err){lsDel(K_PAT);syncState('토큰 저장 실패: '+(err.message||err),true)});
   }
@@ -4719,7 +4726,8 @@ else wire();
     var cls=document.querySelectorAll('[data-close2]');
     for(var i=0;i<cls.length;i++)cls[i].addEventListener('click',closeSettings);
     var ps=$('patSave2');if(ps)ps.addEventListener('click',savePat);
-    var pc=$('patClear2');if(pc)pc.addEventListener('click',function(){lsDel(K_PAT);syncState('토큰을 지웠습니다 — 이 기기에만 저장됩니다',true);toast('토큰을 지웠습니다')});
+    var pc=$('patClear2');if(pc)pc.addEventListener('click',function(){lsDel(K_PAT);syncState('토큰을 지웠습니다 — 이 기기에만 저장됩니다',true);toast('토큰을 지웠습니다');
+      try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}});
     var pn=$('pushNow2');if(pn)pn.addEventListener('click',function(){window.FamSync.pushNow()});
     var pl=$('pullNow2');if(pl)pl.addEventListener('click',function(){window.FamSync.pullNow()});
     var ln=$('lockNow2');if(ln)ln.addEventListener('click',function(){closeSettings();lockUI()});
