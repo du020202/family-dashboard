@@ -4327,6 +4327,7 @@ function m4MsgSend(){
 }
 
 /* ---------- 공개 API ---------- */
+window.FamRefreshBadge=syncBadge;   /* 셸(web_shell)이 저장·받기 뒤 배지만 갱신할 때 */
 window.FamUI={
   mount:function(data,state){
     DATA=data;S=state;norm();MONOFF=0;CALVIEW='week';DOCVIEW='plan';
@@ -4469,6 +4470,7 @@ else wire();
       lsSet(K_STATE,JSON.stringify(state));
       pill('GitHub에 저장됨 ✓');
       syncState('GitHub에 저장됨 ✓ ('+new Date().toLocaleTimeString('ko-KR')+')');
+      try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
       return true;
     }).catch(function(err){
       if(err&&err.conflict){return ghSha(STATE_PATH).then(function(sha){
@@ -4478,9 +4480,11 @@ else wire();
       }).then(function(r){
         if(!r.ok) throw new Error('HTTP '+r.status);
         lsSet(K_AT,state.updatedAt);lsSet(K_SYNC,state.updatedAt);
-        pill('GitHub에 저장됨 ✓');return true;
+        pill('GitHub에 저장됨 ✓');try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
+        return true;
       })}
       pill('저장 실패 · 이 기기에 보관',true);
+      try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
       syncState('저장 실패: '+((err&&err.message)||err)+' — 변경은 이 기기에 남아 있어요.',true);
       return false;
     });
