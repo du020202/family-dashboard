@@ -2646,6 +2646,7 @@ function renderSwim(){
     '<div class="kv" style="margin-top:auto"><span>수업</span><b>매주 '+esc(sw.day||'토 09:00')+'</b></div>'+miniAdd('swim','기록 추가');
 }
 /* 르네상스 · 리딩앤 — 기본 화면은 핵심 숫자·진행 바만, 상세는 시트로 */
+function ATOS1(v){v=parseFloat(v);return isNaN(v)?'—':v.toFixed(1)}
 function renderRen(){
   var A=DATA.achievement||{},r=A.ren||{},ar=r.ar||{};
   var tag=$('#renTag');if(tag)tag.textContent=r.term?String(r.term).replace(/^20/,'').replace('~20','~'):'AR';
@@ -2655,7 +2656,7 @@ function renderRen(){
       (ar.pointsGoalMet?'<em>목표 달성</em>':'')+'</div>'+
     '<div class="abx-bar"><i style="width:'+(ar.pointsGoalMet?100:0)+'%"></i></div>'+
     '<div class="abx-ln"><span>통과 <b>'+(ar.pass||0)+'권</b> · 평균 <b>'+(ar.quizAvg||0)+'%</b></span><span>누적 <b>'+esc(String(ar.pointsCumulative==null?'—':ar.pointsCumulative))+'</b></span></div>'+
-    '<div class="abx-ln"><span>읽은 단어 <b>'+(ar.words||0).toLocaleString()+'</b></span><span>ATOS '+esc(String(ar.atos==null?'—':ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</span></div>'+
+    '<div class="abx-ln"><span>읽은 단어 <b>'+(ar.words||0).toLocaleString()+'</b></span><span>ATOS '+esc(ATOS1(ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</span></div>'+
     '<div class="abx-foot"><button data-act="ach-ren">SR 947 · 최근 퀴즈 ›</button></div>';
 }
 function renderReadn(){
@@ -2686,7 +2687,7 @@ function achRenDetail(){
      dRow('통과',(ar.pass||0)+'권 <span class="dok">응시 '+(ar.attempts||0)+'건</span>')+
      dRow('읽은 단어',(ar.words||0).toLocaleString())+
      dRow('퀴즈 평균',(ar.quizAvg||0)+'% (목표 '+(ar.quizGoal||0)+'%)')+
-     dRow('평균 책 수준','ATOS '+esc(String(ar.atos==null?'—':ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile)))+
+     dRow('평균 책 수준','ATOS '+esc(ATOS1(ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile)))+
      '</div>';
   h+='<div class="dsec"><div class="dk">최근 퀴즈</div>'+((ar.recent||[]).map(function(q){
         return '<div class="dq"><span class="d">'+esc(q.d)+'</span><span class="t">'+esc(q.title)+'</span><b>'+esc(String(q.pct))+'%</b></div>';
@@ -3660,7 +3661,7 @@ function m4RenHtml(){
   return '<div class="hd"><b>르네상스 AR</b>'+(ar.pointsGoalMet?'<span class="bg ok">목표 달성</span>':'')+'<span class="bg">'+(ar.points==null?'—':esc(String(ar.points)))+' pt</span></div>'+
     '<div class="big"><b>'+(ar.pass||0)+'</b><span>권 통과</span><i>평균 '+(ar.quizAvg||0)+'%</i></div>'+
     '<div class="bar"><i style="width:'+(ar.pointsGoalMet?100:0)+'%"></i></div>'+
-    '<div class="sub">'+(ar.words||0).toLocaleString()+'단어 · ATOS '+esc(String(ar.atos==null?'—':ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</div>'+
+    '<div class="sub">'+(ar.words||0).toLocaleString()+'단어 · ATOS '+esc(ATOS1(ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</div>'+
     '<button class="lk" data-act="ach-ren"><span>SR '+((sr.ge==null)?'—':esc(String(sr.ge)))+' · ZPD '+esc(sr.zpd||'—')+'</span><span class="ar">자세히 ›</span></button>';
 }
 function m4ReadnHtml(){
