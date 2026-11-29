@@ -677,6 +677,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   background:var(--mint);color:var(--green);border:1px solid var(--line)}
 .sync-badge.off{background:#FFF4E5;color:#A75B0B;border-color:#F3DFC2}
 .sync-badge.on{background:var(--mint);color:var(--green)}
+@media (max-width:1199px){ .sync-badge{display:none!important} }   /* 좁은 PC 창은 헤더가 넘치지 않게 배지만 숨김 */
 .rt-block{margin-top:14px}
 .rt-block>b{display:block;font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px}
 .rtrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
