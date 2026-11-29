@@ -673,6 +673,18 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .meal-kcal b{color:var(--ink)}
 .empty3{font-size:14px;font-weight:700;color:#93A69A;padding:8px 0;line-height:1.4}
 .chbtn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:9px;background:var(--mint);color:var(--green);font-size:13px;font-weight:800}
+.sync-badge{height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:800;white-space:nowrap;
+  background:var(--mint);color:var(--green);border:1px solid var(--line)}
+.sync-badge.off{background:#FFF4E5;color:#A75B0B;border-color:#F3DFC2}
+.sync-badge.on{background:var(--mint);color:var(--green)}
+.rt-block{margin-top:14px}
+.rt-block>b{display:block;font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.rtrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rtrow input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+  font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);outline:none}
+.rtrow .x{width:34px;height:34px;border-radius:10px;background:var(--line2);color:var(--ink2);font-size:14px;font-weight:800;flex:0 0 34px}
+.rt-add{width:100%;height:40px;border-radius:12px;background:var(--line2);color:var(--ink2);font-size:14px;font-weight:800;margin-top:2px}
+.msgsync{margin-top:8px;font-size:13px;font-weight:800;color:#A75B0B;background:#FFF4E5;border-radius:9px;padding:6px 9px;line-height:1.4}
 .ch .tag + .chbtn{margin-left:8px}
 .tile{cursor:pointer}
 .tile:active{transform:scale(.99)}
@@ -1152,7 +1164,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4-note{font-size:.8rem;line-height:1.6;color:#A79E90;font-weight:700;margin:1.2rem .15rem 0;padding-top:.9rem;border-top:1px solid var(--line)}
 
 /* 아이 모드 */
-html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!important}
+html[data-role="kid"] #m4Lock{display:none!important}
+html[data-role="kid"] .sync-badge{display:none!important}
 /* 아이 모드: 설정·편집 계열 버튼은 보이지 않는다(보기 전용) */
 html[data-role="kid"] [data-noset]{display:none!important}
 @media (max-width:389px){
@@ -1188,6 +1201,15 @@ html[data-role="kid"] [data-noset]{display:none!important}
   .dsheet .dq b{font-size:.92rem}
   .lockttl{font-size:1.3rem}
   .viewerb3{font-size:.95rem}
+}
+
+/* 가로가 넓고 세로가 짧은 화면(15인치 포토액자·노트북 1280×720 / 1366×768 / 1280×800):
+   페이지를 카드 높이만큼 늘려 세로 스크롤되게 한다 — 카드·하단 버튼이 잘리지 않게 */
+@media (min-width:901px) and (max-height:790px){
+  .page{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  .page>.grid,.page>.pgrid,.page>.ach-grid{flex:0 0 auto}
+  .page>.ach-grid{grid-template-rows:auto;align-items:start;row-gap:14px}
+  .page>.ach-grid .ach-card-sr{min-height:246px}
 }
 
 /* 세로가 짧은 PC 창(1024×768 등)에서는 카드가 잘리지 않게 성취 탭만 세로 스크롤 */
@@ -1276,9 +1298,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
   .syncpill2.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .syncpill2.bad{background:#7F2D20}
   /* ================= 아이 태블릿 모드(data-role=kid) ================= */
-  html[data-role="kid"] #syncBtn,
   html[data-role="kid"] #lockBtn{display:none!important}
-  html[data-role="kid"] #setSheet{display:none!important}
   .brand{cursor:default;-webkit-user-select:none;user-select:none}
 
 </style></head>
@@ -1304,7 +1324,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
   <div class="sheetcard2" role="dialog" aria-modal="true">
     <div class="sheethead2"><b>⚙️ 설정 · 기기 동기화</b><button class="sheetx2" data-close2="1">✕</button></div>
     <div class="syncstate2" id="syncState2">—</div>
-    <div class="toggle2"><input type="checkbox" id="nightAutoChk"><span>🌙 밤 9시 30분 이후 화면 보호(시계)</span></div>
+    <div class="toggle2" data-noset><input type="checkbox" id="nightAutoChk"><span>🌙 밤 9시 30분 이후 화면 보호(시계)</span></div>
     <label class="fldlbl2" for="patInput2">GitHub 토큰 (기기 간 동기화)</label>
     <input id="patInput2" class="patinput2" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
     <div class="row2"><button id="patSave2" class="prim2">토큰 저장</button><button id="patClear2" class="ghost2">토큰 삭제</button></div>
@@ -1313,9 +1333,9 @@ html[data-role="kid"] [data-noset]{display:none!important}
       권한은 <b>Contents: Read and write</b> 만 주면 됩니다. 토큰은 이 브라우저에만 저장됩니다.</p>
     <a class="hint2" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
     <div class="row2"><button id="pushNow2" class="prim2">지금 저장</button><button id="pullNow2" class="ghost2">새로 받기</button></div>
-    <div class="row2"><button id="lockNow2" class="ghost2">🔒 잠그기</button><button id="wipeLocal2" class="ghost2">이 기기 기억 지우기</button></div>
-    <p class="hint2">아이 태블릿 모드로 바꾸려면 이 화면을 닫고 화면 왼쪽 위 <b>우리 가족</b> 로고를 5번 두드린 뒤,
-      잠금 화면에서 아이 비밀번호를 입력하세요. (그 모드에서는 설정·잠금 버튼이 보이지 않습니다)</p>
+    <div class="row2" data-noset><button id="lockNow2" class="ghost2">🔒 잠그기</button><button id="wipeLocal2" class="ghost2">이 기기 기억 지우기</button></div>
+    <p class="hint2" data-noset>아이 태블릿 모드로 바꾸려면 이 화면을 닫고 화면 왼쪽 위 <b>우리 가족</b> 로고를 5번 두드린 뒤,
+      잠금 화면에서 아이 비밀번호를 입력하세요.</p>
     <p class="hint2" id="deviceHint2"></p>
   </div>
 </div>
@@ -1345,6 +1365,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
       <div class="top-r">
         <button class="wx" id="wxBox" data-act="wx"></button>
         <div class="faces" id="faces"></div>
+        <button class="sync-badge" id="syncBadge" data-act="sync-open" title="기기 동기화 상태 · 설정 열기">동기화</button>
         <button class="gear" id="syncBtn" aria-label="설정" title="설정·동기화">⚙️</button>
         <button class="gear" id="lockBtn" aria-label="잠그기" title="잠그기">🔒</button>
       </div>
@@ -1403,7 +1424,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <div class="phead">
           <h2>가족 일정</h2>
           <span class="sub" id="planSub">—</span>
-          <div class="sp"><button class="btn dark" data-act="cal-add"><span class="plus">＋</span> 일정 추가</button></div>
+          <div class="sp"><button class="btn dark" data-act="cal-add" data-noset><span class="plus">＋</span> 일정 추가</button></div>
         </div>
         <div class="pgrid rplan">
           <div class="card" style="grid-column:span 8">
@@ -1478,13 +1499,14 @@ html[data-role="kid"] [data-noset]{display:none!important}
           </div>
 
           <div class="card" style="grid-column:span 5">
-            <div class="ch"><span class="ic">🌅</span><b>아침·저녁 루틴</b><span class="tag ok" id="rt-tag">—</span></div>
+            <div class="ch"><span class="ic">🌅</span><b>아침·저녁 루틴</b><span class="tag ok" id="rt-tag">—</span><button class="chbtn" data-act="rt-edit" data-noset>편집 ›</button></div>
             <div class="rt-two" id="rtTwo"></div>
           </div>
 
           <div class="card" style="grid-column:span 4">
             <div class="ch"><span class="ic">💬</span><b>가족 메시지</b><span class="tag" id="msgTag">—</span><button class="msg-add" data-act="msg-add">＋</button></div>
             <div class="msgs" id="msgList"></div>
+            <div class="msgsync" id="msgSync" style="display:none"></div>
             <div class="msg-in" id="msgIn" style="display:none">
               <input id="msgQuick" maxlength="60" placeholder="메시지 남기기" aria-label="가족 메시지">
               <button data-act="msg-send">남기기</button>
@@ -1498,7 +1520,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <div class="phead">
           <h2 id="achTitle">성장 기록</h2>
           <span class="sub" id="achSub">한자 · KMA · SR · 수영 · 클라이밍 · 르네상스 AR · 리딩앤</span>
-          <div class="sp"><button class="btn" data-act="ach-all">기록 전체</button><button class="btn dark" data-act="ach-add"><span class="plus">＋</span> 기록 추가</button></div>
+          <div class="sp"><button class="btn" data-act="ach-all">기록 전체</button><button class="btn dark" data-act="ach-add" data-noset><span class="plus">＋</span> 기록 추가</button></div>
         </div>
         <div class="ach-grid">
           <div class="tiles" id="achTiles"></div>
@@ -1634,7 +1656,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <div class="m4-pad">
           <div class="m4-ctrl">
             <div class="m4-seg"><button class="on" data-act="m4cal" data-view="week" id="m4SegW">주간</button><button data-act="m4cal" data-view="month" id="m4SegM">월간</button></div>
-            <button class="m4-add" data-act="cal-add">＋ 일정</button>
+            <button class="m4-add" data-act="cal-add" data-noset>＋ 일정</button>
           </div>
           <div class="m4-sec" id="m4PlanWeek" style="margin-top:.85rem">
             <div class="m4-sh"><b id="m4PlanMonth">—</b><span class="cnt" id="m4PlanCnt">—</span>
@@ -1677,7 +1699,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
             </div>
           </div>
           <div class="m4-sec">
-            <div class="m4-sh"><b>오늘 루틴</b><span class="cnt" id="m4RtTag">—</span></div>
+            <div class="m4-sh"><b>오늘 루틴</b><span class="cnt" id="m4RtTag">—</span><span class="m4-shrt"><button class="m4-shbtn" data-act="rt-edit" data-noset>편집 ›</button></span></div>
             <div class="m4-seg" id="m4RtSeg" style="margin-bottom:.55rem"><button class="on" data-act="m4rt" data-k="morning">☀️ 아침</button><button data-act="m4rt" data-k="after">🌙 저녁</button></div>
             <div class="m4-card" id="m4Rt"></div>
           </div>
@@ -1715,7 +1737,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
           </div>
           <div class="m4-sec">
             <div class="m4-sh"><b>자격 · 수료</b><span class="cnt" id="m4CertTag">—</span>
-              <span class="m4-shrt"><button class="m4-shbtn" data-act="ach-add">＋ 기록</button></span></div>
+              <span class="m4-shrt"><button class="m4-shbtn" data-act="ach-add" data-noset>＋ 기록</button></span></div>
             <div class="m4-card" id="m4Certs"></div>
           </div>
         </div>
@@ -2060,6 +2082,7 @@ function renderHeader(){
   var me=meId(), mm=member(me);
   $('#whoBox').innerHTML='<div class="av">'+esc(mm.short.slice(0,1))+'</div><div>'+esc(mm.name)+
     '<span>'+(me==='kid'?'아이 태블릿 모드':((mm.role||'가족')+' 모드'))+'</span></div>';
+  syncBadge();
 }
 
 /* ---------- kid timeline ---------- */
@@ -2228,11 +2251,18 @@ function ddays(){
   var seed=(DATA.ddays||[]).filter(function(d){return (S.ddaysHidden||[]).indexOf(d.id)<0});
   return seed.concat(S.ddays||[]).filter(function(d){return d.date}).sort(function(a,b){return dt(a.date)-dt(b.date)});
 }
+/* 기기 간 동기화 토큰이 이 브라우저에 있는지 (값은 보지 않고 존재만) */
+function hasSync(){try{var p=localStorage.getItem('fd.pat');return !!(p&&p.length>20)}catch(e){return false}}
+function syncBadge(){
+  var el=$('#syncBadge');if(!el)return;
+  if(hasSync()){el.className='sync-badge on';el.textContent='동기화됨';el.title='변경이 GitHub에 암호화 저장되고 다른 기기와 함께 보여요'}
+  else{el.className='sync-badge off';el.textContent='이 기기에만';el.title='동기화 토큰이 없어 이 기기에만 저장됩니다 — 눌러서 토큰 넣기'}
+}
 /* D-day 직접 관리 — 부모 모드만. 아이 태블릿 모드는 보기 전용 */
 function ddSeed(id){var a=(DATA.ddays||[]).filter(function(x){return x.id===id});return a[0]||null}
-function ddEdit(){return myRole()!=='kid'}
+function canManage(){return myRole()!=='kid'}
 function mDday(id){
-  if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');return}
+  if(!canManage()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');return}
   var seed=id?ddSeed(id):null,d=seed;
   if(!d&&id)d=(S.ddays||[]).filter(function(x){return x.id===id})[0]||null;
   if(!d)d={id:'',emoji:'📌',label:'',date:ymd(today())};
@@ -2246,8 +2276,44 @@ function mDday(id){
     '<div class="sheetnote3">저장하면 이 기기와 가족 화면에 함께 남아요. 지운 D-day는 다시 나타나지 않아요.</div>');
   setTimeout(function(){try{$('#ddLabel').focus()}catch(e){}},150);
 }
+/* ---------- 아침·저녁 루틴 편집 (부모 모드) ---------- */
+var RTD={morning:[],after:[]};
+function rtRowsHtml(key){
+  var list=RTD[key]||[];
+  return list.map(function(r,i){
+    return '<div class="rtrow"><input data-rtk="'+key+'" data-rti="'+i+'" value="'+esc(r.text||'')+'" maxlength="30" placeholder="예: 세수 · 양치">'+
+      '<button class="x" data-act="rt-rm" data-k="'+key+'" data-i="'+i+'">✕</button></div>';
+  }).join('')||'<div class="empty3">항목이 없어요 — 아래 ＋ 항목 추가로 넣어 주세요</div>';
+}
+function rtCollect(){
+  $$('#rtRowsBox [data-rtk]').forEach(function(inp){
+    var k=inp.getAttribute('data-rtk'),i=+inp.getAttribute('data-rti');
+    if(RTD[k]&&RTD[k][i])RTD[k][i].text=inp.value;
+  });
+}
+function rtPaint(){
+  var m=$('#rtRowsMorning'),a=$('#rtRowsAfter');
+  if(m)m.innerHTML=rtRowsHtml('morning');
+  if(a)a.innerHTML=rtRowsHtml('after');
+}
+function mRoutine(){
+  if(!canManage()){toast('아이 태블릿 모드에서는 루틴을 고칠 수 없어요');return}
+  ['morning','after'].forEach(function(k){
+    RTD[k]=((S.routine||{})[k]||[]).map(function(x){return {id:x.id,text:x.text,done:!!x.done}});
+  });
+  openSheet(sheetHead('아침 · 저녁 루틴 편집')+
+    '<div id="rtRowsBox">'+
+    '<div class="rt-block"><b>☀️ 아침 루틴</b><div id="rtRowsMorning">'+rtRowsHtml('morning')+'</div>'+
+    '<button class="rt-add" data-act="rt-add" data-k="morning">＋ 항목 추가</button></div>'+
+    '<div class="rt-block"><b>🌙 저녁 루틴</b><div id="rtRowsAfter">'+rtRowsHtml('after')+'</div>'+
+    '<button class="rt-add" data-act="rt-add" data-k="after">＋ 항목 추가</button></div>'+
+    '</div>'+
+    '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">취소</button>'+
+    '<button class="b3-primary" data-act="rt-save">저장</button></div>'+
+    '<div class="sheetnote3">고치거나 지운 뒤 저장하면 아이 화면의 체크리스트에 바로 반영되고, 가족 기기에 함께 저장돼요.</div>');
+}
 function mDdayManage(){
-  if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');return}
+  if(!canManage()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');return}
   var list=ddays();
   openSheet(sheetHead('D-day 관리 ('+list.length+')')+
     (list.map(function(d){
@@ -2532,7 +2598,7 @@ function pcSwipeCommit(dir){
   renderCal();renderDocs();                 /* 두 영역만 다시 그린다 — #p-plan 스크롤은 그대로 */
 }
 function renderUpcoming(){
-  var dd=ddays().slice(0,2),ed=ddEdit();
+  var dd=ddays().slice(0,2),ed=canManage();
   $('#upDd').innerHTML=dd.map(function(d){
     return '<div class="ddc" data-act="'+(ed?'dday':'go-plan')+'" data-id="'+esc(d.id)+'"><div class="em">'+esc(d.emoji||'📌')+'</div><b>'+esc(ddayLabel(d.date))+'</b>'+
       '<span>'+esc(d.label)+'</span><small>'+esc((+String(d.date).slice(5,7))+'월 '+(+String(d.date).slice(8,10))+'일')+'</small></div>';
@@ -2768,6 +2834,12 @@ function renderMsg(){
       '<p>'+esc(x.text)+'</p></div>';
   }).join('')||'<div class="empty3">아직 메시지가 없어요.<br>아래에 남겨 보세요.</div>';
   $('#msgIn').style.display='flex';
+  var sy=$('#msgSync');
+  if(sy){
+    if(hasSync()){sy.innerHTML='';sy.style.display='none'}
+    else if(canManage()){sy.innerHTML='⚠️ 동기화 토큰이 없어 이 기기에만 저장돼요 — ⚙️ 설정에서 GitHub 토큰을 넣으면 거실 태블릿에서도 보여요.';sy.style.display='block'}
+    else{sy.innerHTML='';sy.style.display='none'}
+  }
 }
 function renderKidPage(){
   renderKidState();renderGantt();renderRoutine();renderMsg();
@@ -3154,10 +3226,11 @@ function mAchAll(){
       return '<div class="listrow3"><span>'+esc(r.emoji||'✨')+'</span>'+
         '<span class="g">'+esc((CAT[r.cat]?CAT[r.cat].short:'기록')+' · '+(r.name||r.value))+'</span>'+
         '<span class="d">'+esc(md(r.date))+' '+esc(r.value||'')+'</span>'+
-        '<button class="x" data-act="ach-edit" data-id="'+esc(r.id)+'">✎</button>'+
-        '<button class="x" data-act="ach-del" data-id="'+esc(r.id)+'">✕</button></div>';
+        (canManage()?'<button class="x" data-act="ach-edit" data-id="'+esc(r.id)+'">✎</button>'+
+        '<button class="x" data-act="ach-del" data-id="'+esc(r.id)+'">✕</button>':'')+'</div>';
     }).join('')||'<div class="empty3">기록이 없어요</div>')+
-    '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button><button class="b3-primary" data-act="ach-add">＋ 기록 추가</button></div>');
+    '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button>'+
+    (canManage()?'<button class="b3-primary" data-act="ach-add">＋ 기록 추가</button>':'')+'</div>');
 }
 function mCalAdd(date,id){
   var ev=id?(S.events||[]).filter(function(x){return x.id===id})[0]:null;
@@ -3176,10 +3249,10 @@ function mDay(date){
     (evs.map(function(e){
       return '<div class="listrow3"><span>'+(e.time?'<b style="font-size:13px;color:var(--green2)">'+esc(e.time)+'</b>':'📌')+'</span>'+
         '<span class="g">'+esc(e.title)+'</span>'+whoChip(e.who)+
-        '<button class="x" data-act="ev-del" data-id="'+esc(e.id)+'" data-date="'+date+'">✕</button></div>';
+        (canManage()?'<button class="x" data-act="ev-del" data-id="'+esc(e.id)+'" data-date="'+date+'">✕</button>':'')+'</div>';
     }).join('')||'<div class="empty3">이 날은 일정이 없어요</div>')+
     '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button>'+
-    '<button class="b3-primary" data-act="cal-add" data-date="'+date+'">＋ 일정 추가</button></div>');
+    (canManage()?'<button class="b3-primary" data-act="cal-add" data-date="'+date+'">＋ 일정 추가</button>':'')+'</div>');
 }
 function mWx(){
   var w=DATA.weather||{},wc=wcode(w.nowCode),tm=w.tomorrow||{};
@@ -3255,11 +3328,41 @@ document.addEventListener('click',function(e){
     case 'wx':mWx();break;
     case 'go-lib':activate('lib');break;
     case 'go-plan':activate('plan');break;
+    case 'rt-edit':mRoutine();break;
+    case 'rt-add':{
+      rtCollect();
+      var rk=el.getAttribute('data-k')==='after'?'after':'morning';
+      RTD[rk]=(RTD[rk]||[]).concat([{id:'',text:''}]);
+      rtPaint();
+      var ins=$$('#rtRowsBox [data-rtk="'+rk+'"]');if(ins.length)try{ins[ins.length-1].focus()}catch(e){}
+      break;
+    }
+    case 'rt-rm':{
+      rtCollect();
+      var dk=el.getAttribute('data-k')==='after'?'after':'morning';
+      RTD[dk]=(RTD[dk]||[]).filter(function(x,i){return i!==+el.getAttribute('data-i')});
+      rtPaint();break;
+    }
+    case 'rt-save':{
+      if(!canManage()){toast('아이 태블릿 모드에서는 루틴을 고칠 수 없어요');break}
+      rtCollect();
+      S.routine=S.routine||{};
+      ['morning','after'].forEach(function(k){
+        var keep={};
+        ((S.routine[k]||[])).forEach(function(x){keep[x.id]=!!x.done});
+        S.routine[k]=(RTD[k]||[]).map(function(r){
+          var txt=String(r.text||'').replace(/\s+/g,' ').trim();
+          return txt?{id:r.id||uid(),text:txt,done:!!(r.id&&keep[r.id])}:null;
+        }).filter(Boolean);
+      });
+      save();closeSheet();toast('아침·저녁 루틴을 저장했어요');break;
+    }
+    case 'sync-open':{try{var gb=$('#syncBtn');if(gb)gb.click()}catch(e){}break}
     case 'dday':mDday(id);break;
     case 'dday-manage':mDdayManage();break;
     case 'dday-new':mDday(null);break;
     case 'dday-save':{
-      if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');break}
+      if(!canManage()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');break}
       var ddLab=String(($('#ddLabel')||{}).value||'').trim();
       var ddDate=String(($('#ddDate')||{}).value||'');
       var ddEm=String(($('#ddEmoji')||{}).value||'').trim()||'📌';
@@ -3275,7 +3378,7 @@ document.addEventListener('click',function(e){
       save();closeSheet();toast('D-day를 저장했어요');break;
     }
     case 'dday-del':{
-      if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');break}
+      if(!canManage()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');break}
       if(!confirm('이 D-day를 지울까요?'))break;
       if(el.getAttribute('data-seed')==='1')S.ddaysHidden=(S.ddaysHidden||[]).filter(function(x){return x!==id}).concat([id]);
       else S.ddays=(S.ddays||[]).filter(function(x){return x.id!==id});
@@ -3311,8 +3414,11 @@ document.addEventListener('click',function(e){
     case 'msg-del':
       S.messages=(S.messages||[]).filter(function(x){return x.id!==id});
       save({quiet:true});renderMsg();m4Touch();break;
-    case 'cal-add':closeSheet();mCalAdd(el.getAttribute('data-date'));break;
+    case 'cal-add':
+      if(!canManage()){toast('아이 태블릿 모드에서는 일정을 고칠 수 없어요 — 부모 모드에서 추가해 주세요');break}
+      closeSheet();mCalAdd(el.getAttribute('data-date'));break;
     case 'cal-save':{
+      if(!canManage()){toast('아이 태블릿 모드에서는 일정을 고칠 수 없어요');break}
       var date=$('#evDate').value,title=String($('#evTitle').value||'').trim(),time=$('#evTime').value,wh=$('#evWho').value;
       if(!date||!title){toast('날짜와 일정을 넣어 주세요');break}
       if(id){
@@ -3345,18 +3451,24 @@ document.addEventListener('click',function(e){
       renderCal();renderDocs();break;
     }
     case 'ev-del':{
+      if(!canManage()){toast('아이 태블릿 모드에서는 일정을 지울 수 없어요');break}
       var d0=el.getAttribute('data-date')||'';
       if(String(id).indexOf(d0+'|')===0){S.hidden=(S.hidden||[]).concat([id])}
       else{S.events=(S.events||[]).filter(function(x){return x.id!==id})}
       save();mDay(d0);renderDocs();toast('일정을 지웠어요');break;
     }
     case 'doc-origin':openDocOrigin(el.getAttribute('data-kind')||DOCVIEW);break;
-    case 'ach-add':closeSheet();mAch(null,el.getAttribute('data-cat')||null);break;
+    case 'ach-add':
+      if(!canManage()){toast('아이 태블릿 모드에서는 기록을 고칠 수 없어요 — 부모 모드에서 추가해 주세요');break}
+      closeSheet();mAch(null,el.getAttribute('data-cat')||null);break;
     case 'ach-ren':achRenDetail();break;
     case 'ach-readn':achReadnDetail();break;
-    case 'ach-edit':closeSheet();mAch(id);break;
+    case 'ach-edit':
+      if(!canManage()){toast('아이 태블릿 모드에서는 기록을 고칠 수 없어요');break}
+      closeSheet();mAch(id);break;
     case 'ach-all':mAchAll();break;
     case 'ach-save':{
+      if(!canManage()){toast('아이 태블릿 모드에서는 기록을 고칠 수 없어요');break}
       var cat=$('#achCat').value;
       var rec={cat:cat,date:$('#achDate').value||ymd(today()),name:String($('#achName').value||'').trim(),
         value:String($('#achValue').value||'').trim(),sub:String($('#achSubTxt').value||'').trim(),
@@ -3372,6 +3484,7 @@ document.addEventListener('click',function(e){
       save();closeSheet();toast('기록을 저장했어요');break;
     }
     case 'ach-del':{
+      if(!canManage()){toast('아이 태블릿 모드에서는 기록을 지울 수 없어요');break}
       if(!confirm('이 기록을 지울까요?'))break;
       if(seedAch().filter(function(x){return x.id===id})[0])S.achHidden=(S.achHidden||[]).concat([id]);
       else S.achRecords=(S.achRecords||[]).filter(function(x){return x.id!==id});
@@ -3863,7 +3976,7 @@ function m4DayCardHtml(limit){
   if(!h)h='<div class="m4-empty">'+(sel===ymd(today())?'오늘은 일정이 없어요':'이 날은 일정이 없어요')+'</div>';
   h+='<div class="m4-dayfoot"><span class="lb">'+esc(md(sel)+' '+DAY[dt(sel).getDay()]+'요일')+(evs.length?' · '+evs.length+'건':'')+'</span>'+
     (rest>0?'<button data-act="cal-day" data-date="'+sel+'">'+rest+'개 더 보기 ›</button>'
-           :'<button data-act="cal-add" data-date="'+sel+'">＋ 일정</button>')+'</div>';
+           :(canManage()?'<button data-act="cal-add" data-date="'+sel+'">＋ 일정</button>':''))+'</div>';
   return h;
 }
 
@@ -3939,7 +4052,7 @@ function m4DayFullHtml(){
     h+='<div style="height:.6rem"></div>';
   }
   h+='<div class="m4-dayfoot"><span class="lb">'+esc(md(sel)+' '+DAY[d.getDay()]+'요일')+(evs.length?' · 일정 '+evs.length+'건':'')+'</span>'+
-    '<button data-act="cal-add" data-date="'+sel+'">＋ 일정</button></div>';
+    (canManage()?'<button data-act="cal-add" data-date="'+sel+'">＋ 일정</button>':'')+'</div>';
   return h;
 }
 function m4MealHtml(){
@@ -3955,7 +4068,7 @@ function m4MealHtml(){
 }
 
 function m4DdaysHtml(){
-  var ds=(ddays()||[]).filter(function(x){return diffDays(x.date)>=0}).slice(0,2),ed=ddEdit();
+  var ds=(ddays()||[]).filter(function(x){return diffDays(x.date)>=0}).slice(0,2),ed=canManage();
   var tones=['butter','sky','mint','lilac'];
   return ds.map(function(d,i){
     var t=tones[i%4];
@@ -4035,6 +4148,9 @@ function m4MsgList(){
     return '<div class="m4-msg"><div class="mh"><span class="m4-av '+m4WhoCls(x.from)+'">'+esc(member(x.from).short.slice(0,1))+'</span>'+esc(member(x.from).role)+esc(t?' · '+t:'')+
       '<button class="m4-x" style="margin-left:auto;color:#B9AE9E;width:1.4rem;height:1.4rem;display:grid;place-items:center" data-act="msg-del" data-id="'+esc(x.id)+'">✕</button></div><p>'+esc(x.text)+'</p></div>';
   }).join('')||'<div class="m4-empty">아직 메시지가 없어요.<br>아래에 남겨 보세요.</div>';
+  if(ms.length===0||!hasSync()){
+    box.innerHTML+=(!hasSync()&&canManage())?'<div class="msgsync">⚠️ 이 기기에만 저장 중 — ⚙️ 설정에서 GitHub 토큰을 넣으면 다른 기기에서도 보여요.</div>':'';
+  }
 }
 function m4Kid(){
   if(!DATA||!S)return;
@@ -4199,7 +4315,8 @@ function m4MsgSend(){
   var t=String(el.value||'').trim();
   if(!t){toast('메시지를 적어 주세요');return}
   S.messages=(S.messages||[]).concat([{id:uid(),from:meId(),to:'fam',text:t,at:new Date().toISOString()}]);
-  el.value='';save();toast('메시지를 남겼어요');
+  el.value='';save();
+  toast(hasSync()?'메시지를 남겼어요 — 다른 기기와 함께 보여요':'메시지를 이 기기에만 저장했어요 · ⚙️ 설정에서 GitHub 토큰을 넣어 주세요');
 }
 
 /* ---------- 공개 API ---------- */
@@ -4372,11 +4489,18 @@ else wire();
       if(!rem||!rem.updatedAt) return false;
       var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
       var dirty=(localAt&&localAt!==syncedAt);
-      if(dirty&&localAt>rem.updatedAt){ if(!quiet) toast('이 기기의 변경을 먼저 저장할게요'); queuePush(); return false; }
+      if(dirty&&localAt>rem.updatedAt){
+        if(!quiet) toast('이 기기의 변경을 먼저 저장할게요');
+        if(getPat()) queuePush();
+        return false;
+      }
       if(rem.updatedAt>((state&&state.updatedAt)||'')){
+        var before=((state&&state.messages)||[]).length;
         state=rem; lsSet(K_STATE,JSON.stringify(state)); lsSet(K_AT,rem.updatedAt); lsSet(K_SYNC,rem.updatedAt);
         if(window.FamUI) window.FamUI.refresh(state);
-        if(!quiet) toast('다른 기기에서 바뀐 내용을 받았어요');
+        var added=((rem.messages||[]).length)-before;
+        if(added>0) toast('가족 메시지 '+added+'개가 도착했어요');
+        else if(!quiet) toast('다른 기기에서 바뀐 내용을 받았어요');
         return true;
       }
       return false;
@@ -4494,13 +4618,14 @@ else wire();
     },
     pushNow:function(){ if(!S.mk) return toast('먼저 잠금을 풀어 주세요'); queuePush(); },
     pullNow:function(){ if(!S.mk) return; pullState(false).then(function(ok){if(!ok)toast('이미 최신 상태예요')}) },
-    role:function(){return S.role||null}
+    role:function(){return S.role||null},
+    synced:function(){return !!getPat()}
   };
 
   /* ---- 설정 시트 ---- */
   function openSettings(){
     var s=$('setSheet');if(!s)return;
-    if(S.role==='kid') return;              /* 아이 태블릿 모드에서는 열리지 않는다 */
+    /* 아이 태블릿 모드에서도 동기화(토큰) 설정만 열 수 있다 — 나머지는 data-noset 으로 숨김 */
     s.classList.add('on');
     $('patInput2').value='';
     var pat=getPat();
@@ -4589,6 +4714,7 @@ else wire();
     var ub=$('unlockBtn');if(ub)ub.addEventListener('click',submitPin);
     var fb=$('forgetBtn');if(fb)fb.addEventListener('click',function(){lsDel(K_PIN);lsDel(K_ROLE);showErr('');toast('이 기기에 기억된 비밀번호를 지웠습니다')});
     var sb=$('syncBtn');if(sb)sb.addEventListener('click',openSettings);
+    var sbd=$('syncBadge');if(sbd)sbd.addEventListener('click',openSettings);
     var lb=$('lockBtn');if(lb)lb.addEventListener('click',function(){lockUI()});
     var cls=document.querySelectorAll('[data-close2]');
     for(var i=0;i<cls.length;i++)cls[i].addEventListener('click',closeSettings);
@@ -4639,7 +4765,7 @@ else wire();
     } else {
       try{$('pinInput').focus()}catch(e){}
     }
-    setInterval(function(){if(S.mk&&getPat()) pullState(true)},60000);
+    setInterval(function(){if(S.mk) pullState(true)},60000);   /* 읽기는 토큰 없이도 받아온다 */
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
