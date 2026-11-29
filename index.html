@@ -4525,6 +4525,7 @@ else wire();
         unlock(saved,{auto:true}).then(function(r){
           if(r.ok) return;
           if(r.seq!==S.seq||S.typedAt) return;   /* 사용자가 입력 중이면 자동 열기는 조용히 물러난다 */
+          if(r.kind==='badpin') lsDel(K_PIN);     /* 비밀번호를 바꾼 뒤 남은 옛 번호는 기억에서 지운다 */
           lockSub('');
           try{$('pinInput').focus()}catch(e){}
         });
