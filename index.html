@@ -736,6 +736,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .foot3>button{flex:1;height:46px;border-radius:13px;font-size:15px;font-weight:800}
 .b3-primary{background:var(--green);color:#F1FAF4}
 .b3-ghost{background:var(--line2);color:var(--ink2)}
+.b3-danger{background:#FDECEC;color:#B23434}
 .sheetnote3{font-size:13px;font-weight:700;color:var(--muted);line-height:1.5;margin-top:10px}
 .listrow3{display:flex;align-items:center;gap:9px;border-top:1px dashed var(--line2);padding:9px 0;font-size:15px;font-weight:700;color:var(--ink2);min-width:0}
 .listrow3 .g{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1152,6 +1153,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 
 /* 아이 모드 */
 html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!important}
+/* 아이 모드: 설정·편집 계열 버튼은 보이지 않는다(보기 전용) */
+html[data-role="kid"] [data-noset]{display:none!important}
 @media (max-width:389px){
   #m4 .m4-wx .rg{display:none}
   #m4 .m4-hello h1{font-size:1.45rem}
@@ -1389,7 +1392,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
           </div>
 
           <div class="card today-dd" id="ddCard" style="grid-column:span 4">
-            <div class="ch"><span class="ic">📅</span><b>D-day</b><span class="tag">가족</span></div>
+            <div class="ch"><span class="ic">📅</span><b>D-day</b><span class="tag">가족</span><button class="chbtn" data-act="dday-manage" data-noset>편집 ›</button></div>
             <div class="dd" id="ddBox"></div>
           </div>
         </div>
@@ -1413,7 +1416,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
           </div>
 
           <div class="card" style="grid-column:span 4">
-            <div class="ch"><span class="ic">⏰</span><b>다가오는 일정</b><span class="tag">D-day</span></div>
+            <div class="ch"><span class="ic">⏰</span><b>다가오는 일정</b><span class="tag">D-day</span><button class="chbtn" data-act="dday-manage" data-noset>편집 ›</button></div>
             <div class="ddrow" id="upDd"></div>
             <div class="uplist" id="upList"></div>
           </div>
@@ -1649,7 +1652,7 @@ html[data-role="kid"] #m4Sync,html[data-role="kid"] #m4Lock{display:none!importa
             </div>
           </div>
           <div class="m4-sec">
-            <div class="m4-sh"><b>D-day</b><span class="cnt">가족</span></div>
+            <div class="m4-sh"><b>D-day</b><span class="cnt">가족</span><span class="m4-shrt"><button class="m4-shbtn" data-act="dday-manage" data-noset>편집 ›</button></span></div>
             <div class="m4-grid2" id="m4Ddays"></div>
           </div>
         </div>
@@ -2225,6 +2228,40 @@ function ddays(){
   var seed=(DATA.ddays||[]).filter(function(d){return (S.ddaysHidden||[]).indexOf(d.id)<0});
   return seed.concat(S.ddays||[]).filter(function(d){return d.date}).sort(function(a,b){return dt(a.date)-dt(b.date)});
 }
+/* D-day 직접 관리 — 부모 모드만. 아이 태블릿 모드는 보기 전용 */
+function ddSeed(id){var a=(DATA.ddays||[]).filter(function(x){return x.id===id});return a[0]||null}
+function ddEdit(){return myRole()!=='kid'}
+function mDday(id){
+  if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');return}
+  var seed=id?ddSeed(id):null,d=seed;
+  if(!d&&id)d=(S.ddays||[]).filter(function(x){return x.id===id})[0]||null;
+  if(!d)d={id:'',emoji:'📌',label:'',date:ymd(today())};
+  openSheet(sheetHead(id?'D-day 수정':'D-day 추가')+
+    '<div class="field3"><label>이름</label><input id="ddLabel" value="'+esc(d.label||'')+'" placeholder="예: 제주 가족여행" maxlength="24"></div>'+
+    '<div class="row3"><div class="field3"><label>날짜</label><input id="ddDate" type="date" value="'+esc(d.date||ymd(today()))+'"></div>'+
+    '<div class="field3"><label>아이콘</label><input id="ddEmoji" value="'+esc(d.emoji||'📌')+'" maxlength="4" placeholder="🎄"></div></div>'+
+    '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">취소</button>'+
+    '<button class="b3-primary" data-act="dday-save" data-id="'+esc(id||'')+'" data-seed="'+(seed?1:0)+'">저장</button></div>'+
+    (id?'<div class="foot3"><button class="b3-danger" data-act="dday-del" data-id="'+esc(id)+'" data-seed="'+(seed?1:0)+'">이 D-day 지우기</button></div>':'')+
+    '<div class="sheetnote3">저장하면 이 기기와 가족 화면에 함께 남아요. 지운 D-day는 다시 나타나지 않아요.</div>');
+  setTimeout(function(){try{$('#ddLabel').focus()}catch(e){}},150);
+}
+function mDdayManage(){
+  if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');return}
+  var list=ddays();
+  openSheet(sheetHead('D-day 관리 ('+list.length+')')+
+    (list.map(function(d){
+      var seed=!!ddSeed(d.id);
+      return '<div class="listrow3"><span>'+esc(d.emoji||'📌')+'</span>'+
+        '<span class="g">'+esc(d.label)+'</span>'+
+        '<span class="d">'+esc(md(d.date))+' · '+esc(ddayLabel(d.date))+'</span>'+
+        '<button class="x" data-act="dday" data-id="'+esc(d.id)+'">✎</button>'+
+        '<button class="x" data-act="dday-del" data-id="'+esc(d.id)+'" data-seed="'+(seed?1:0)+'">✕</button></div>';
+    }).join('')||'<div class="empty3">아직 D-day가 없어요</div>')+
+    '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button>'+
+    '<button class="b3-primary" data-act="dday-new">＋ D-day 추가</button></div>'+
+    '<div class="sheetnote3">✎ 눌러 고치고 ✕ 로 지워요. 지운 D-day는 저장돼서 다시 나타나지 않아요.</div>');
+}
 
 /* ---------- 오늘 탭 ---------- */
 function homeText(){
@@ -2495,11 +2532,11 @@ function pcSwipeCommit(dir){
   renderCal();renderDocs();                 /* 두 영역만 다시 그린다 — #p-plan 스크롤은 그대로 */
 }
 function renderUpcoming(){
-  var dd=ddays().slice(0,2);
+  var dd=ddays().slice(0,2),ed=ddEdit();
   $('#upDd').innerHTML=dd.map(function(d){
-    return '<div class="ddc" data-act="go-plan"><div class="em">'+esc(d.emoji||'📌')+'</div><b>'+esc(ddayLabel(d.date))+'</b>'+
+    return '<div class="ddc" data-act="'+(ed?'dday':'go-plan')+'" data-id="'+esc(d.id)+'"><div class="em">'+esc(d.emoji||'📌')+'</div><b>'+esc(ddayLabel(d.date))+'</b>'+
       '<span>'+esc(d.label)+'</span><small>'+esc((+String(d.date).slice(5,7))+'월 '+(+String(d.date).slice(8,10))+'일')+'</small></div>';
-  }).join('')||'<div class="empty3">D-day가 아직 없어요</div>';
+  }).join('')||'<div class="empty3">D-day가 아직 없어요'+(ed?' — ‘편집’에서 추가할 수 있어요':'')+'</div>';
   var list=nextEvents(3);
   $('#upList').innerHTML=list.map(function(e){
     return '<div class="uprow" data-act="cal-day" data-date="'+e.date+'"><span class="dt">'+esc(md(e.date))+' '+esc(DAY[dt(e.date).getDay()])+'</span>'+
@@ -2854,7 +2891,7 @@ function miniAdd(cat,label){
 function renderSwim(){
   var A=DATA.achievement||{},sw=A.swim||{};
   var place=sw.place||A.swimPlace||acadTitle('swim')||'수영';
-  var stages=sw.stages||['자유형','배영','평형','접영'],done=Math.max(0,Math.min(stages.length,+sw.done||0)),n=stages.length;
+  var stages=sw.stages||['자유형','배영','평영','접영'],done=Math.max(0,Math.min(stages.length,+sw.done||0)),n=stages.length;
   $('#swimTag').textContent=sw.day||'토 09:00';
   var chips=stages.map(function(s,i){
     return '<span class="swch '+(i<done?'on':(i===done?'now':''))+'" style="'+(i===done?'':'')+'">'+esc(s)+'</span>';
@@ -3218,6 +3255,32 @@ document.addEventListener('click',function(e){
     case 'wx':mWx();break;
     case 'go-lib':activate('lib');break;
     case 'go-plan':activate('plan');break;
+    case 'dday':mDday(id);break;
+    case 'dday-manage':mDdayManage();break;
+    case 'dday-new':mDday(null);break;
+    case 'dday-save':{
+      if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');break}
+      var ddLab=String(($('#ddLabel')||{}).value||'').trim();
+      var ddDate=String(($('#ddDate')||{}).value||'');
+      var ddEm=String(($('#ddEmoji')||{}).value||'').trim()||'📌';
+      if(!ddLab||!ddDate){toast('이름과 날짜를 넣어 주세요');break}
+      if(el.getAttribute('data-seed')==='1'){
+        S.ddaysHidden=(S.ddaysHidden||[]).filter(function(x){return x!==id}).concat([id]);
+        S.ddays=(S.ddays||[]).concat([{id:uid(),label:ddLab,date:ddDate,emoji:ddEm}]);
+      }else{
+        var ddHit=false;
+        (S.ddays||[]).forEach(function(x){if(x.id===id){x.label=ddLab;x.date=ddDate;x.emoji=ddEm;ddHit=true}});
+        if(!ddHit)S.ddays=(S.ddays||[]).concat([{id:id||uid(),label:ddLab,date:ddDate,emoji:ddEm}]);
+      }
+      save();closeSheet();toast('D-day를 저장했어요');break;
+    }
+    case 'dday-del':{
+      if(!ddEdit()){toast('아이 태블릿 모드에서는 D-day를 고칠 수 없어요');break}
+      if(!confirm('이 D-day를 지울까요?'))break;
+      if(el.getAttribute('data-seed')==='1')S.ddaysHidden=(S.ddaysHidden||[]).filter(function(x){return x!==id}).concat([id]);
+      else S.ddays=(S.ddays||[]).filter(function(x){return x.id!==id});
+      save();closeSheet();toast('D-day를 지웠어요');break;
+    }
     case 'status':mStatus(id);break;
     case 'status-save':
       S.status=S.status||{};
@@ -3892,14 +3955,14 @@ function m4MealHtml(){
 }
 
 function m4DdaysHtml(){
-  var ds=(ddays()||[]).filter(function(x){return diffDays(x.date)>=0}).slice(0,2);
+  var ds=(ddays()||[]).filter(function(x){return diffDays(x.date)>=0}).slice(0,2),ed=ddEdit();
   var tones=['butter','sky','mint','lilac'];
   return ds.map(function(d,i){
     var t=tones[i%4];
-    return '<div class="m4-tile" style="background:var(--'+t+'-bg);color:var(--'+t+'-ink)">'+
+    return '<div class="m4-tile"'+(ed?(' data-act="dday" data-id="'+esc(d.id)+'"'):'')+' style="background:var(--'+t+'-bg);color:var(--'+t+'-ink)'+(ed?';cursor:pointer':'')+'">'+
       '<em>'+esc(d.emoji||'📌')+' '+esc(d.label)+'</em><b>'+esc(ddayLabel(d.date))+'</b>'+
       '<span>'+esc((+String(d.date).slice(5,7))+'월 '+(+String(d.date).slice(8,10))+'일 '+DAY[dt(d.date).getDay()]+'요일')+'</span></div>';
-  }).join('')||'<div class="m4-empty">다가오는 D-day가 없어요</div>';
+  }).join('')||'<div class="m4-empty">다가오는 D-day가 없어요'+(ed?' — 위 ‘편집’에서 추가할 수 있어요':'')+'</div>';
 }
 function m4Plan(){
   if(!DATA||!S)return;
