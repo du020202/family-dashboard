@@ -1230,6 +1230,71 @@ html[data-role="kid"] [data-noset]{display:none!important}
   .ach-card-climb{min-height:236px}
 }
 
+/* ===== 15인치 디지털 액자(가로모드 1280×720 · 1280×800 · 1366×768) =====
+   오늘 탭 한 화면에 다 보이도록 여백·줄높이를 전반적으로 줄인다.
+   위에서 줄여 남는 높이는 아래 두 줄(중단 카드 / 하단 카드)에 비율로 나눠 담고,
+   아주 작은 화면(높이 680px 미만)에서는 다시 카드 크기만큼 늘려 세로 스크롤로 안전하게 본다. */
+@media (min-width:901px) and (max-height:820px){
+  main{padding:12px 16px 10px 14px}
+  .top{flex:0 0 68px}
+  .greet{font-size:27px}
+  .gsub{margin-top:2px;font-size:13.5px}
+  .wx{padding:8px 13px;border-radius:16px}
+  .wx .t{font-size:21px}
+  .wx .m{font-size:13px}
+  .wx .air{font-size:13px}
+  .faces .f{width:34px;height:34px;font-size:14px;border-width:2px}
+  .gear{width:38px;height:38px;border-radius:13px;font-size:16px}
+  .grid{gap:10px}
+  .fam{padding:10px 14px;gap:11px;border-radius:16px}
+  .fam .av{width:38px;height:38px;flex:0 0 38px;border-radius:12px;font-size:14px}
+  .fam .nm{font-size:17px}
+  .fam .st{font-size:15px;margin-top:2px;line-height:1.25}
+  .fam .when b{font-size:21px}
+  .fam .when span{font-size:13px;margin-top:2px}
+  #p-today .card{padding:12px 15px;border-radius:18px}
+  #p-today .ch{margin-bottom:8px;gap:8px}
+  #p-today .ch .ic{width:28px;height:28px;flex:0 0 28px;border-radius:9px;font-size:15px}
+  #p-today .ch b{font-size:17px}
+  #p-today .ch .tag{font-size:13px}
+  .pill{padding:4px 10px;font-size:13px}
+  .kidnow .big{font-size:26px}
+  .kidnow .sub{font-size:15px;margin-top:5px;line-height:1.4}
+  .kidclock{padding:8px 12px;border-radius:14px}
+  .kidclock b{font-size:30px}
+  .kidclock span{font-size:13px;margin-top:3px}
+  .nexts{margin-top:8px;padding-top:7px;gap:5px}
+  .nextr{font-size:14.5px}
+  .nextr .d{flex:0 0 46px;font-size:13px}
+  .nextr .n{font-size:13px}
+  .todocols{gap:8px}
+  .tp{padding:8px 10px;border-radius:12px}
+  .tp .h{margin-bottom:4px;gap:6px}
+  .tp .dot{width:22px;height:22px;font-size:13px}
+  .tp .h b{font-size:15px}
+  .tp label{font-size:14.5px;padding:2px 0;gap:6px}
+  .tp input{width:16px;height:16px;flex:0 0 16px}
+  .libs{gap:8px}
+  .lib{border-radius:13px;padding:9px 10px}
+  .lib .nm{font-size:14.5px;min-height:36px}
+  .lib .nm i{width:21px;height:21px;font-size:13px;margin-right:4px}
+  .lib .n b{font-size:29px}
+  .lib .warn{font-size:13px;margin-top:3px}
+  .meal-list{font-size:13.5px;gap:3px}
+  .meal-kcal{font-size:13px;padding-top:6px}
+  .dd{gap:8px}
+  .ddc{border-radius:13px;padding:8px}
+  .ddc .em{font-size:19px}
+  .ddc b{font-size:26px;margin-top:2px}
+  .ddc span{font-size:13px;margin-top:3px}
+  .ddc small{font-size:13px;margin-top:1px}
+  #todayGrid{flex:1 1 auto;min-height:0;grid-template-rows:auto minmax(0,1.05fr) minmax(0,1fr)!important}
+}
+/* 아주 작은 화면(높이 680px 미만) — 카드를 눌러 담지 않고 세로 스크롤로 안전하게 */
+@media (min-width:901px) and (max-height:680px){
+  #todayGrid{flex:0 0 auto;grid-template-rows:auto 250px auto!important}
+}
+
 /* 넓게 잡히는 폰 CSS 뷰포트(예: 720px)에서도 체감 글씨가 작아지지 않게 — rem 기준 자체를 키운다 */
 @media (max-width:900px){
   html{font-size:clamp(16px, 2.9vw, 22px)}
@@ -1335,7 +1400,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
     <a class="hint2" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
     <div class="row2"><button id="pushNow2" class="prim2">지금 저장</button><button id="pullNow2" class="ghost2">새로 받기</button></div>
     <div class="row2" data-noset><button id="lockNow2" class="ghost2">🔒 잠그기</button><button id="wipeLocal2" class="ghost2">이 기기 기억 지우기</button></div>
-    <p class="hint2" data-noset>아이 태블릿 모드로 바꾸려면 이 화면을 닫고 화면 왼쪽 위 <b>우리 가족</b> 로고를 5번 두드린 뒤,
+    <p class="hint2" data-noset>아이 태블릿 모드로 바꾸려면 이 화면을 닫고 화면 왼쪽 위 <b>🏡 로고</b>를 5번 두드린 뒤,
       잠금 화면에서 아이 비밀번호를 입력하세요.</p>
     <p class="hint2" id="deviceHint2"></p>
   </div>
@@ -1345,7 +1410,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
 <div class="app" hidden>
   <aside class="rail">
     <div class="rail-in">
-      <div class="brand"><div class="mark">🏡</div><div><b>우리 가족</b><span>가족 대시보드</span></div></div>
+      <div class="brand"><div class="mark">🏡</div><div><b id="brandTop">우리 가족</b><span>가족 대시보드</span></div></div>
       <button class="navb on" data-tab="today"><span class="ni">🏠</span>오늘</button>
       <button class="navb" data-tab="plan"><span class="ni">📅</span>일정<span class="badge" id="planBadge">0</span></button>
       <button class="navb" data-tab="kid"><span class="ni">🎒</span><span data-kidlabel>아이</span></button>
@@ -1394,12 +1459,6 @@ html[data-role="kid"] [data-noset]{display:none!important}
           <div class="card today-todo" style="grid-column:span 7">
             <div class="ch"><span class="ic">✅</span><b>오늘의 할 일</b><span class="tag" id="todoTag">—</span></div>
             <div class="todocols" id="todoCols"></div>
-          </div>
-
-          <div class="card today-ret" id="retCard" style="grid-column:span 4">
-            <div class="ch"><span class="ic">📚</span><b>챙길 책</b><span class="tag" id="retTag">—</span></div>
-            <div class="rlist" id="retList"></div>
-            <div class="libsum" id="retSum"></div>
           </div>
 
           <div class="card today-lib" id="libMiniCard" style="grid-column:span 4">
@@ -1599,7 +1658,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
       <!-- 오늘 -->
       <section class="m4p on" id="m4-today">
         <div class="m4-bar">
-          <div class="m4-hd" id="m4Hd"><span class="m4-brand" aria-label="우리 가족">🏡</span><span class="m4-bn">우리 가족 <i>›</i></span></div>
+          <div class="m4-hd" id="m4Hd"><span class="m4-brand" aria-label="가족 대시보드">🏡</span><span class="m4-bn" id="m4Brand">우리 가족 <i>›</i></span></div>
           <div class="m4-tools">
             <button class="m4-tool" id="m4Sync" aria-label="설정" title="설정·동기화">⚙️</button>
             <button class="m4-tool" id="m4Lock" aria-label="잠그기" title="잠그기">🔒</button>
@@ -1832,6 +1891,21 @@ function hm(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)
 function tmText(s){s=Math.max(0,s);return pad(Math.floor(s/60))+':'+pad(s%60)}
 function member(id){return (DATA&&DATA.family||[]).filter(function(m){return m.id===id})[0]||{name:'온 가족',role:'가족',short:'가',id:'fam'}}
 function nick(id){var m=member(id);return m.nick||m.role}
+/* 이름 마지막 글자에 맞는 다정한 호칭 — 이름 끝 글자+아/야 (받침 없으면 야) */
+function kidCall(){
+  var m=member('kid'),n=String(m.name||m.nick||'').replace(/[\s·]/g,''),c=n.charAt(n.length-1);
+  if(/[가-힣]/.test(c))return c+((c.charCodeAt(0)-0xAC00)%28?'아':'야');
+  return n;
+}
+/* 은/는 — 앞말의 받침에 맞춰 고른다 (수영은 · 등교는 · 피아노는) */
+function josaEun(w){
+  var s=String(w==null?'':w).replace(/[\s·]/g,''),c=s.charAt(s.length-1);
+  if(!c)return '은';
+  if(/[가-힣]/.test(c))return ((c.charCodeAt(0)-0xAC00)%28)?'은':'는';
+  if(/[0-9]/.test(c))return '013678'.indexOf(c)>=0?'은':'는';
+  if(/[A-Za-z]/.test(c))return 'FLMNRSX'.indexOf(c.toUpperCase())>=0?'은':'는';
+  return '은';
+}
 function acadTitle(subject){
   var out='';
   (DATA&&DATA.weekly||[]).forEach(function(w){
@@ -2066,13 +2140,13 @@ function renderHeader(){
   if(myRole()==='kid'){
     var kg=h<11?'좋은 아침이야':(h<17?'안녕':'좋은 저녁이야');
     var kem=h<11?'☀️':(h<17?'🌿':'🌙');
-    $('#greet').innerHTML=kg+', <em>'+esc(member('kid').name)+'</em>! '+kem;
+    $('#greet').innerHTML=kg+', <em>'+esc(kidCall())+'~</em> '+kem;
   }else{
     var g=h<11?'좋은 아침이에요':(h<17?'좋은 오후예요':'좋은 저녁이에요');
     $('#greet').innerHTML=g+', <em>'+esc(meName())+' 님</em> 🌿';
   }
   $('#gsub').innerHTML='<i></i>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+DAY[d.getDay()]+'요일 · '+
-    (h<12?'오전':'오후')+' '+hh+':'+pad(d.getMinutes())+' · <b>'+(isWeekend()?'주말':'평일')+'</b>은 천천히';
+    (h<12?'오전':'오후')+' '+hh+':'+pad(d.getMinutes());
   var w=DATA.weather||{},wc=wcode(w.nowCode);
   $('#wxBox').innerHTML='<div class="t">'+Math.round(w.nowTemp==null?0:w.nowTemp)+'°<small>'+esc(wc[1])+'</small></div>'+
     '<div class="m">최저 <b>'+Math.round(w.min==null?0:w.min)+'°</b> · 최고 <b>'+Math.round(w.max==null?0:w.max)+'°</b><br>비 '+esc(w.precip==null?'-':w.precip)+'%'+(w.wind?' · 바람 '+esc(w.wind):'')+'</div>'+
@@ -2081,6 +2155,11 @@ function renderHeader(){
     return '<div class="f '+(m.id==='mom'?'m':m.id==='dad'?'d':'k')+'">'+FACE[m.id]+'</div>';
   }).join('');
   var me=meId(), mm=member(me);
+  /* 브랜드는 복호화된 데이터의 아이나 닉에서 — index.html 에 이름이 남지 않게 */
+  var bn=nick('kid')+'네',bt=$('#brandTop'),mb=$('#m4Brand');
+  if(bt)bt.textContent=bn;
+  if(mb)mb.innerHTML=esc(bn)+' <i>›</i>';
+  if(document.title!==bn+' 가족 대시보드')document.title=bn+' 가족 대시보드';
   $('#whoBox').innerHTML='<div class="av">'+esc(mm.short.slice(0,1))+'</div><div>'+esc(mm.name)+
     '<span>'+(me==='kid'?'아이 태블릿 모드':((mm.role||'가족')+' 모드'))+'</span></div>';
   syncBadge();
@@ -2370,7 +2449,7 @@ function renderFam(){
     }
     return '<div class="fam today-fam" data-act="status" data-id="'+m.id+'">'+
       '<div class="av '+(m.id==='mom'?'m':m.id==='dad'?'d':'k')+'">'+FACE[m.id]+'</div>'+
-      '<div class="tx"><div class="nm">'+esc(m.name)+' <i>'+esc(m.role==='숲'?'초3':m.role)+'</i></div>'+
+      '<div class="tx"><div class="nm">'+esc(m.name)+' <i>'+esc(m.role==='숲'?'아들':m.role)+'</i></div>'+
       '<div class="st">'+esc(text)+'</div></div>'+(when?'<div class="when">'+when+'</div>':'')+'</div>';
   }).join('');
 }
@@ -2386,7 +2465,7 @@ function renderKidCard(){
     pill='🎉 '+DAY[d.getDay()]+'요일 '+(d.getHours()<12?'오전':'오후');
     big='지금은 <span>'+(nowItem?esc(nowItem.short):'자유시간')+'</span>';
     var parts=[];
-    if(past.length)parts.push('오늘 '+esc(past[past.length-1].short)+'(<b>'+esc(past[past.length-1].start)+'</b>)은 마쳤어요.');
+    if(past.length)parts.push('오늘 '+esc(past[past.length-1].short)+josaEun(past[past.length-1].short)+' 마쳤어요.');
     if(ahead)parts.push('다음은 <b>'+esc(ahead.start)+' '+esc(ahead.short)+'</b>.');
     else if(nx&&nx.daysAhead)parts.push('다음은 <b>'+DAY[dt(nx.date).getDay()]+'요일 '+esc(nx.short)+'</b>.');
     if(!parts.length)parts.push('오늘은 예정된 일정이 없어요.');
@@ -2442,26 +2521,6 @@ function renderTodo(){
   $('#planTodoCols').innerHTML=r2.html;
   $('#planTodoTag').textContent='이번 주 '+r2.all+'개';
 }
-function renderReturns(){
-  var l=DATA.library||{},rows=(l.returns||[]).filter(function(x){return x.kind!=='수령'});
-  var groups={},order=[];
-  rows.forEach(function(r){
-    var k=r.dueFull||'x';
-    if(!groups[k]){groups[k]=[];order.push(k)}
-    groups[k].push(r);
-  });
-  order.sort();
-  var wk=rows.filter(function(r){var n=diffDays(r.dueFull);return n!==null&&n<=7}).length;
-  $('#retTag').textContent=wk+'건';
-  $('#retList').innerHTML=order.slice(0,3).map(function(k){
-    var g=groups[k],r=g[0],n=diffDays(r.dueFull);
-    return '<div class="rrow" data-act="go-lib"><span class="dt">'+esc(r.date)+'</span><b>'+esc(r.title)+'</b>'+
-      (g.length>1?'<span class="lb">+'+(g.length-1)+'</span>':'')+
-      '<span class="dd'+(n!==null&&n<=2?' hot':'')+'">'+esc(r.dueFull?ddayLabel(r.dueFull):'—')+'</span></div>';
-  }).join('')||'<div class="empty3">오늘 챙길 책은 없어요</div>';
-  $('#retSum').innerHTML='<span>연체 <b>'+(l.overdue||0)+'</b></span><span>예약 <b>'+(l.reserves||0)+'</b></span>'+
-    '<span class="link" data-act="go-lib">전체 '+((l.loans||0))+'권 ›</span>';
-}
 function renderLibMini(){
   var libs=(DATA.library||{}).libs||[];
   $('#libMini').innerHTML=libs.map(function(x){
@@ -2495,14 +2554,14 @@ function renderDdayBox(){
   }).join('')||'<div class="empty3">일정 탭에서 D-day를 추가해 보세요</div>';
 }
 function renderTodaySpans(){
+  /* 하단은 도서관 요약 · 오늘 급식 · D-day 세 카드 — 평일 4·4·4, 주말(급식 없음) 6·6 */
   var wk=!isWeekend();
-  $('#mealCard').style.gridColumn='span 3';
-  ['#retCard','#libMiniCard','#ddCard'].forEach(function(id){
-    $(id).style.gridColumn=wk?'span 3':'span 4';
-  });
+  $('#libMiniCard').style.gridColumn=wk?'span 4':'span 6';
+  $('#ddCard').style.gridColumn=wk?'span 4':'span 6';
+  $('#mealCard').style.gridColumn='span 4';
 }
 function renderToday(){
-  renderFam();renderKidCard();renderTodo();renderReturns();renderLibMini();renderMealCard();renderDdayBox();renderTodaySpans();
+  renderFam();renderKidCard();renderTodo();renderLibMini();renderMealCard();renderDdayBox();renderTodaySpans();
   $('#todayGrid').style.gridTemplateRows='auto 292px minmax(0,1fr)';
   $('#kidNowTitle').textContent=nick('kid')+' 지금';
   $('#kidPageTitle').textContent=nick('kid')+'의 하루';
@@ -2733,7 +2792,7 @@ function renderKidState(){
   $('#k-tag').textContent=DAY[d.getDay()]+'요일'+(n.cur?' · 진행 중':'');
   $('#k-state').innerHTML='지금은 <span>'+(n.cur?esc(n.cur.kind==='acad'?n.cur.place:(n.cur.kind==='lunch'?'점심시간':n.cur.short)):'자유시간')+'</span>';
   var sb='';
-  if(n.prev)sb=esc(n.prev.short)+'('+esc(n.prev.start)+')은 마쳤어요';
+  if(n.prev)sb=esc(n.prev.short)+josaEun(n.prev.short)+' 마쳤어요';
   else if(isWeekend())sb='오늘은 일정 없는 쉬는 날';
   if(n.next){
     var nx=n.next;
@@ -3737,7 +3796,7 @@ function m4Header(){
   if(m4d)m4d.textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+DAY[d.getDay()]+'요일 · '+(isWeekend()?'주말':'평일');
   var g=m4El('m4Greet');
   if(g){
-    g.innerHTML=kid?('안녕,<br>'+esc(member('kid').name)+'! 🌿')
+    g.innerHTML=kid?('안녕,<br>'+esc(kidCall())+'~ 🌿')
       :((h<11?'좋은 아침,':(h<17?'좋은 오후,':'좋은 저녁,'))+'<br>'+esc(meName())+' 님 '+(h<11?'☀️':(h<17?'🌿':'🌙')));
   }
   var w=DATA.weather||{},wc=wcode(w.nowCode),wx=m4El('m4Wx');
@@ -3761,7 +3820,7 @@ function m4HeroHtml(em){
   }else{
     nx=nextKidItems(n).filter(function(x){return !x.now})[0];
     big=isWeekend()?'주말, 자유시간':'지금은 자유시간';
-    sub=(n.prev?('오늘 '+n.prev.short+'('+n.prev.start+')은 마쳤어요 · '):'')+
+    sub=(n.prev?('오늘 '+n.prev.short+josaEun(n.prev.short)+' 마쳤어요 · '):'')+
       (nx?('다음은 '+m4Day(nx.date||ymd(today()))+' '+nx.t+' '+nx.b):'오늘은 일정이 끝났어요');
   }
   return '<span class="em" style="font-size:1.9rem;line-height:1">'+em+'</span>'+
