@@ -1248,7 +1248,9 @@ html[data-role="kid"] [data-noset]{display:none!important}
    위에서 줄여 남는 높이는 아래 두 줄(중단 카드 / 하단 카드)에 비율로 나눠 담고,
    아주 작은 화면(높이 680px 미만)에서는 다시 카드 크기만큼 늘려 세로 스크롤로 안전하게 본다. */
 @media (min-width:901px) and (max-height:820px){
-  main{padding:12px 16px 10px 14px}
+  main{padding:12px 16px 12px 14px}
+  /* 사이드바 카드와 본문 카드의 아래 끝단을 같은 선(12px)에 맞춘다 */
+  .rail{padding-bottom:12px}
   .top{flex:0 0 68px}
   .greet{font-size:27px}
   .gsub{margin-top:2px;font-size:13.5px}
