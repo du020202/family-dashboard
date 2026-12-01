@@ -124,7 +124,12 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .famrow{display:contents}
 .famrow .fam{grid-column:span 4}
 .todocols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0}
-.tp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2);min-width:0;display:flex;flex-direction:column}
+.tp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2);min-width:0;min-height:0;display:flex;flex-direction:column}
+/* 사람 칸 안에서만 세로 스크롤 — 할 일이 많아도 카드 높이·전체 화면은 그대로 (2026-12-01) */
+.tp .tpl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#CBD8CF transparent}
+.tp .tpl::-webkit-scrollbar{width:6px}
+.tp .tpl::-webkit-scrollbar-thumb{background:#CBD8CF;border-radius:99px}
+.tp .tpl::-webkit-scrollbar-track{background:transparent}
 .tp .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .tp .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800}
 .tp .h b{font-size:16px;font-weight:800}
@@ -2621,22 +2626,26 @@ function weekendItems(n){
 }
 function todoColsHtml(limit){
   var family=DATA.family||[],all=0,done=0;
+  /* 미완료 먼저, 완료된 일은 아래로 — 같은 상태끼리는 원래 순서 유지(ES2019 안정 정렬) */
+  function byDone(a,b){return (a.done?1:0)-(b.done?1:0)}
   var html=family.map(function(m){
     var list=(S.todos||{})[m.id]||[];
     all+=list.length;list.forEach(function(t){if(t.done)done++});
-    var shown=limit?list.slice(0,limit):list;
+    var sorted=list.slice().sort(byDone);
+    var shown=limit?sorted.slice(0,limit):sorted;
     return '<div class="tp"><div class="h"><span class="dot" style="background:var(--'+(m.id==='mom'?'mombg':m.id==='dad'?'dadbg':'kidbg')+');color:var(--'+(m.id==='mom'?'mom':m.id==='dad'?'dad':'kid')+')">'+esc(m.short.slice(0,1))+'</span>'+
       '<b>'+esc(m.name)+'</b><span class="cnt">'+list.filter(function(t){return t.done}).length+'/'+list.length+'</span>'+
       '<button class="chbtn" style="height:26px;padding:0 8px" data-act="todo-add" data-who="'+m.id+'">＋</button></div>'+
-      (shown.length?shown.map(function(t){
+      '<div class="tpl">'+(shown.length?shown.map(function(t){
         return '<label class="'+(t.done?'done':'')+'"><input type="checkbox" data-todo data-who="'+m.id+'" data-id="'+esc(t.id)+'" '+(t.done?'checked':'')+'>'+
           '<span>'+esc(t.text)+'</span><em class="hot" data-act="todo-del" data-who="'+m.id+'" data-id="'+esc(t.id)+'" style="margin-left:auto;font-size:13px;font-weight:800;opacity:.45;cursor:pointer">✕</em></label>';
-      }).join(''):'<div class="empty3">＋ 로 추가</div>')+'</div>';
+      }).join(''):'<div class="empty3">＋ 로 추가</div>')+'</div></div>';
   }).join('');
   return {html:html,all:all,done:done};
 }
 function renderTodo(){
-  var r=todoColsHtml(3);
+  /* 오늘 카드도 전부 그리기 — 넘치는 부분은 사람 칸 안에서 스크롤 (2026-12-01) */
+  var r=todoColsHtml(0);
   $('#todoCols').innerHTML=r.html;
   var left=r.all-r.done;
   $('#todoTag').textContent=left?left+'개 남음':'모두 완료';
@@ -4008,7 +4017,9 @@ function m4TaskListHtml(){
     chips+='<button class="cp'+(M4WHO===m.id?' on':'')+'" data-act="m4who" data-who="'+m.id+'">'+esc(m.role)+' '+d+'/'+list.length+'</button>';
   });
   chips+='</div>';
-  var vis=(M4WHO==='all')?rows:rows.filter(function(x){return x.m.id===M4WHO});
+  var vis=(M4WHO==='all')?rows.slice():rows.filter(function(x){return x.m.id===M4WHO});
+  /* 미완료 먼저, 완료는 아래로 — 같은 상태끼리는 원래 순서 유지 (2026-12-01) */
+  vis=vis.slice().sort(function(a,b){return (a.t.done?1:0)-(b.t.done?1:0)});
   var h=vis.map(function(x){
     var t=x.t,m=x.m,due=m4DueOf(t.text);
     return '<label class="m4-tr'+(t.done?' done':'')+'"><input type="checkbox" data-todo data-who="'+m.id+'" data-id="'+esc(t.id)+'"'+(t.done?' checked':'')+'>'+
