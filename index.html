@@ -68,6 +68,10 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .faces .f.d{background:var(--dadbg);color:var(--dad)}
 .faces .f.k{background:var(--kidbg);color:var(--kid)}
 .gear{width:44px;height:44px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;box-shadow:var(--shadow)}
+/* 새로고침(↻) — 누르면 다른 기기의 변경을 당겨온다 (2026-12-01) */
+#syncNowBtn{font-size:21px;font-weight:800;line-height:1;color:var(--green2,#1B7D57)}
+.gear.spin,#m4Refresh.spin{animation:spinSync .9s linear infinite}
+@keyframes spinSync{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 
 .pages{flex:1;min-height:0;position:relative}
 .page{position:absolute;inset:0;display:none}
@@ -831,6 +835,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4-tools{display:flex;gap:.4rem;flex:0 0 auto}
 #m4 .m4-tool{width:2.35rem;height:2.35rem;border-radius:.85rem;background:#fff;border:1px solid var(--line);
   display:grid;place-items:center;font-size:1rem;box-shadow:var(--shadow)}
+#m4 #m4Refresh{font-size:1.15rem;font-weight:800;line-height:1;color:var(--mint-ink)}
 
 /* ---------- 인사 + 날씨 ---------- */
 #m4 .m4-hello{display:flex;align-items:flex-start;gap:.6rem;padding:.7rem 0 .1rem}
@@ -1550,6 +1555,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <button class="wx" id="wxBox" data-act="wx"></button>
         <div class="faces" id="faces"></div>
         <button class="sync-badge" id="syncBadge" data-act="sync-open" title="기기 동기화 상태 · 설정 열기">동기화</button>
+        <button class="gear" id="syncNowBtn" aria-label="새로고침" title="새로고침 — 다른 기기의 변경 받기">↻</button>
         <button class="gear" id="syncBtn" aria-label="설정" title="설정·동기화">⚙️</button>
         <button class="gear" id="lockBtn" aria-label="잠그기" title="잠그기">🔒</button>
       </div>
@@ -1776,6 +1782,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
         <div class="m4-bar">
           <div class="m4-hd" id="m4Hd"><span class="m4-brand" aria-label="가족 대시보드">🏡</span><span class="m4-bn" id="m4Brand">우리 가족 <i>›</i></span></div>
           <div class="m4-tools">
+            <button class="m4-tool" id="m4Refresh" aria-label="새로고침" title="새로고침 — 다른 기기의 변경 받기">↻</button>
             <button class="m4-tool" id="m4Sync" aria-label="설정" title="설정·동기화">⚙️</button>
             <button class="m4-tool" id="m4Lock" aria-label="잠그기" title="잠그기">🔒</button>
           </div>
@@ -3291,6 +3298,8 @@ function activate(tab,noHash){
     if(tab==='lib')renderLibPage();
   }catch(e){}
   m4Show(tab);
+  /* 메뉴(탭) 이동만 해도 다른 기기의 최신 할 일·메시지를 당겨온다 — 5초 쿨다운 (2026-12-01) */
+  try{if(window.FamSync&&window.FamSync.pullAuto)window.FamSync.pullAuto(5000)}catch(e){}
 }
 
 /* ---------- 시트 · 뷰어 ---------- */
@@ -3805,6 +3814,22 @@ function wire(){
   var g=$('#tw-go');if(g)g.addEventListener('click',function(){if(timer.running)timerStop();else timerStart()});
   /* 모바일 시안 C: 상단 ⚙️·🔒 는 PC 헤더 버튼과 같은 동작, 🏡 로고 5연타는 잠금 복귀 */
   var s2=$('#m4Sync');if(s2)s2.addEventListener('click',function(){var b=$('#syncBtn');if(b)b.click()});
+  /* ↻ 새로고침 — 셸(web_shell)의 pullState 로 원격 변경을 즉시 당기고 화면을 다시 그린다 (2026-12-01) */
+  function syncPull(btn){
+    var stop=function(){try{btn.classList.remove('spin')}catch(e){}};
+    var t0=Date.now();
+    if(btn)btn.classList.add('spin');
+    var FS=window.FamSync;
+    if(!FS||!FS.pullNow){stop();toast('아직 준비 중이에요 — 잠시 뒤 다시 눌러 주세요');return}
+    var p=null;
+    try{p=FS.pullNow()}catch(e){}
+    var done=function(){setTimeout(stop,Math.max(0,600-(Date.now()-t0))) };
+    if(p&&p.then)p.then(done,function(){done();toast('새로고침 실패 — 잠시 뒤 다시 눌러 주세요')});
+    else setTimeout(stop,900);
+  }
+  ['syncNowBtn','m4Refresh'].forEach(function(id){
+    var b=$('#'+id);if(b)b.addEventListener('click',function(){syncPull(b)});
+  });
   var l2=$('#m4Lock');if(l2)l2.addEventListener('click',function(){var b=$('#lockBtn');if(b)b.click()});
   var hd=$('#m4Hd');
   if(hd){
@@ -4536,6 +4561,7 @@ else wire();
   var $=function(id){return document.getElementById(id)};
   var S={mk:null,role:null,mounted:false,fails:0,lockUntil:0,seq:0,typedAt:0};
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
+  var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -4594,10 +4620,25 @@ else wire();
 
   /* ---- fetch ---- */
   function fetchJson(path){
-    return fetch(path+'?v='+Date.now(),{cache:'no-store'}).then(function(r){
+    return fetch(path+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
       if(!r.ok) throw new Error(path+' HTTP '+r.status);
       return r.json();
     });
+  }
+  /* 상태 파일 읽기 — 토큰이 있으면 GitHub Contents API(CDN 지연 없음)를 먼저, 실패하면 Pages 파일로.
+     토큰이 없으면 Pages 파일을 캐시 없이 당겨온다. */
+  function readStateEnv(){
+    if(!getPat()) return fetchJson(STATE_PATH);
+    return fetch(api(STATE_PATH)+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:ghHeaders()}).then(function(r){
+      if(!r.ok) throw new Error('api HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(!j||!j.content) throw new Error('api 내용 없음');
+      var bin=atob(String(j.content).replace(/[\r\n]/g,''));
+      var a=new Uint8Array(bin.length),i;
+      for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+      return JSON.parse(unutf8(a.buffer));
+    }).catch(function(){ return fetchJson(STATE_PATH) });
   }
 
   /* ---- 기본 상태 (state.enc.json 이 없을 때) ---- */
@@ -4669,7 +4710,7 @@ else wire();
   }
   function pullState(quiet){
     if(!S.mk) return Promise.resolve(false);
-    return fetchJson(STATE_PATH).then(function(env){return decEnv(env,S.mk)}).then(function(rem){
+    return readStateEnv().then(function(env){return decEnv(env,S.mk)}).then(function(rem){
       if(!rem||!rem.updatedAt) return false;
       var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
       var dirty=(localAt&&localAt!==syncedAt);
@@ -4801,7 +4842,27 @@ else wire();
       else syncState('토큰 없음 — 지금은 이 기기에만 저장됩니다',true);
     },
     pushNow:function(){ if(!S.mk) return toast('먼저 잠금을 풀어 주세요'); queuePush(); },
-    pullNow:function(){ if(!S.mk) return; pullState(false).then(function(ok){if(!ok)toast('이미 최신 상태예요')}) },
+    pullNow:function(){
+      if(!S.mk) return toast('먼저 잠금을 풀어 주세요'), Promise.resolve(false);
+      /* ↻ 새로고침 — 토큰 없이도 읽기는 당겨온다. 올리지 못한 이 기기 변경이 있으면 그 사실을 알린다. */
+      return pullState(false).then(function(ok){
+        if(ok) return ok;
+        var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
+        var dirty=!!(localAt&&syncedAt&&localAt!==syncedAt);
+        if(dirty&&!getPat()) toast('이 기기의 변경은 토큰이 없어 못 올렸어요 — ⚙️ 설정에서 토큰을 넣어 주세요');
+        else if(dirty) toast('내 변경을 먼저 올렸어요 · 잠시 뒤 다시 눌러 주세요');
+        else toast('이미 최신 상태예요');
+        return ok;
+      });
+    },
+    /* 탭 전환·백그라운드 복귀용 — 쿨다운(기본 5초) 안의 연속 호출은 건어뛴다 */
+    pullAuto:function(ms){
+      if(!S.mk) return Promise.resolve(false);
+      var now=Date.now(), cd=ms||5000;
+      if(now-lastAutoPullAt<cd) return Promise.resolve(false);
+      lastAutoPullAt=now;
+      return pullState(true);
+    },
     role:function(){return S.role||null},
     synced:function(){return !!getPat()}
   };
@@ -4921,7 +4982,10 @@ else wire();
     });
     wireBrand();
     document.addEventListener('visibilitychange',function(){
-      if(!document.hidden&&S.mk&&getPat()) pullState(true);
+      /* 앱으로 돌아오면(백그라운드 → 앞) 다른 기기의 변경을 한 번 당겨온다 — 토큰 없이도 가능한 읽기.
+         5초 쿨다운으로 화면 전환·알림 확인 때마다 반복 호출하지 않는다. */
+      if(document.hidden||!S.mk) return;
+      window.FamSync.pullAuto(5000);
     });
   }
 
