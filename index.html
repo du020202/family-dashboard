@@ -1018,6 +1018,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 
 /* ---------- 리스트 행 (남는 상세) ---------- */
 #m4 .m4-li{display:flex;align-items:center;gap:.6rem;padding:.7rem .95rem;border-top:1px solid #F4EFE3;width:100%;text-align:left}
+#m4 .m4-pk .m4-li:first-child{border-top:0}
 #m4 .m4-li:first-child{border-top:0}
 #m4 .m4-li .d{flex:0 0 3.4rem;min-width:0}
 #m4 .m4-li .d b{display:block;font-size:.9rem;font-weight:800;letter-spacing:-.03em;line-height:1.2}
@@ -1943,6 +1944,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
           <div class="m4-sec">
             <div class="m4-sh"><b>수령 · 예약 · 상호대차</b></div>
             <div class="m4-quick" id="m4LibSecs"></div>
+            <div class="m4-card" id="m4PickCard" style="margin-top:.55rem;display:none"></div>
             <div class="m4-card" id="m4HoldCard" style="margin-top:.55rem;display:none"></div>
           </div>
           <div class="m4-sec"><button class="m4-add" style="margin:0;width:100%;height:2.9rem;border-radius:.9rem;font-size:.98rem;text-align:center" data-act="lib-open">도서관 대시보드 열기 ↗</button></div>
@@ -3247,6 +3249,29 @@ function achReadnDetail(){
 }
 
 /* ---------- 도서관 ---------- */
+/* 수령 대기 책 이름 — '(김민형 교수의) 수학 추리 탐험대. 1, 0과1의 세계' → '수학 추리 탐험대. 1' (2026-12-01) */
+function pickupShortTitle(t){
+  var s=String(t||'').replace(/^\([^)]*\)\s*/,'').trim();
+  var i=s.indexOf(',');
+  if(i>0)s=s.slice(0,i).trim();
+  return s;
+}
+function pickupLibCounts(rows){
+  var order=[],n={};
+  (rows||[]).forEach(function(r){var k=r.lib||'';if(!n[k]){n[k]=0;order.push(k)}n[k]++});
+  return order.map(function(k){return (k?k+' ':'')+n[k]}).join(' · ');
+}
+function pickupSummary(rows,max){
+  var order=[],by={};
+  (rows||[]).forEach(function(r){
+    var k=r.lib||'';
+    if(!by[k]){by[k]=[];order.push(k)}
+    by[k].push(pickupShortTitle(r.title));
+  });
+  var out=order.map(function(k){return (k?k+' ':'')+by[k].join(', ')}).join(' / ');
+  if(max&&out.length>max)out=out.slice(0,max-1)+'…';
+  return out;
+}
 function renderLibPage(){
   var l=DATA.library||{},url=l.url||'https://du020202.github.io/library-dashboard/';
   $('#libSub').textContent='가족 3계정 · 도서관 '+((l.libs||[]).length||3)+'곳 · 대출 '+(l.loans||0)+'권 · 연체 '+(l.overdue||0);
@@ -3270,7 +3295,7 @@ function renderLibPage(){
   }).join('')||'<div class="empty3">반납할 책이 없어요</div>';
   var kid=l.kid||{},holdRows=l.holdRows||[];
   var secs=[
-    {lb:'수령 대기',dt:(l.pickup?('지금 찾아갈 책 '+l.pickup+'권'):'지금 찾아갈 책은 없어요'),num:(l.pickup||0),unit:'건',mut:!l.pickup},
+    {lb:'수령 대기',dt:(l.pickup?(pickupSummary(l.pickupRows)||('지금 찾아갈 책 '+l.pickup+'권')):'지금 찾아갈 책은 없어요'),num:(l.pickup||0),unit:'건',mut:!l.pickup},
     {lb:'예약',dt:(l.reserveByLib||''),num:(l.reserves||0),unit:'건'},
     {lb:'상호대차',dt:(holdRows.length?holdRows.map(function(h){return h.status+' · '+String(h.title).slice(0,18)+' · '+h.lib}).join(' / '):'진행 중인 상호대차가 없어요'),num:(l.holds||0),unit:'건'},
     {lb:nick('kid')+' 대출',dt:((kid.loans||[]).length?('가장 늦은 만기 '+md((kid.loans||[]).map(function(b){return b.due}).sort().pop())):'대출 중인 책이 없어요'),num:(kid.loans||[]).length,unit:'권'}
@@ -4460,11 +4485,22 @@ function m4Lib(){
   }).join('')||'<div class="m4-empty">반납할 책이 없어요</div>')+
   (base.length>3?'<button class="m4-more" data-act="m4ret">'+(M4RET?'접기':(base.length-3)+'권 더 보기')+'</button>':''));
   m4Set('m4LibSecs',
-    '<div class="m4-mt"><span class="em">수령 대기</span><b>'+(l.pickup||0)+'</b><span class="s">'+(l.pickup?'찾아갈 책':'없음')+'</span></div>'+
+    '<div class="m4-mt"><span class="em">수령 대기</span><b>'+(l.pickup||0)+'</b><span class="s">'+esc(l.pickup?(pickupLibCounts(l.pickupRows)||'찾아갈 책'):'없음')+'</span></div>'+
     '<div class="m4-mt"><span class="em">예약</span><b>'+(l.reserves||0)+'</b><span class="s">'+(libs.length||3)+'곳 합계</span></div>'+
     '<div class="m4-mt" data-act="m4hold" style="cursor:pointer"><span class="em">상호대차</span><b>'+(l.holds||0)+'</b><span class="s">'+(l.holds?'발송 중 ›':'없음')+'</span></div>'+
     '<div class="m4-mt"><span class="em">'+esc(nick('kid'))+' 대출</span><b>'+((l.kid&&l.kid.loans||[]).length)+'</b><span class="s">'+esc((l.kid&&l.kid.loans||[]).length?('만기 '+md((l.kid.loans||[]).map(function(b){return b.due}).sort().pop())):'없음')+'</span></div>');
   var holds=l.holdRows||[];
+  var picks=l.pickupRows||[];
+  var pc=m4El('m4PickCard');
+  if(pc){
+    pc.style.display=picks.length?'':'none';
+    if(picks.length){
+      pc.innerHTML='<div class="m4-pk">'+picks.map(function(r){
+        return '<button class="m4-li" data-act="lib-open"><span class="d"><b>'+esc(r.lib)+'</b><span>'+esc(r.kind||'수령')+'</span></span>'+
+          '<span class="tx">'+esc(r.title)+'<em>'+esc(member(r.whoId||r.who).role)+'</em></span></button>';
+      }).join('')+'</div>';
+    }
+  }
   var hc=m4El('m4HoldCard');
   if(hc){
     hc.style.display=holds.length?'':'none';
