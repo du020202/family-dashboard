@@ -1212,9 +1212,13 @@ html[data-role="kid"] [data-noset]{display:none!important}
 
 /* 가로가 넓고 세로가 짧은 화면(15인치 포토액자·노트북 1280×720 / 1366×768 / 1280×800):
    페이지를 카드 높이만큼 늘려 세로 스크롤되게 한다 — 카드·하단 버튼이 잘리지 않게 */
-@media (min-width:901px) and (max-height:790px){
+@media (min-width:1181px) and (max-height:820px){
   .page{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
-  .page>.grid,.page>.pgrid,.page>.ach-grid{flex:0 0 auto}
+  /* 액자 높이에 맞춰 남는 세로 공간을 카드가 끝까지 채운다(하단 빈 여백 제거).
+     내용이 그보다 길면 .page 세로 스크롤로 안전하게 넘어간다. */
+  .page>.grid,.page>.pgrid,.page>.ach-grid{flex:1 1 auto;min-height:0}
+  /* 일정 탭은 카드가 세로로 길어 스크롤하는 화면이라 자연 높이를 유지한다 */
+  .page>.pgrid.rplan{flex:0 0 auto}
   .page>.ach-grid{grid-template-rows:auto;align-items:start;row-gap:14px}
   .page>.ach-grid .ach-card-sr{min-height:246px}
 }
@@ -1373,9 +1377,36 @@ html[data-role="kid"] [data-noset]{display:none!important}
   #p-achieve .swchips{margin-top:6px}
   #p-achieve .kv{padding:4px 0}
 }
+
+/* ===== 액자 높이가 커진 만큼(720→800) 남는 세로 공간을 카드 안쪽으로 나눠 담는다 =====
+   화면 아래에 빈 띠가 남지 않게, 카드가 커진 만큼 안쪽 정보도 같이 퍼져 보이게 한다. */
+@media (min-width:1181px) and (max-height:900px){
+  /* 오늘 */
+  #p-today .libs .lib{flex:1;min-height:0}
+  /* 숲이 */
+  #p-kid .grow{flex:1;min-height:0}
+  #p-kid .gtrk{height:auto;min-height:22px}
+  #p-kid .rt{justify-content:space-between}
+  #p-kid .msgs{justify-content:flex-end}
+  /* 성취 */
+  #p-achieve .cert{justify-content:space-between}
+  /* 도서관 */
+  #p-lib .rlib{grid-template-rows:minmax(min-content,.5fr) minmax(min-content,1.5fr)}
+  #p-lib .libcards .lib{justify-content:center}
+  #p-lib .rl2 .rr{flex:1;min-height:0}
+  #p-lib #libSecs{display:flex;flex-direction:column;flex:1;min-height:0}
+  #p-lib #libSecs .sec{flex:1}
+}
+
+/* 높이가 더 넉넉한 액자(760~900px)에서는 급식 목록도 카드 높이에 맞춰 고르게 퍼진다 */
+@media (min-width:1181px) and (min-height:741px) and (max-height:900px){
+  #p-today .meal-list{justify-content:space-between}
+}
 /* 아주 작은 화면(높이 680px 미만) — 카드를 눌러 담지 않고 세로 스크롤로 안전하게 */
 @media (min-width:901px) and (max-height:680px){
-  #todayGrid{flex:0 0 auto;grid-template-rows:auto 250px auto!important}
+  /* 아주 낮은 액자 높이에서도 빈 하단이 남지 않게 — 카드가 제 최소 높이 밑으로
+     찌그러지지 않고, 넘치는 만큼만 페이지 스크롤로 본다. */
+  #todayGrid{flex:1 1 auto;grid-template-rows:auto minmax(min-content,1.05fr) minmax(min-content,1fr)!important}
 }
 
 /* 넓게 잡히는 폰 CSS 뷰포트(예: 720px)에서도 체감 글씨가 작아지지 않게 — rem 기준 자체를 키운다 */
