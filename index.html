@@ -3079,11 +3079,11 @@ function renderAch(){
   }).join('');
   renderSr();
   renderClimb();
-  var certs=allRecords().filter(function(r){return r.cat==='hanja'||r.cat==='kma'}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
+  var certs=allRecords().filter(function(r){return r.cat==='hanja'||r.cat==='kma'}).sort(function(a,b){return String(b.yk||b.date).localeCompare(String(a.yk||a.date))});
   $('#certTag').innerHTML='<b>'+certs.length+'</b>건 ›';
   $('#certList').innerHTML=certs.map(function(r){
     var tag=String(r.sub||'').split('·')[0].trim();
-    var meta=r.date?fmtDate(r.date)+(r.sub?' · '+r.sub:''):(r.note||r.sub||'');
+    var meta=r.date?fmtDate(r.date)+(r.sub?' · '+r.sub:''):([r.year,r.sub].filter(Boolean).join(' · ')||r.note||'');
     return '<div class="crow" data-act="ach-edit" data-id="'+esc(r.id)+'"><div class="seal"><b>'+esc(r.value)+'</b><small>'+esc((CAT[r.cat]||CAT.note).short)+'</small></div>'+
       '<div class="ct"><b>'+esc(r.name||r.value)+(tag?' <span class="lvl">'+esc(tag)+'</span>':'')+'</b><p>'+esc(meta)+'</p></div></div>';
   }).join('');
@@ -3232,12 +3232,14 @@ function achReadnDetail(){
      dRow('Stage',esc(st.name||'')+(st.nick?' · '+esc(st.nick):''))+
      dRow('단계 완독',(st.done==null?'—':st.done)+'/'+(st.total||'—')+'권')+
      dRow('11월 출석',(nv.attended||0)+'일')+
-     dRow('11월 완독',(nv.completed||0)+'권')+'</div>';
+     dRow('11월 완독',(nv.completed||0)+'권')+
+     (nv.studyText?dRow('11월 학습',esc(nv.studyText)):'')+'</div>';
   h+='<div class="dsec"><div class="dk">최근 학습</div>'+((r.recent||[]).map(function(q){
         return '<div class="dq"><span class="d">'+esc(q.d)+'</span><span class="t">'+esc(q.title)+'</span><b>Lv.'+esc(String(q.lv==null?'':q.lv))+' '+esc(q.kind||'')+'</b></div>';
       }).join('')||'<div class="dnote">최근 학습 기록이 없어요.</div>')+'</div>';
   h+='<div class="dsec"><div class="dk">누적</div>'+
      dRow('출석',(ttl.attended||0)+'일 <span class="dok">함께 학습 '+(ttl.together||0)+'일</span>')+
+     (r.journeyDays?dRow('리딩앤과 함께',esc(String(r.journeyDays))+'일'):'')+
      dRow('완독 메달',(r.medals||[]).map(function(m){return esc(m.n)+'회 '+esc(String(m.c))}).join(' · '))+'</div>';
   h+='<div class="dsec"><div class="dk">10월 월별 리포트</div>'+
      dRow('완독',(oct.books||0)+'권 · '+(oct.sessions||0)+'회')+
@@ -4435,13 +4437,13 @@ function m4Ach(){
     .sort(function(a,b){
       var ca=(a.cat==='hanja'||a.cat==='kma')?1:0,cb=(b.cat==='hanja'||b.cat==='kma')?1:0;
       if(ca!==cb)return cb-ca;
-      return String(b.date).localeCompare(String(a.date));
+      return String(b.yk||b.date).localeCompare(String(a.yk||a.date));
     });
   var ct=m4El('m4CertTag');
   if(ct)ct.textContent=list.length+'건';
   var shown=M4CERT?list:list.slice(0,3);
   m4Set('m4Certs',(shown.map(function(r){
-    return '<button class="m4-li" data-act="ach-edit" data-id="'+esc(r.id)+'"><span class="d"><b>'+esc(r.date?fmtDate(r.date).slice(2,7):'미정')+'</b><span>'+esc((CAT[r.cat]||CAT.note).short)+'</span></span>'+
+    return '<button class="m4-li" data-act="ach-edit" data-id="'+esc(r.id)+'"><span class="d"><b>'+esc(r.date?fmtDate(r.date).slice(2,7):(r.year||'미정'))+'</b><span>'+esc((CAT[r.cat]||CAT.note).short)+'</span></span>'+
       '<span class="tx">'+esc(r.name||r.value)+(r.sub?'<em>'+esc(r.sub)+'</em>':'')+'</span><span class="rt">'+esc(r.emoji||'✨')+'</span></button>';
   }).join('')||'<div class="m4-empty">기록이 없어요</div>')+
   (list.length>3?'<button class="m4-more" data-act="m4cert">'+(M4CERT?'접기':(list.length-3)+'건 더 보기')+'</button>':''));
