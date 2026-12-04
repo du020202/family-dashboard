@@ -4435,7 +4435,7 @@ function m4Ach(){
   m4Set('m4Ren',m4RenHtml());m4Set('m4Readn',m4ReadnHtml());
   var list=allRecords().filter(function(r){return ['hanja','kma','note','swim'].indexOf(r.cat)>=0})
     .sort(function(a,b){
-      var ca=(a.cat==='hanja'||a.cat==='kma')?1:0,cb=(b.cat==='hanja'||b.cat==='kma')?1:0;
+      var ca=(a.cat==='kma')?2:((a.cat==='hanja')?1:0),cb=(b.cat==='kma')?2:((b.cat==='hanja')?1:0);
       if(ca!==cb)return cb-ca;
       return String(b.yk||b.date).localeCompare(String(a.yk||a.date));
     });
