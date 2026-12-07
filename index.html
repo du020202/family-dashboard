@@ -482,11 +482,11 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .rt input:checked{background:var(--green2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.6l3.1 3.1L12.9 5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--green2)}
 .rt label.done{color:#93A69A;text-decoration:line-through}
 /* 메시지 */
-.msgs{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
-.msg{flex:0 0 auto;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:7px 10px;min-width:0}
+.msgs{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.msg{flex:0 0 auto;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:7px 10px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .msg .mh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--muted)}
 .msg .mh .av{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 22px}
-.msg p{font-size:14px;font-weight:700;color:var(--ink2);line-height:1.35;margin-top:4px}
+.msg p{font-size:14px;font-weight:700;color:var(--ink2);line-height:1.35;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .msg-in{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line2)}
 .msg-add{width:30px;height:30px;border-radius:10px;background:var(--mint);color:var(--green);font-size:16px;font-weight:800;display:grid;place-items:center;margin-left:4px;flex:0 0 30px}
 .msg-in .ph{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:flex;align-items:center;padding:0 10px;font-size:13.5px;font-weight:700;color:#93A69A;min-width:0}
@@ -1158,14 +1158,14 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
   font-size:1rem;font-weight:800;text-align:center}
 
 /* 메시지 */
-#m4 .m4-msg{background:#FBF9F4;border:1px solid #F1EBDD;border-radius:.9rem;padding:.6rem .7rem;margin-top:.5rem}
+#m4 .m4-msg{background:#FBF9F4;border:1px solid #F1EBDD;border-radius:.9rem;padding:.6rem .7rem;margin-top:.5rem;overflow-wrap:anywhere;word-break:break-word}
 #m4 .m4-msg:first-child{margin-top:0}
 #m4 .m4-msg .mh{display:flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:800;color:var(--muted)}
 #m4 .m4-msg .mh .m4-av{width:1.4rem;height:1.4rem;border-radius:.45rem;display:grid;place-items:center;font-size:.72rem;font-weight:800;flex:0 0 1.4rem}
 #m4 .m4-av.mom{background:var(--mombg);color:var(--mom)}
 #m4 .m4-av.dad{background:var(--dadbg);color:var(--dad)}
 #m4 .m4-av.kid{background:var(--kidbg);color:var(--kid)}
-#m4 .m4-msg p{font-size:.92rem;font-weight:700;color:var(--ink2);line-height:1.4;margin-top:.25rem}
+#m4 .m4-msg p{font-size:.92rem;font-weight:700;color:var(--ink2);line-height:1.4;margin-top:.25rem;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 #m4 .m4-msgin{display:flex;gap:.4rem;margin-top:.7rem}
 #m4 .m4-msgin input{flex:1;min-width:0;height:2.6rem;border-radius:.85rem;border:1px solid var(--line);background:#FBF9F4;
   padding:0 .7rem;font-family:inherit;font-size:.92rem;font-weight:700;color:var(--ink);outline:none}
@@ -1402,7 +1402,8 @@ html[data-role="kid"] [data-noset]{display:none!important}
   #p-kid .grow{flex:1;min-height:0}
   #p-kid .gtrk{height:auto;min-height:22px}
   #p-kid .rt{justify-content:space-between}
-  #p-kid .msgs{justify-content:flex-end}
+  #p-kid .msgs{justify-content:flex-start}
+  #p-kid .msgs > *:first-child{margin-top:auto}
   /* 성취 */
   #p-achieve .cert{justify-content:space-between}
   /* 도서관 */
@@ -1679,9 +1680,9 @@ html[data-role="kid"] [data-noset]{display:none!important}
             <div class="tw-disp" id="tw-disp">10:00</div>
             <div class="tw-bar"><i id="tw-bar" style="width:100%"></i></div>
             <div class="tw-btns">
+              <button class="tbtn" data-min="3">3분</button>
               <button class="tbtn" data-min="5">5분</button>
               <button class="tbtn on" data-min="10">10분</button>
-              <button class="tbtn" data-min="15">15분</button>
             </div>
             <button class="btn dark tw-go" id="tw-go">시작</button>
           </div>
@@ -1696,7 +1697,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
             <div class="msgs" id="msgList"></div>
             <div class="msgsync" id="msgSync" style="display:none"></div>
             <div class="msg-in" id="msgIn" style="display:none">
-              <input id="msgQuick" maxlength="60" placeholder="메시지 남기기" aria-label="가족 메시지">
+              <input id="msgQuick" maxlength="500" placeholder="메시지 남기기" aria-label="가족 메시지">
               <button data-act="msg-send">남기기</button>
             </div>
           </div>
@@ -1880,9 +1881,9 @@ html[data-role="kid"] [data-noset]{display:none!important}
               <div class="m4-tw" id="m4TwDisp">10:00</div>
               <div class="m4-twbar"><i id="m4TwBar" style="width:100%"></i></div>
               <div class="m4-twbtns">
+                <button class="m4-tb" data-act="m4tmin" data-min="3">3분</button>
                 <button class="m4-tb" data-act="m4tmin" data-min="5">5분</button>
                 <button class="m4-tb on" data-act="m4tmin" data-min="10">10분</button>
-                <button class="m4-tb" data-act="m4tmin" data-min="15">15분</button>
               </div>
               <button class="m4-twgo" data-act="m4tgo" id="m4TwGo">시작</button>
             </div>
@@ -1902,7 +1903,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
               <span class="m4-shrt"><button class="m4-shbtn" data-act="msg-add">＋ 남기기</button></span></div>
             <div class="m4-card p2">
               <div id="m4Msgs"></div>
-              <div class="m4-msgin"><input id="m4msg" maxlength="60" placeholder="메시지 남기기" aria-label="가족 메시지">
+              <div class="m4-msgin"><input id="m4msg" maxlength="500" placeholder="메시지 남기기" aria-label="가족 메시지">
                 <button data-act="m4msgsend">남기기</button></div>
             </div>
           </div>
@@ -2956,20 +2957,35 @@ function renderKidState(){
     return '<div class="ktr"><span class="tm">'+esc(r.t)+'</span><b>'+esc(r.b)+'</b><span class="st '+r.st+'">'+esc(r.lbl)+'</span></div>';
   }).join('');
 }
+/* 그 요일 학교 마지막 교시가 끝나는 시각 — 주간학습안내(교시 수)를 우선하고, 없으면 주간 기본 교시 수 */
+function schoolEndFor(dateStr){
+  var info=DATA.school||{},pt=info.periodTimes||STD_PT,dow=dt(dateStr).getDay();
+  if(dow<1||dow>5)return info.end||'13:00';
+  var n=0,sd=schoolFor(dateStr);
+  if(sd&&(sd.periods||[]).length)n=sd.periods.length;
+  else n=((info.week||{})[String(dow)]||[]).length;
+  if(!n)return info.end||'13:00';
+  return ((pt[Math.min(n,pt.length)-1]||[])[1])||info.end||'13:00';
+}
 function renderGantt(){
   var G0=480,G1=1140,pct=function(t){return (t-G0)/(G1-G0)*100};
   var d=new Date(),NDOW=d.getDay();
   var rows=[1,2,3,4,5,6];
   var info=DATA.school||{};
+  var wk=weekdaysOf(ymd(today()));
   $('#ghours').innerHTML=[8,10,12,14,16,18].map(function(x){return '<span style="left:'+pct(x*60)+'%">'+pad(x)+'</span>'}).join('');
   var html=rows.map(function(dow){
     var blocks=[];
-    if(dow>=1&&dow<=5)blocks.push({s:'08:50',e:'13:00',t:'학교',c:'sch'});
+    /* 학교 영역은 그날 실제 마지막 교시 끝까지 — 화요일 6교시(13:50~14:30)도 보이게 */
+    if(dow>=1&&dow<=5)blocks.push({s:info.start||'08:50',e:schoolEndFor(wk[dow-1]),t:'학교',c:'sch'});
     ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
       blocks.push({s:it.time,e:it.end||hm(mins(it.time)+60),
         t:blockLabel(it.subject),
         c:(it.subject==='weblis'?'web':'sub')});
     });
+    blocks.sort(function(a,b){return mins(a.s)-mins(b.s)});
+    /* 하교 직후 20분 이내에 피아노·클라이밍이 시작하면 학교 영역을 그 시작까지 이어 붙인다(빈 칸 방지) */
+    if(blocks.length>1&&blocks[0].c==='sch'){var gap=mins(blocks[1].s)-mins(blocks[0].e);if(gap>0&&gap<=20)blocks[0].e=blocks[1].s}
     var ticks=[10,12,14,16].map(function(x){return '<span class="gline" style="left:'+pct(x*60)+'%"></span>'}).join('');
     var nowLine=(dow===NDOW&&nowM()>=G0&&nowM()<=G1)?'<span class="gnow" style="left:'+pct(nowM())+'%"><i></i></span>':'';
     var bl=blocks.map(function(b){
@@ -3012,13 +3028,55 @@ function renderTimer(){
     $$('.m4-qmb-b').forEach(function(b){b.style.background=(+b.getAttribute('data-min')===timer.min)?'#FFF2D2':''});
   }
 }
+/* ---------- 알림음 (Web Audio) ----------
+   브라우저는 사용자 클릭 없이는 소리를 못 내므로, ‘시작’을 누른 그 순간 AudioContext 를 열어 두고
+   타이머가 끝날 때 차임벨을 울린다. */
+var AC=null;
+function audioUnlock(){
+  try{
+    var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    if(!AC)AC=new C();
+    if(AC.state==='suspended')AC.resume();
+    /* 무음 1프레임을 재생해 잠금을 확실히 풀어 둔다(안드로이드·iOS 공통) */
+    var s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,AC.sampleRate);
+    s.connect(AC.destination);s.start(0);
+    return AC;
+  }catch(e){return null}
+}
+function chime(){
+  var ac=AC;if(!ac)return;
+  try{
+    var t0=ac.currentTime+0.03;
+    var notes=[[659.25,0],[880,0.16],[1108.73,0.32],[1318.51,0.48]];  /* E5 · A5 · C#6 · E6 맑은 아르페지오 */
+    [0,1.75].forEach(function(off){                                  /* 두 번 울려 놓치지 않게 */
+      notes.forEach(function(n){
+        var t=t0+off+n[1];
+        var o=ac.createOscillator(),g=ac.createGain();
+        o.type='sine';o.frequency.setValueAtTime(n[0],t);
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(.2,t+0.02);
+        g.gain.exponentialRampToValueAtTime(.0006,t+1.5);
+        o.connect(g);g.connect(ac.destination);
+        o.start(t);o.stop(t+1.55);
+        var o2=ac.createOscillator(),g2=ac.createGain();            /* 옥타브 배음으로 종 느낌 */
+        o2.type='sine';o2.frequency.setValueAtTime(n[0]*2, t);
+        g2.gain.setValueAtTime(0,t);
+        g2.gain.linearRampToValueAtTime(.05,t+0.02);
+        g2.gain.exponentialRampToValueAtTime(.0005,t+0.7);
+        o2.connect(g2);g2.connect(ac.destination);
+        o2.start(t);o2.stop(t+0.75);
+      });
+    });
+  }catch(e){}
+}
 function timerStart(){
   if(timer.running)return;
+  audioUnlock();
   if(timer.left<=0)timer.left=timer.min*60;
   timer.running=true;renderTimer();
   timer.tick=setInterval(function(){
     timer.left--;
-    if(timer.left<=0){timer.left=0;clearInterval(timer.tick);timer.running=false;renderTimer();toast('⏰ '+timer.min+'분 끝났어요!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return}
+    if(timer.left<=0){timer.left=0;clearInterval(timer.tick);timer.running=false;renderTimer();chime();toast('⏰ '+timer.min+'분 끝났어요!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}return}
     renderTimer();
   },1000);
 }
@@ -3464,7 +3522,7 @@ function mMsg(){
   openSheet(sheetHead('가족 메시지 남기기')+
     '<div class="row3"><div class="field3"><label>보내는 사람</label><select id="msgFrom">'+opts+'</select></div>'+
     '<div class="field3"><label>받는 사람</label><select id="msgTo">'+opts+'</select></div></div>'+
-    '<div class="field3"><label>메시지</label><textarea id="msgText" maxlength="120" placeholder="예: 수영 잘했어! 저녁엔 피자 🍕"></textarea></div>'+
+    '<div class="field3"><label>메시지</label><textarea id="msgText" maxlength="500" placeholder="예: 수영 잘했어! 저녁엔 피자 🍕"></textarea></div>'+
     '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">취소</button>'+
     '<button class="b3-primary" data-act="msg-save">남기기</button></div>');
 }
@@ -4400,13 +4458,19 @@ function m4TtRows(){
   if(M4TT==='today'){
     var tl=kidTimeline(ymd(today()));
     if(!tl.length)return '<div class="m4-empty">오늘은 학교·학원 일정이 없어요.<br>‘전체’에서 주간 시간표를 볼 수 있어요.</div>';
-    return tl.slice(0,8).map(function(x){
+    return tl.slice(0,10).map(function(x){
       return '<div class="m4-li"><span class="d"><b>'+esc(x.start)+'</b><span>'+esc(x.end)+'</span></span>'+
         '<span class="tx">'+esc(x.label)+(x.detail?'<em>'+esc(String(x.detail).slice(0,40))+'</em>':'')+'</span>'+
         '<span class="rt">'+esc(x.kind==='acad'?'학원':(x.kind==='lunch'?'급식':'학교'))+'</span></div>';
     }).join('');
   }
-  var rows=[{t:info.start||'08:50',d:'월~금',n:schoolName(),em:(info.end||'13:00')+' 하교',tag:'학교'}];
+  /* 하교 시각은 요일별 실제 마지막 교시 기준 — 화요일만 6교시(14:30 하교) */
+  var wk=weekdaysOf(ymd(today())),ends={},uniq=[];
+  [1,2,3,4,5].forEach(function(dw){ends[dw]=schoolEndFor(wk[dw-1]);if(uniq.indexOf(ends[dw])<0)uniq.push(ends[dw])});
+  var emTxt=uniq[0]+' 하교';
+  if(uniq.length>1)emTxt+=' · '+[1,2,3,4,5].filter(function(dw){return ends[dw]!==uniq[0]})
+    .map(function(dw){return DAY[dw]+' '+ends[dw]}).join(' · ');
+  var rows=[{t:info.start||'08:50',d:'월~금',n:schoolName(),em:emTxt,tag:'학교'}];
   var g={},order=[];
   (DATA.weekly||[]).forEach(function(w){(w.items||[]).forEach(function(it){
     var k=it.time+'|'+it.title;
@@ -4568,7 +4632,7 @@ function m4QuickTimer(){
     '<div style="text-align:center"><div id="m4QTwDisp" style="font-size:3.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">'+tmText(timer.left)+'</div>'+
     '<div style="height:.7rem;border-radius:99px;background:#F0EBDF;margin:.9rem 0 0;overflow:hidden"><i id="m4QTwBar" style="display:block;height:100%;border-radius:99px;background:var(--green);width:'+(timer.min?Math.max(0,Math.min(100,timer.left/(timer.min*60)*100)):0)+'%"></i></div></div>'+
     '<div class="m4-qmb" style="display:flex;gap:8px;margin-top:14px">'+
-      [5,10,15].map(function(n){return '<button class="b3-ghost m4-qmb-b" style="flex:1;height:44px;border-radius:12px;font-size:16px;font-weight:800" data-act="m4tmin" data-min="'+n+'">'+n+'분</button>'}).join('')+'</div>'+
+      [3,5,10].map(function(n){return '<button class="b3-ghost m4-qmb-b" style="flex:1;height:44px;border-radius:12px;font-size:16px;font-weight:800" data-act="m4tmin" data-min="'+n+'">'+n+'분</button>'}).join('')+'</div>'+
     '<div class="foot3"><button class="b3-primary" data-act="m4tgo" id="m4QTwGo" style="height:50px">'+(timer.running?'잠시 멈춤':(timer.left===timer.min*60?'시작':'계속'))+'</button></div>'+
     '<div class="sheetnote3">아이 탭의 타이머와 같은 시간이에요. 화면을 닫아도 계속돼요.</div>');
   renderTimer();
