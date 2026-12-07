@@ -3016,9 +3016,8 @@ function jadamWeekLabel(sel,days){
 }
 function jadamFootHtml(){
   var J=jadamMeta(),hours=J.hours||'점심 11:30–14:00 · 저녁 17:30–20:00';
-  var h='<b>운영시간</b> <span>'+esc(hours)+(J.closed?' · '+esc(J.closed):'')+'</span>';
-  if(J.note)h+='<em>'+esc(J.note)+'</em>';
-  return h;
+  /* 라벨·안내문(note)은 2026-12-07 두영 님 요청으로 표시하지 않는다 */
+  return '<span>'+esc(hours)+(J.closed?' · '+esc(J.closed):'')+'</span>';
 }
 function renderJadam(){
   var body=$('#planJadam');if(!body)return;
