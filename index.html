@@ -1550,6 +1550,14 @@ html[data-role="kid"] [data-noset]{display:none!important}
   .pateye2[data-shown="1"] .eye-hide{display:block}
   @media (max-width:400px){ .pateye2{width:34px;height:34px;right:3px} .patrow2 .patinput2{padding-right:44px} }
 
+
+  /* ---------- 토큰 원클릭 전달 (10분 임시) ---------- */
+  .relay2{margin-top:2px}
+  .relay2 .row2>.relaybtn2{min-width:100%;white-space:normal;line-height:1.35;word-break:keep-all}
+  .relay2 .hint2 b{font-weight:800}
+  .relayhint2.ok{color:#14724F!important;font-weight:800}
+  .relaybtn2[disabled]{opacity:.55}
+
 </style></head>
 <body>
 
@@ -1585,6 +1593,14 @@ html[data-role="kid"] [data-noset]{display:none!important}
       권한은 <b>Contents: Read and write</b> 만 주면 됩니다. 토큰은 이 브라우저에만 저장됩니다.</p>
     <a class="hint2" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">토큰 만들기 ↗</a>
     <div class="row2"><button id="pushNow2" class="prim2">지금 저장</button><button id="pullNow2" class="ghost2">새로 받기</button></div>
+    <div class="relay2" id="relay2">
+      <div class="fldlbl2">토큰 원클릭 전달 · 10분간</div>
+      <div class="row2"><button id="patSend2" class="ghost2 relaybtn2" data-noset>다른 기기로 토큰 보내기</button></div>
+      <div class="row2"><button id="patTake2" class="ghost2 relaybtn2">등록된 기기에서 토큰 가져오기</button></div>
+      <p class="hint2" id="relayHint2">토큰이 있는 기기에서 [보내기]를 누르면 10분 동안 암호화된 상태 파일 안에
+        임시로 담깁니다. 새 기기에서는 [가져오기] 한 번이면 토큰을 다시 붙여넣지 않아도 됩니다.</p>
+    </div>
+
     <div class="row2" data-noset><button id="lockNow2" class="ghost2">🔒 잠그기</button><button id="wipeLocal2" class="ghost2">이 기기 기억 지우기</button></div>
     <p class="hint2" data-noset>아이 태블릿 모드로 바꾸려면 이 화면을 닫고 화면 왼쪽 위 <b>🏡 로고</b>를 5번 두드린 뒤,
       잠금 화면에서 아이 비밀번호를 입력하세요.</p>
@@ -4909,18 +4925,44 @@ else wire();
   }
   /* 상태 파일 읽기 — 토큰이 있으면 GitHub Contents API(CDN 지연 없음)를 먼저, 실패하면 Pages 파일로.
      토큰이 없으면 Pages 파일을 캐시 없이 당겨온다. */
-  function readStateEnv(){
-    if(!getPat()) return fetchJson(STATE_PATH);
-    return fetch(api(STATE_PATH)+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:ghHeaders()}).then(function(r){
+  function contentsJson(j){
+    if(!j||!j.content) throw new Error('api 내용 없음');
+    var bin=atob(String(j.content).replace(/[\r\n]/g,''));
+    var a=new Uint8Array(bin.length),i;
+    for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+    return JSON.parse(unutf8(a.buffer));
+  }
+  /* Contents API 로 state.enc.json 봉투 읽기 — auth 를 주면 그 토큰을, 없으면 공개 읽기 */
+  function apiState(auth){
+    var h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    if(auth) h['Authorization']='Bearer '+auth;
+    return fetch(api(STATE_PATH)+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:h}).then(function(r){
+      if(r.status===401) throw new Error('토큰이 올바르지 않습니다 (401)');
+      if(r.status===403) throw new Error('이 토큰에 저장소 권한이 없어요 (403)');
       if(!r.ok) throw new Error('api HTTP '+r.status);
       return r.json();
-    }).then(function(j){
-      if(!j||!j.content) throw new Error('api 내용 없음');
-      var bin=atob(String(j.content).replace(/[\r\n]/g,''));
-      var a=new Uint8Array(bin.length),i;
-      for(i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
-      return JSON.parse(unutf8(a.buffer));
-    }).catch(function(){ return fetchJson(STATE_PATH) });
+    }).then(contentsJson);
+  }
+  function readStateEnv(){
+    if(!getPat()) return fetchJson(STATE_PATH);
+    return apiState(getPat()).catch(function(){ return fetchJson(STATE_PATH) });
+  }
+  /* Pages CDN 캐시를 건너뛰는 읽기 — API(토큰 없이 공개 조회) → 실패하면 Pages 파일을 캐시 무시하고 */
+  function readStateEnvFresh(){
+    var p=apiState(getPat()||null);
+    if(getPat()) p=p.catch(function(){ return apiState(null) });
+    return p.catch(function(){
+      return fetch(STATE_PATH+'?t='+Date.now(),{cache:'reload'}).then(function(r){
+        if(!r.ok) throw new Error(STATE_PATH+' HTTP '+r.status);
+        return r.json();
+      });
+    });
+  }
+  /* 상태를 localStorage 에 남길 때는 임시 전달 토큰(patRelay)을 빼고 남긴다 — 기기에 토큰이 굳지 않게 */
+  function persistState(st){
+    var copy=st;
+    if(st&&st.patRelay){copy=JSON.parse(JSON.stringify(st));delete copy.patRelay}
+    lsSet(K_STATE,JSON.stringify(copy));
   }
 
   /* ---- 기본 상태 (state.enc.json 이 없을 때) ---- */
@@ -4947,7 +4989,9 @@ else wire();
     if(!S.mk||!state) return Promise.resolve(false);
     if(!getPat()){syncState('토큰 없음 — 지금은 이 기기에만 저장됩니다',true);return Promise.resolve(false)}
     var env, content;
+    stripRelay(state);                       /* 만료된 임시 전달 데이터는 조용히 제거 */
     var body=JSON.parse(JSON.stringify(state));
+    stripRelay(body);
     body.updatedAt=new Date().toISOString();
     body.device=state.device||deviceName();
     state.updatedAt=body.updatedAt;
@@ -4963,7 +5007,7 @@ else wire();
       if(r.status===409) throw {conflict:true};
       if(!r.ok) return r.json().catch(function(){return{}}).then(function(j){throw new Error((j&&j.message)||('HTTP '+r.status))});
       lsSet(K_AT,state.updatedAt); lsSet(K_SYNC,state.updatedAt);
-      lsSet(K_STATE,JSON.stringify(state));
+      persistState(state);
       pill('GitHub에 저장됨 ✓');
       syncState('GitHub에 저장됨 ✓ ('+new Date().toLocaleTimeString('ko-KR')+')');
       try{window.FamRefreshBadge&&window.FamRefreshBadge()}catch(e){}
@@ -4994,6 +5038,11 @@ else wire();
     if(!S.mk) return Promise.resolve(false);
     return readStateEnv().then(function(env){return decEnv(env,S.mk)}).then(function(rem){
       if(!rem||!rem.updatedAt) return false;
+      /* 만료된 임시 전달 토큰은 쓰지 않고, 토큰이 있는 기기라면 원경에서도 한 번 지운다(조용히) */
+      if(stripRelay(rem)&&getPat()&&!relayCleanPushed){
+        relayCleanPushed=true;
+        setTimeout(function(){queuePush()},0);
+      }
       var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
       var dirty=(localAt&&localAt!==syncedAt);
       if(dirty&&localAt>rem.updatedAt){
@@ -5003,7 +5052,7 @@ else wire();
       }
       if(rem.updatedAt>((state&&state.updatedAt)||'')){
         var before=((state&&state.messages)||[]).length;
-        state=rem; lsSet(K_STATE,JSON.stringify(state)); lsSet(K_AT,rem.updatedAt); lsSet(K_SYNC,rem.updatedAt);
+        state=rem; persistState(state); lsSet(K_AT,rem.updatedAt); lsSet(K_SYNC,rem.updatedAt);
         if(window.FamUI) window.FamUI.refresh(state);
         var added=((rem.messages||[]).length)-before;
         if(added>0) toast('가족 메시지 '+added+'개가 도착했어요');
@@ -5055,6 +5104,7 @@ else wire();
     if(!S.mounted){window.FamUI.mount(data,state);S.mounted=true}
     else window.FamUI.refresh(state);
     var dh=$('deviceHint2');if(dh)dh.textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
+    updateRelayUI();
   }
 
   /* ---- 잠금 해제 ----
@@ -5089,6 +5139,7 @@ else wire();
           if(my!==S.seq) return R({ok:false,kind:'stale'});
           if(opts.auto&&S.typedAt) return R({ok:false,kind:'stale'});
           var st=rem||defaultState();
+          stripRelay(st);
           var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
           var dirty=(localAt&&localAt!==syncedAt);
           if(local&&dirty&&(local.updatedAt||'')>(st.updatedAt||'')) st=local;
@@ -5097,7 +5148,7 @@ else wire();
           lsSet(K_REM,rem_ck?'1':'0');
           if(rem_ck) lsSet(K_PIN,pin); else lsDel(K_PIN);
           lsSet(K_ROLE,role);
-          lsSet(K_STATE,JSON.stringify(st));
+          persistState(st);
           lsSet(K_AT,st.updatedAt||''); lsSet(K_SYNC,(rem&&rem.updatedAt)||st.updatedAt||'');
           mount(d,st,role);
           S.fails=0;
@@ -5118,7 +5169,7 @@ else wire();
   window.FamSync={
     changed:function(st){
       state=st;
-      lsSet(K_STATE,JSON.stringify(st));
+      persistState(st);
       lsSet(K_AT,st.updatedAt||new Date().toISOString());
       if(getPat()) queuePush();
       else syncState('토큰 없음 — 지금은 이 기기에만 저장됩니다',true);
@@ -5160,6 +5211,7 @@ else wire();
     syncState(pat?'토큰 등록됨 · 변경이 자동으로 저장됩니다':'토큰 없음 — 지금은 이 기기에만 저장됩니다',!pat);
     if(state) $('nightAutoChk').checked=state.nightAuto!==false;
     $('deviceHint2').textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
+    updateRelayUI();
   }
   function closeSettings(){var s=$('setSheet');if(s)s.classList.remove('on');resetPatEye()}
   /* GitHub 토큰 입력란 — 눈 아이콘으로 가리기 ↔ 보기 */
@@ -5187,9 +5239,112 @@ else wire();
       resetPatEye();
       syncState('토큰 확인됨 ✓ 이제 변경이 자동 저장됩니다');
       toast('동기화 토큰 등록 완료 ✓');
+      updateRelayUI();
       try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}   /* 동기화 배지도 바로 갱신 */
       queuePush();
     }).catch(function(err){lsDel(K_PAT);syncState('토큰 저장 실패: '+(err.message||err),true)});
+  }
+
+  /* ================= 토큰 원클릭 전달 (10분 임시) =================
+     보내는 기기:  settings → 원격 최신 state 병합 → state.patRelay={pat,expiresAt} → pushState
+                    (state.enc.json 전체가 S.mk 로 암호화되므로 저장소에는 암호문만 올라간다)
+     받는 기기:  settings → readStateEnvFresh → decEnv → patRelay 확인 → 토큰 검증 → 저장
+                    → 원격 state 에서 patRelay 삭제 → pushState(저장소에 토큰을 남기지 않음) */
+  var RELAY_MS=10*60*1000;
+  var relayCleanPushed=false;
+  function isParent(){return S.role==='mom'||S.role==='dad'}
+  function relayValid(r){return !!(r&&typeof r.pat==='string'&&r.pat.length>20&&typeof r.expiresAt==='number'&&r.expiresAt>Date.now())}
+  /* 만료된 patRelay 제거 — 제거했으면 true */
+  function stripRelay(o){
+    if(o&&o.patRelay&&!relayValid(o.patRelay)){delete o.patRelay;return true}
+    return false;
+  }
+  function relayPending(){return relayValid(state&&state.patRelay)}
+  function relayBusy(on){
+    ['patSend2','patTake2'].forEach(function(id){var b=$(id);if(b)b.disabled=!!on});
+  }
+  function updateRelayUI(){
+    var b=$('patSend2'),h=$('relayHint2'),pat=getPat();
+    if(b) b.style.display=(pat&&isParent())?'':'none';
+    if(!h) return;
+    h.className='hint2';
+    if(relayPending()){
+      var m=Math.max(1,Math.ceil((state.patRelay.expiresAt-Date.now())/60000));
+      h.innerHTML='전달 준비 중 — 남은 시간 약 '+m+'분. 다른 기기 설정에서 <b>[등록된 기기에서 토큰 가져오기]</b>를 누르세요.';
+      h.className='hint2 relayhint2 ok';
+    }else if(pat){
+      if(isParent()) h.innerHTML='이 기기의 토큰을 10분 동안 암호화된 상태 파일 안에 임시로 담아 다른 기기로 옮깁니다. 토큰 원문은 화면에 표시되지 않습니다.';
+      else h.innerHTML='아이 모드에서는 토큰을 다른 기기로 보낼 수 없어요.';
+    }else{
+      h.innerHTML='토큰이 있는 기기에서 <b>[다른 기기로 토큰 보내기]</b>를 먼저 누른 뒤, 여기를 한 번 누르면 됩니다. (10분 안에)';
+    }
+  }
+  /* 원격이 더 최신이면 이 기기 상태로 받아들인다(토큰 전달 전 병합) */
+  function adoptRemote(rem){
+    if(!rem||!rem.updatedAt) return false;
+    if((rem.updatedAt||'')>((state&&state.updatedAt)||'')){
+      state=rem;persistState(state);lsSet(K_AT,rem.updatedAt);lsSet(K_SYNC,rem.updatedAt);
+      try{window.FamUI&&window.FamUI.refresh(state)}catch(e){}
+      return true;
+    }
+    return false;
+  }
+  function sendPatRelay(){
+    if(!S.mk) return toast('먼저 잠금을 풀어 주세요');
+    var pat=getPat();
+    if(!pat){syncState('이 기기에 저장된 토큰이 없어요 — 먼저 위에서 토큰을 저장해 주세요.',true);return}
+    if(!isParent()){syncState('아이 모드에서는 토큰을 보낼 수 없어요 — 부모 화면에서 해 주세요.',true);return}
+    relayBusy(true);syncState('원격 최신 상태를 받아 병합하는 중…');
+    readStateEnvFresh().then(function(env){return decEnv(env,S.mk)},function(){return null}).then(function(rem){
+      adoptRemote(rem);
+      if(!state) throw new Error('상태를 읽지 못했습니다');
+      state.patRelay={pat:pat,expiresAt:Date.now()+RELAY_MS};
+      return pushState();
+    }).then(function(ok){
+      relayBusy(false);
+      if(!ok){syncState('전달 준비 실패 — 원격 저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.',true);updateRelayUI();return}
+      syncState('10분간 임시 전달 준비됨 — 다른 기기 설정에서 [가져오기]를 누르세요');
+      toast('10분간 임시 전달 준비됨');
+      updateRelayUI();
+    }).catch(function(err){
+      relayBusy(false);
+      syncState('전달 준비 실패: '+((err&&err.message)||err),true);
+      updateRelayUI();
+    });
+  }
+  function takePatRelay(){
+    if(!S.mk) return toast('먼저 잠금을 풀어 주세요');
+    relayBusy(true);syncState('다른 기기가 보낸 토큰을 확인하는 중…');
+    var rem=null;
+    readStateEnvFresh().then(function(env){return decEnv(env,S.mk)}).then(function(r){
+      rem=r||null;
+      var rl=rem&&rem.patRelay;
+      if(!relayValid(rl)) throw {none:true};
+      var pat=rl.pat;
+      return apiState(pat).then(function(){return pat});   /* 저장소 접근 가능한 토큰인지 확인 */
+    }).then(function(pat){
+      if(!pat) throw {none:true};
+      lsSet(K_PAT,pat);                                    /* 토큰 원문은 화면에 표시하지 않는다 */
+      var base=(rem&&(rem.updatedAt||'')>((state&&state.updatedAt)||''))?rem:state;
+      if(base&&base!==state){state=base;lsSet(K_AT,state.updatedAt||new Date().toISOString());lsSet(K_SYNC,state.updatedAt||'')}
+      if(state) delete state.patRelay;                     /* 원격에서 임시 전달 데이터 제거 */
+      persistState(state);
+      try{window.FamUI&&window.FamUI.refresh(state)}catch(e){}
+      syncState('토큰 가져오기 완료 ✓ — 임시 전달 데이터를 지우는 중…');
+      return pushState().then(function(ok){
+        relayBusy(false);updateRelayUI();
+        if(!ok){syncState('토큰은 등록했어요. 다만 임시 전달 데이터 삭제는 실패했어요 — 10분 뒤 자동 만료됩니다.',true);return}
+        syncState('토큰 가져오기 완료 ✓ 이제 이 기기에서도 바로 저장됩니다');
+        toast('토큰 가져오기 완료 ✓');
+      });
+    }).catch(function(err){
+      relayBusy(false);updateRelayUI();
+      if(err&&err.none){
+        syncState('전달 중인 토큰이 없거나 만료됐어요. 토큰이 있는 기기에서 [다른 기기로 토큰 보내기]를 먼저 눌러 주세요.',true);
+      }else{
+        syncState('토큰 가져오기 실패: '+((err&&err.message)||err),true);
+      }
+    });
   }
 
   var submitting=false;
@@ -5263,7 +5418,10 @@ else wire();
     var pe=$('patEye2');if(pe)pe.addEventListener('click',function(){setPatEye($('patInput2').type==='password')});
     var ps=$('patSave2');if(ps)ps.addEventListener('click',savePat);
     var pc=$('patClear2');if(pc)pc.addEventListener('click',function(){lsDel(K_PAT);syncState('토큰을 지웠습니다 — 이 기기에만 저장됩니다',true);toast('토큰을 지웠습니다');
+      updateRelayUI();
       try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}});
+    var psd=$('patSend2');if(psd)psd.addEventListener('click',sendPatRelay);
+    var ptk=$('patTake2');if(ptk)ptk.addEventListener('click',takePatRelay);
     var pn=$('pushNow2');if(pn)pn.addEventListener('click',function(){window.FamSync.pushNow()});
     var pl=$('pullNow2');if(pl)pl.addEventListener('click',function(){window.FamSync.pullNow()});
     var ln=$('lockNow2');if(ln)ln.addEventListener('click',function(){closeSettings();lockUI()});
