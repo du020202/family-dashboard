@@ -2324,7 +2324,12 @@ function norm(){
 function save(opts){
   if(!S)return;
   S.updatedAt=new Date().toISOString();
-  try{localStorage.setItem('fd.state',JSON.stringify(S))}catch(e){}
+  /* 임시 전달 토큰(patRelay)은 이 기기에 남기지 않는다 — 메모리·저장소용으로만 쓰고 localStorage 에는 빼고 남긴다 */
+  try{
+    var cp=S;
+    if(S.patRelay){cp=JSON.parse(JSON.stringify(S));delete cp.patRelay}
+    localStorage.setItem('fd.state',JSON.stringify(cp))
+  }catch(e){}
   try{window.FamSync&&window.FamSync.changed&&window.FamSync.changed(S)}catch(e){}
   if(!opts||!opts.quiet)renderAll();
 }
