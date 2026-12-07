@@ -4642,7 +4642,7 @@ function m4QuickDoc(){
   var h='<div class="field3"><label>오늘 급식</label><div class="sheetnote3" style="color:var(--ink2);font-size:16px;margin-top:0">'+
     (meal?esc((meal.dishes||[]).join(' · '))+(meal.kcal?' · '+esc(meal.kcal)+' kcal':''):'오늘 식단 정보가 없어요')+'</div></div>';
   h+='<div class="field3"><label>오늘 시간표</label>'+
-    (tl.length?tl.slice(0,8).map(function(x){
+    (tl.length?tl.slice(0,10).map(function(x){
       return '<div class="listrow3"><span class="g">'+esc(x.start)+' '+esc(x.label)+'</span><span class="d">'+esc(x.end)+'</span></div>';
     }).join(''):'<div class="sheetnote3">오늘은 학교·학원 일정이 없어요.</div>')+'</div>';
   openSheet(sheetHead('급식 · 시간표')+h+'<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button><button class="b3-primary" data-act="m4docopen">주간 학습 안내 ›</button></div>');
