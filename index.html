@@ -1497,6 +1497,22 @@ html[data-role="kid"] [data-noset]{display:none!important}
   html[data-role="kid"] #lockBtn{display:none!important}
   .brand{cursor:default;-webkit-user-select:none;user-select:none}
 
+
+  /* ---------- GitHub 토큰 입력란 눈(보기/숨기기) 토글 ---------- */
+  .patrow2{position:relative;display:block}
+  .patrow2 .patinput2{width:100%;padding-right:48px}
+  .pateye2{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;
+    display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:inherit;
+    opacity:.6;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pateye2:hover{background:rgba(120,150,130,.16);opacity:.95}
+  .pateye2[data-shown="1"]{opacity:1}
+  .pateye2:focus-visible{outline:2px solid currentColor;outline-offset:1px;opacity:1}
+  .pateye2 svg{width:19px;height:19px;display:block;pointer-events:none}
+  .pateye2 .eye-hide{display:none}
+  .pateye2[data-shown="1"] .eye-on{display:none}
+  .pateye2[data-shown="1"] .eye-hide{display:block}
+  @media (max-width:400px){ .pateye2{width:34px;height:34px;right:3px} .patrow2 .patinput2{padding-right:44px} }
+
 </style></head>
 <body>
 
@@ -1522,7 +1538,10 @@ html[data-role="kid"] [data-noset]{display:none!important}
     <div class="syncstate2" id="syncState2">—</div>
     <div class="toggle2" data-noset><input type="checkbox" id="nightAutoChk"><span>🌙 밤 9시 30분 이후 화면 보호(시계)</span></div>
     <label class="fldlbl2" for="patInput2">GitHub 토큰 (기기 간 동기화)</label>
-    <input id="patInput2" class="patinput2" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <div class="patrow2">
+      <input id="patInput2" class="patinput2" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+      <button type="button" class="pateye2" id="patEye2" aria-label="토큰 보기" aria-pressed="false" title="토큰 보기"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12s3.5-6.6 9.9-6.6S21.9 12 21.9 12s-3.5 6.6-9.9 6.6S2.1 12 2.1 12Z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12s3.5-6.6 9.9-6.6c1.7 0 3.1.5 4.4 1.2M21.9 12s-3.5 6.6-9.9 6.6c-1.7 0-3.1-.5-4.4-1.2"/><path d="M9.7 9.7a3.2 3.2 0 0 0 4.6 4.6"/><path d="M3.4 3.4l17.2 17.2"/></svg></button>
+    </div>
     <div class="row2"><button id="patSave2" class="prim2">토큰 저장</button><button id="patClear2" class="ghost2">토큰 삭제</button></div>
     <p class="hint2">토큰을 넣으면 엄마 폰·아빠 폰·거실 태블릿의 변경(할 일·루틴·메시지·일정·성취 기록·상태)
       이 저장소 <b>du020202/family-dashboard</b> 에 <b>암호화된 채로</b> 자동 저장되고, 다른 기기에서 주기적으로 받아옵니다.
@@ -5025,12 +5044,25 @@ else wire();
     /* 아이 태블릿 모드에서도 동기화(토큰) 설정만 열 수 있다 — 나머지는 data-noset 으로 숨김 */
     s.classList.add('on');
     $('patInput2').value='';
+    resetPatEye();
     var pat=getPat();
     syncState(pat?'토큰 등록됨 · 변경이 자동으로 저장됩니다':'토큰 없음 — 지금은 이 기기에만 저장됩니다',!pat);
     if(state) $('nightAutoChk').checked=state.nightAuto!==false;
     $('deviceHint2').textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
   }
-  function closeSettings(){var s=$('setSheet');if(s)s.classList.remove('on')}
+  function closeSettings(){var s=$('setSheet');if(s)s.classList.remove('on');resetPatEye()}
+  /* GitHub 토큰 입력란 — 눈 아이콘으로 가리기 ↔ 보기 */
+  function setPatEye(shown){
+    var inp=$('patInput2'), btn=$('patEye2');
+    if(!inp||!btn) return;
+    shown=!!shown;
+    inp.type=shown?'text':'password';
+    btn.setAttribute('data-shown',shown?'1':'0');
+    btn.setAttribute('aria-pressed',shown?'true':'false');
+    btn.setAttribute('aria-label',shown?'토큰 가리기':'토큰 보기');
+    btn.setAttribute('title',shown?'토큰 가리기':'토큰 보기');
+  }
+  function resetPatEye(){setPatEye(false)}
   function savePat(){
     var v=String(($('patInput2')||{}).value||'').trim();
     if(v.length<20){syncState('토큰이 너무 짧습니다. github_pat_… 전체를 붙여넣어 주세요.',true);return}
@@ -5041,6 +5073,7 @@ else wire();
       if(r.status===403) throw new Error('권한 부족 — Contents: Read and write 필요');
       if(r.status!==200&&r.status!==404) throw new Error('HTTP '+r.status);
       $('patInput2').value='';
+      resetPatEye();
       syncState('토큰 확인됨 ✓ 이제 변경이 자동 저장됩니다');
       toast('동기화 토큰 등록 완료 ✓');
       try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}   /* 동기화 배지도 바로 갱신 */
@@ -5116,6 +5149,7 @@ else wire();
     var lb=$('lockBtn');if(lb)lb.addEventListener('click',function(){lockUI()});
     var cls=document.querySelectorAll('[data-close2]');
     for(var i=0;i<cls.length;i++)cls[i].addEventListener('click',closeSettings);
+    var pe=$('patEye2');if(pe)pe.addEventListener('click',function(){setPatEye($('patInput2').type==='password')});
     var ps=$('patSave2');if(ps)ps.addEventListener('click',savePat);
     var pc=$('patClear2');if(pc)pc.addEventListener('click',function(){lsDel(K_PAT);syncState('토큰을 지웠습니다 — 이 기기에만 저장됩니다',true);toast('토큰을 지웠습니다');
       try{if(window.FamUI&&state)window.FamUI.refresh(state)}catch(e){}});
