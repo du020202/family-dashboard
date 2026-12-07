@@ -404,6 +404,25 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .pmealr .ds em{font-style:normal;display:block;font-size:13px;font-weight:700;color:var(--muted)}
 .pmealr.miss .ds{color:var(--muted);font-weight:700}
 .pmealnote{font-size:13px;font-weight:700;color:var(--muted);line-height:1.45;margin-top:7px;padding-top:7px;border-top:1px solid var(--line2)}
+/* 자연을 담은 식탁 주간메뉴 */
+.pjadam{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.pjd{border:1px solid var(--line2);background:var(--card2);border-radius:14px;padding:9px 11px 10px;min-width:0}
+.pjd.today{border-color:#BFDCCB;background:var(--mint)}
+.pjd.miss{opacity:.8}
+.pjd .hd{display:flex;align-items:baseline;gap:5px;margin-bottom:6px}
+.pjd .hd b{font-size:14px;font-weight:800;color:var(--green2)}
+.pjd.today .hd b{color:var(--green)}
+.pjd .hd span{font-size:13px;font-weight:700;color:var(--muted)}
+.pjd .pr{display:flex;gap:6px;align-items:flex-start;padding-top:4px}
+.pjd .pr+.pr{border-top:1px dashed var(--line);margin-top:4px}
+.pjd .pr i{flex:0 0 30px;font-style:normal;font-size:12.5px;font-weight:800;color:var(--green);line-height:1.35;padding-top:1px}
+.pjd .pr i.dn{color:#A3315A}
+.pjd .pr b{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--ink);line-height:1.32;letter-spacing:-.03em}
+.pjd .pr b.no{color:var(--muted);font-weight:700}
+.pjadamfoot{margin-top:10px;padding-top:9px;border-top:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--muted);line-height:1.5}
+.pjadamfoot b{font-weight:800;color:var(--green2);margin-right:2px}
+.pjadamfoot em{display:block;font-style:normal;color:var(--muted)}
+.pjdempty{font-size:14px;font-weight:700;color:var(--muted);padding:10px 2px}
 .porig{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;flex:0 0 auto}
 .porig .chbtn{height:34px;font-size:13px}
 /* 옛 자료 탭 (뷰어·퀵시트에서 재사용) */
@@ -1107,6 +1126,24 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4-mealr .ds em{font-style:normal;display:block;font-size:.78rem;font-weight:800;color:var(--muted)}
 #m4 .m4-mealr.miss .ds{color:var(--muted)}
 #m4 .m4-mealnote{padding:.55rem .95rem .7rem;font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.45;border-top:1px dashed #F1EBDD}
+/* 자연을 담은 식탁 주간메뉴 */
+#m4 .m4-jd{display:flex;flex-direction:column}
+#m4 .m4-jdr{display:flex;gap:.55rem;padding:.6rem .95rem;border-top:1px solid #F7F2E7;min-width:0}
+#m4 .m4-jdr:first-child{border-top:0}
+#m4 .m4-jdr.today{background:#F3FAF5}
+#m4 .m4-jdr .dw{flex:0 0 3rem;min-width:0}
+#m4 .m4-jdr .dw b{display:block;font-size:.84rem;font-weight:800;color:var(--mint-ink);line-height:1.2}
+#m4 .m4-jdr .dw span{display:block;font-size:.78rem;font-weight:800;color:var(--muted);margin-top:.1rem}
+#m4 .m4-jdr .ds{flex:1;min-width:0}
+#m4 .m4-jdl{display:flex;gap:.4rem;align-items:flex-start;min-width:0}
+#m4 .m4-jdl+.m4-jdl{margin-top:.32rem}
+#m4 .m4-jdl i{flex:0 0 2.1rem;font-style:normal;font-size:.76rem;font-weight:800;color:var(--mint-ink);line-height:1.45}
+#m4 .m4-jdl i.dn{color:#B23A66}
+#m4 .m4-jdl b{flex:1;min-width:0;font-size:.88rem;font-weight:800;color:var(--ink2);line-height:1.38}
+#m4 .m4-jdl b.no{color:var(--muted);font-weight:700}
+#m4 .m4-jdnote{padding:.55rem .95rem .7rem;font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.45;border-top:1px dashed #F1EBDD}
+#m4 .m4-jdnote b{font-weight:800;color:var(--mint-ink);margin-right:.15rem}
+#m4 .m4-jdnote em{display:block;font-style:normal;color:var(--muted)}
 #m4 .m4-drow{font-size:.9rem;font-weight:700;color:var(--ink2);line-height:1.4;display:flex;gap:.5rem;padding:.45rem 0;
   border-top:1px dashed #F1EBDD;min-width:0}
 #m4 .m4-drow:first-child{border-top:0}
@@ -1664,6 +1701,11 @@ html[data-role="kid"] [data-noset]{display:none!important}
             </div>
           </div>
 
+          <div class="card" style="grid-column:span 12" id="planJadamCard">
+            <div class="ch"><span class="ic">🍽️</span><b>자연을 담은 식탁</b><span class="tag" id="planJadamTag">이번 주</span></div>
+            <div id="planJadam"></div>
+          </div>
+
           <div class="card" style="grid-column:span 12">
             <div class="ch"><span class="ic">✅</span><b>가족 할 일 전체</b><span class="tag" id="planTodoTag">—</span></div>
             <div class="todocols" id="planTodoCols"></div>
@@ -1881,6 +1923,10 @@ html[data-role="kid"] [data-noset]{display:none!important}
               <button class="m4-obtn" data-act="m4docorigin" data-kind="plan">📄 주간학습안내 원본</button>
               <button class="m4-obtn" data-act="m4docorigin" data-kind="weblis" id="m4WbOrigin">📚 학원 12월 안내</button>
             </div>
+          </div>
+          <div class="m4-sec" id="m4JadamSec">
+            <div class="m4-sh"><b>🍽️ 자연을 담은 식탁</b><span class="cnt" id="m4JadamTag">이번 주</span></div>
+            <div class="m4-card m4-jd" id="m4JadamBody" style="padding:.2rem 0 .35rem"></div>
           </div>
           <div class="m4-sec">
             <div class="m4-sh"><b>D-day</b><span class="cnt">가족</span><span class="m4-shrt"><button class="m4-shbtn" data-act="dday-manage" data-noset>편집 ›</button></span></div>
@@ -2949,8 +2995,53 @@ function renderMealWeek(){
   if(DATA.mealNote)h+='<div class="pmealnote">'+esc(DATA.mealNote)+'</div>';
   body.innerHTML=h;
 }
+/* ---------- 자연을 담은 식탁(자담식) 주간메뉴 ---------- */
+function jadamMeta(){return (DATA&&DATA.jadamMeals)||{}}
+function jadamDaysOf(sel){
+  /* 학교 식단표와 같은 주 기준 · 자담식은 화~토 운영(월·일·공휴일 휴무) */
+  var mon=dt(weekdaysOf(sel)[0]),out=[];
+  for(var i=1;i<=5;i++){var x=new Date(mon);x.setDate(mon.getDate()+i);out.push(ymd(x))}
+  return out;
+}
+function jadamOf(ds){
+  var ws=jadamMeta().weeks||[];
+  for(var i=0;i<ws.length;i++){var d=(ws[i].days||{})[ds];if(d)return d}
+  return null;
+}
+function jadamHas(sel){return jadamDaysOf(sel).some(function(ds){return !!jadamOf(ds)})}
+function jadamWeekLabel(sel,days){
+  var ws=jadamMeta().weeks||[],f=days[0],l=days[days.length-1];
+  for(var i=0;i<ws.length;i++){var w=ws[i];if(w.from&&w.to&&w.from<=l&&w.to>=f)return md(w.from)+'–'+md(w.to)}
+  return md(f)+'–'+md(l);
+}
+function jadamFootHtml(){
+  var J=jadamMeta(),hours=J.hours||'점심 11:30–14:00 · 저녁 17:30–20:00';
+  var h='<b>운영시간</b> <span>'+esc(hours)+(J.closed?' · '+esc(J.closed):'')+'</span>';
+  if(J.note)h+='<em>'+esc(J.note)+'</em>';
+  return h;
+}
+function renderJadam(){
+  var body=$('#planJadam');if(!body)return;
+  var sel=planSel(),days=jadamDaysOf(sel),todayS=ymd(today());
+  var tg=$('#planJadamTag');if(tg)tg.textContent=jadamWeekLabel(sel,days);
+  var h='';
+  if(!jadamHas(sel)){
+    h='<div class="pjdempty">주간메뉴가 아직 게시되지 않았어요</div>';
+  }else{
+    h='<div class="pjadam">'+days.map(function(ds){
+      var d=dt(ds),m=jadamOf(ds);
+      if(!m)return '<div class="pjd miss"><div class="hd"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></div>'+
+        '<div class="pr"><b class="no">메뉴 없음</b></div></div>';
+      return '<div class="pjd'+(ds===todayS?' today':'')+'"><div class="hd"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></div>'+
+        '<div class="pr"><i>점심</i><b>'+esc(m.lunch||'—')+'</b></div>'+
+        '<div class="pr"><i class="dn">저녁</i><b>'+esc(m.dinner||'—')+'</b></div></div>';
+    }).join('')+'</div>';
+  }
+  h+='<div class="pjadamfoot">'+jadamFootHtml()+'</div>';
+  body.innerHTML=h;
+}
 function renderDocs(){
-  renderPlanDay();renderMealWeek();
+  renderPlanDay();renderMealWeek();renderJadam();
   var wb=$('#wbOrigin');if(wb)wb.textContent='📚 '+String((DATA.weblis||{}).short||'학원')+' '+String((DATA.weblis||{}).label||'학습 안내');
 }
 
@@ -4426,6 +4517,24 @@ function m4MealHtml(){
   return h;
 }
 
+function m4JadamHtml(){
+  var sel=m4PlanSel(),days=jadamDaysOf(sel),todayS=ymd(today()),h='';
+  if(!jadamHas(sel)){
+    h='<div class="m4-jdnote" style="border-top:0;padding-top:.8rem">주간메뉴가 아직 게시되지 않았어요</div>';
+  }else{
+    h='<div class="m4-jd">'+days.map(function(ds){
+      var d=dt(ds),m=jadamOf(ds);
+      var b=m?('<div class="m4-jdl"><i>점심</i><b>'+esc(m.lunch||'—')+'</b></div>'+
+               '<div class="m4-jdl"><i class="dn">저녁</i><b>'+esc(m.dinner||'—')+'</b></div>')
+             :'<div class="m4-jdl"><b class="no">메뉴 없음</b></div>';
+      return '<div class="m4-jdr'+(ds===todayS?' today':'')+'"><span class="dw"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></span>'+
+        '<span class="ds">'+b+'</span></div>';
+    }).join('')+'</div>';
+  }
+  h+='<div class="m4-jdnote">'+jadamFootHtml()+'</div>';
+  return h;
+}
+
 function m4DdaysHtml(){
   var ds=(ddays()||[]).filter(function(x){return diffDays(x.date)>=0}).slice(0,2),ed=canManage();
   var tones=['butter','sky','mint','lilac'];
@@ -4455,6 +4564,9 @@ function m4Plan(){
   var days=weekdaysOf(m4PlanSel()),mt=m4El('m4MealTag');
   if(mt)mt.textContent=md(days[0])+'–'+md(days[4]);
   m4Set('m4MealBody',m4MealHtml());
+  var jd=jadamDaysOf(m4PlanSel()),jt=m4El('m4JadamTag');
+  if(jt)jt.textContent=jadamWeekLabel(m4PlanSel(),jd);
+  m4Set('m4JadamBody',m4JadamHtml());
   m4FitSw();
 }
 
