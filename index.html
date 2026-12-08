@@ -417,12 +417,21 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .pjd .pr+.pr{border-top:1px dashed var(--line);margin-top:4px}
 .pjd .pr i{flex:0 0 32px;font-style:normal;font-size:13px;font-weight:800;color:var(--green);line-height:1.35;padding-top:1px}
 .pjd .pr i.dn{color:#A3315A}
-.pjd .pr b{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--ink);line-height:1.32;letter-spacing:-.03em}
+.pjd .pr b{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--ink);line-height:1.32;letter-spacing:-.03em;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .pjd .pr b.no{color:var(--muted);font-weight:700}
 .pjadamfoot{margin-top:10px;padding-top:9px;border-top:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--muted);line-height:1.5}
 .pjadamfoot b{font-weight:800;color:var(--green2);margin-right:2px}
 .pjadamfoot em{display:block;font-style:normal;color:var(--muted)}
 .pjdempty{font-size:14px;font-weight:700;color:var(--muted);padding:10px 2px}
+/* 2026-12-08 태블릿(901~1160px)은 5칸 폭이 좁아 메뉴가 옆 칸을 침범했다 —
+   점심/저녁 라벨을 메뉴 위로 올려 메뉴가 칸 폭을 다 쓰게 하고, '&' 기준으로 줄바꿈한다. */
+@media (min-width:901px) and (max-width:1160px){
+  .pjd{padding:8px 10px 10px}
+  .pjd .pr{display:block}
+  .pjd .pr i{display:block;flex:none;font-size:12.5px;line-height:1.3;padding-top:0;margin-bottom:1px}
+  .pjd .pr b{display:block;font-size:13.5px;line-height:1.3}
+}
 .porig{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;flex:0 0 auto}
 .porig .chbtn{height:34px;font-size:13px}
 /* 옛 자료 탭 (뷰어·퀵시트에서 재사용) */
@@ -3541,9 +3550,14 @@ function pickupDueLead(rows){
    값은 data_src.pickup_return_summary 가 최신 loans·reserves·holds 에서 계산해 내려준다.
    같은 도서관에서 다른 계정이 이미 대출 중인 책(중복)은 '중복 취소 시 N권'으로 같이 적는다.
    compact=true 는 PC 도서관 탭(높이 빠듯한 카드)용 — 한 도서관을 한 줄로 접는다. */
+/* 수령 전 반납 필요 칩 이름 — 2026-12-08 두영 님 지시로 이 섹션만 '숲이' 대신 '숲'(두영·숲·흙).
+   data_src 가 계정마다 내려주는 label 을 먼저 쓰고, 없으면 기존 nick 으로 돌아간다. */
+function pickName(a){
+  return (a&&a.label)||nick((a&&(a.whoId||a.who))||'fam');
+}
 function retChip(a,compact){
   return '<span class="ac'+(a.need?' hot':' ok')+(a.dup?' dup':'')+'">'+
-    '<b>'+esc(nick(a.whoId||a.who))+'</b> '+(a.need?a.need+'권':'0권')+
+    '<b>'+esc(pickName(a))+'</b> '+(a.need?a.need+'권':'0권')+
     (a.dup?(compact?'<i>*</i>':('<i>'+(a.needDup<a.need?('중복 '+a.dup+'권 취소 시 '+a.needDup+'권'):('중복 '+a.dup+'권 취소해도 '+a.need+'권'))+'</i>')):'')+
     '</span>';
 }
@@ -3566,7 +3580,7 @@ function pickupReturnHtml(l,compact){
       h+='<div class="lret-line"><b>'+esc(g.lib)+'</b><span class="cap">한도 '+(g.limit?g.limit+'권':'미확인')+'</span>'+
          '<span class="chips">'+chips+'</span></div>';
       (g.accounts||[]).forEach(function(a){
-        if(a.dup)foot.push(esc(nick(a.whoId||a.who))+' 중복 '+a.dup+'권은 데스크 취소 시 '+a.needDup+'권');
+        if(a.dup)foot.push(esc(pickName(a))+' 중복 '+a.dup+'권은 데스크 취소 시 '+a.needDup+'권');
       });
     }else{
       h+='<div class="lret-lib"><div class="lh"><b>'+esc(g.lib)+'</b>'+
@@ -4973,7 +4987,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261208204113';
+  var BUILD='20261208210135';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
