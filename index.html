@@ -3479,6 +3479,13 @@ function pickupSummary(rows,max){
   if(max&&out.length>max)out=out.slice(0,max-1)+'…';
   return out;
 }
+/* 수령 대기 수령 기한 — 책두레는 도착일 포함 3일(12/08 도착 → 12/10까지, 카카오 알림톡 '대출가능일').
+   한 날짜로 끝나면 '12/10까지', 여러 날짜면 '가장 급한 12/10까지'. (2026-12-08) */
+function pickupDueLead(rows){
+  var ds=(rows||[]).map(function(r){return r.until}).filter(Boolean).sort();
+  if(!ds.length)return '';
+  return (ds[0]===ds[ds.length-1])?(md(ds[0])+'까지'):('가장 급한 '+md(ds[0])+'까지');
+}
 function renderLibPage(){
   var l=DATA.library||{},url=l.url||'https://du020202.github.io/library-dashboard/';
   $('#libSub').textContent='가족 3계정 · 도서관 '+((l.libs||[]).length||3)+'곳 · 대출 '+(l.loans||0)+'권 · 연체 '+(l.overdue||0);
@@ -3502,7 +3509,7 @@ function renderLibPage(){
   }).join('')||'<div class="empty3">반납할 책이 없어요</div>';
   var kid=l.kid||{},holdRows=l.holdRows||[];
   var secs=[
-    {lb:'수령 대기',dt:(l.pickup?(pickupSummary(l.pickupRows)||('지금 찾아갈 책 '+l.pickup+'권')):'지금 찾아갈 책은 없어요'),num:(l.pickup||0),unit:'건',mut:!l.pickup},
+    {lb:'수령 대기',dt:(l.pickup?(function(){var s=pickupSummary(l.pickupRows)||('지금 찾아갈 책 '+l.pickup+'권');var d=pickupDueLead(l.pickupRows);return d?(d+' · '+s):s})():'지금 찾아갈 책은 없어요'),num:(l.pickup||0),unit:'건',mut:!l.pickup},
     {lb:'예약',dt:(l.reserveByLib||''),num:(l.reserves||0),unit:'건'},
     {lb:'상호대차',dt:(holdRows.length?holdRows.map(function(h){return h.status+' · '+String(h.title).slice(0,18)+' · '+h.lib}).join(' / '):'진행 중인 상호대차가 없어요'),num:(l.holds||0),unit:'건'},
     {lb:nick('kid')+' 대출',dt:((kid.loans||[]).length?('가장 늦은 만기 '+md((kid.loans||[]).map(function(b){return b.due}).sort().pop())):'대출 중인 책이 없어요'),num:(kid.loans||[]).length,unit:'권'}
@@ -4752,7 +4759,7 @@ function m4Lib(){
     pc.style.display=picks.length?'':'none';
     if(picks.length){
       pc.innerHTML='<div class="m4-pk">'+picks.map(function(r){
-        return '<button class="m4-li" data-act="lib-open"><span class="d"><b>'+esc(r.lib)+'</b><span>'+esc(r.kind||'수령')+'</span></span>'+
+        return '<button class="m4-li" data-act="lib-open"><span class="d"><b>'+esc(r.lib)+'</b><span>'+esc(r.kind||'수령')+(r.until?' · '+md(r.until)+'까지':'')+'</span></span>'+
           '<span class="tx">'+esc(r.title)+'<em>'+esc(member(r.whoId||r.who).role)+'</em></span></button>';
       }).join('')+'</div>';
     }
