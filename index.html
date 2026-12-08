@@ -3550,7 +3550,7 @@ function pickupDueLead(rows){
    값은 data_src.pickup_return_summary 가 최신 loans·reserves·holds 에서 계산해 내려준다.
    같은 도서관에서 다른 계정이 이미 대출 중인 책(중복)은 '중복 취소 시 N권'으로 같이 적는다.
    compact=true 는 PC 도서관 탭(높이 빠듯한 카드)용 — 한 도서관을 한 줄로 접는다. */
-/* 수령 전 반납 필요 칩 이름 — 2026-12-08 두영 님 지시로 이 섹션만 '숲이' 대신 '숲'(두영·숲·흙).
+/* 수령 전 반납 필요 칩 이름 — 2026-12-08 두영 님 지시로 이 섹션만 아이 이름을 '숲'으로 적는다(두영·숲·흙).
    data_src 가 계정마다 내려주는 label 을 먼저 쓰고, 없으면 기존 nick 으로 돌아간다. */
 function pickName(a){
   return (a&&a.label)||nick((a&&(a.whoId||a.who))||'fam');
@@ -4987,7 +4987,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261208210140';
+  var BUILD='20261208210158';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
