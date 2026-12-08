@@ -563,6 +563,18 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4RetCard .lret-lib .lh{font-size:13.5px}
 #m4RetCard .lret .ac{font-size:13.5px;padding:4px 9px}
 #m4RetCard .lret-foot{font-size:13px}
+/* 모바일 수령 전 반납 카드 — 내부 여백·줄간격·앞뒤 카드 간격 (2026-12-08 두영 님 "여백없이 너무 붙어있어") */
+#m4 #m4RetCard{padding:1rem .95rem .95rem;margin-top:.7rem}
+#m4RetCard .lret{gap:.5rem}
+#m4RetCard .lret-h{gap:.45rem;line-height:1.32}
+#m4RetCard .lret-h .mut{line-height:1.35}
+#m4RetCard .lret-sum{line-height:1.5}
+#m4RetCard .lret-lib{gap:.42rem;padding-top:.55rem}
+#m4RetCard .lret-lib .lh{gap:.45rem;line-height:1.32}
+#m4RetCard .lret-lib .chips{gap:.4rem}
+#m4RetCard .lret .ac{line-height:1.35}
+#m4RetCard .lret-foot{line-height:1.45;margin-top:.1rem}
+#m4 #m4PickCard,#m4 #m4HoldCard{margin-top:.7rem}
 /* PC 도서관 탭(compact) — 한 도서관을 한 줄로, 높이를 적게 */
 .lret.compact{gap:4px}
 .lret.compact .lret-h{font-size:13.5px;gap:4px}
@@ -2064,9 +2076,9 @@ html[data-role="kid"] [data-noset]{display:none!important}
           <div class="m4-sec">
             <div class="m4-sh"><b>수령 · 예약 · 상호대차</b></div>
             <div class="m4-quick" id="m4LibSecs"></div>
-            <div class="m4-card" id="m4RetCard" style="margin-top:.55rem;display:none"></div>
-            <div class="m4-card" id="m4PickCard" style="margin-top:.55rem;display:none"></div>
-            <div class="m4-card" id="m4HoldCard" style="margin-top:.55rem;display:none"></div>
+            <div class="m4-card" id="m4RetCard" style="display:none"></div>
+            <div class="m4-card" id="m4PickCard" style="display:none"></div>
+            <div class="m4-card" id="m4HoldCard" style="display:none"></div>
           </div>
           <div class="m4-sec"><button class="m4-add" style="margin:0;width:100%;height:2.9rem;border-radius:.9rem;font-size:.98rem;text-align:center" data-act="lib-open">도서관 대시보드 열기 ↗</button></div>
         </div>
@@ -4933,6 +4945,8 @@ window.FamUI={
     }catch(e){console.error('mount',e)}
   },
   refresh:function(state){S=state;norm();try{renderAll()}catch(e){console.error('refresh',e)}},
+  /* 데이터·상태를 통째로 받아 다시 그린다 — 셸이 새 data.enc.json 을 받았을 때 (2026-12-08) */
+  refreshData:function(data,state){DATA=data;S=state;norm();try{renderAll();tick()}catch(e){console.error('refreshData',e)}},
   data:function(){return DATA},
   state:function(){return S},
   _timer:timer
@@ -4958,6 +4972,9 @@ else wire();
   var S={mk:null,role:null,mounted:false,fails:0,lockUntil:0,seq:0,typedAt:0};
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
+  /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
+  var BUILD='20261208203025';
+  var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -5200,9 +5217,64 @@ else wire();
     var app=document.querySelector('.app');if(app)app.hidden=false;
     var lock=$('lock');if(lock)lock.classList.add('off');
     if(!S.mounted){window.FamUI.mount(data,state);S.mounted=true}
+    else if(window.FamUI.refreshData) window.FamUI.refreshData(data,state);
     else window.FamUI.refresh(state);
     var dh=$('deviceHint2');if(dh)dh.textContent='이 기기: '+deviceName()+' · 암호화 AES-256-GCM';
     updateRelayUI();
+  }
+
+  /* ---- 새 데이터·새 화면 자동 반영 (2026-12-08) ----
+     기기를 켜 둔 채로 두면 처음 연 화면(index.html)과 데이터(data.enc.json)가 그대로 남아
+     새로 만든 칸이 안 보이거나 도서관 값이 어제 것으로 남는다. 5분마다 확인해서
+     ① 데이터 암호문이 바뀌었으면 바로 다시 그리고 ② 화면(빌드)이 새것이면 한가할 때 새로고침한다. */
+  var lastFullChk=0;
+  function refreshDataIfChanged(){
+    if(!S.mk) return Promise.resolve(false);
+    var ae=document.activeElement;
+    if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return Promise.resolve(false);   /* 쓰는 중이면 건너뛴다 */
+    return fetchJson(DATA_PATH).then(function(env){
+      if(env.ct===dataCt) return false;
+      return decEnv(env,S.mk).then(function(d){
+        dataCt=env.ct; data=d; mount(d,state,S.role); return true;
+      });
+    }).catch(function(){return false});
+  }
+  /* 지금 쓰는 중인지 — 타이머·시트·보기·입력 중이면 새로고침하지 않는다 */
+  function canReload(){
+    try{ if(window.FamUI&&FamUI._timer&&FamUI._timer.running) return false; }catch(e){ return false; }
+    var ids=['setSheet','sheetApp','viewer'], i, el;
+    for(i=0;i<ids.length;i++){ el=$(ids[i]); if(el&&el.classList.contains('on')) return false; }
+    var ae=document.activeElement;
+    if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
+    return true;
+  }
+  /* 원격 ui.txt 의 빌드 번호가 지금 화면보다 새것일 때만(newBuild > BUILD) 새로고침한다 —
+     CDN 에 옛값이 남아 있어도 되돌아가며 무한 새로고침하지 않도록 한 빌드당 한 번만 한다. */
+  function checkBuild(){
+    if(buildBusy||!BUILD||BUILD.indexOf('__')===0) return;
+    buildBusy=true;
+    fetch('ui.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+      buildBusy=false;
+      t=(t||'').trim();
+      if(/^\d{14}$/.test(t)&&/^\d{14}$/.test(BUILD)&&t>BUILD) newBuild=t;
+      if(newBuild) tryBuildReload();
+    },function(){buildBusy=false});
+  }
+  function tryBuildReload(){
+    if(!newBuild||!canReload()) return;    /* 쓰는 중이면 다음 확인 때 다시 */
+    try{
+      if(sessionStorage.getItem('fd.reloadFor')===newBuild) return;
+      sessionStorage.setItem('fd.reloadFor',newBuild);
+    }catch(e){}
+    setTimeout(function(){ location.reload(); },1200);
+  }
+  function periodicCheck(force){
+    if(!S.mk) return;
+    var now=Date.now();
+    if(!force&&now-lastFullChk<60000) return;
+    lastFullChk=now;
+    refreshDataIfChanged();
+    checkBuild();
   }
 
   /* ---- 잠금 해제 ----
@@ -5232,7 +5304,7 @@ else wire();
       if(my!==S.seq) return R({ok:false,kind:'stale'});
       if(!slot) return R({ok:false,kind:'badpin'});
       var mk=slot.key, role=slot.role;
-      return fetchJson(DATA_PATH).then(function(env){return decEnv(env,mk)}).then(function(d){
+      return fetchJson(DATA_PATH).then(function(env){dataCt=env.ct;return decEnv(env,mk)}).then(function(d){
         return fetchJson(STATE_PATH).then(function(env){return decEnv(env,mk)},function(){return null}).then(function(rem){
           if(my!==S.seq) return R({ok:false,kind:'stale'});
           if(opts.auto&&S.typedAt) return R({ok:false,kind:'stale'});
@@ -5251,6 +5323,7 @@ else wire();
           mount(d,st,role);
           S.fails=0;
           if(getPat()){ if(dirty&&ls(K_AT)) queuePush(); setTimeout(function(){pullState(true)},1200); }
+          setTimeout(function(){periodicCheck(true)},15000);   /* 배포된 새 데이터·새 화면 확인 */
           return R({ok:true,role:role});
         });
       });
@@ -5275,15 +5348,19 @@ else wire();
     pushNow:function(){ if(!S.mk) return toast('먼저 잠금을 풀어 주세요'); queuePush(); },
     pullNow:function(){
       if(!S.mk) return toast('먼저 잠금을 풀어 주세요'), Promise.resolve(false);
-      /* ↻ 새로고침 — 토큰 없이도 읽기는 당겨온다. 올리지 못한 이 기기 변경이 있으면 그 사실을 알린다. */
+      /* ↻ 새로고침 — 토큰 없이도 읽기는 당겨온다. 올리지 못한 이 기기 변경이 있으면 그 사실을 알린다.
+         급식·날씨·도서관 같은 데이터(data.enc.json)도 함께 새로 받는다 (2026-12-08). */
       return pullState(false).then(function(ok){
-        if(ok) return ok;
-        var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
-        var dirty=!!(localAt&&syncedAt&&localAt!==syncedAt);
-        if(dirty&&!getPat()) toast('이 기기의 변경은 토큰이 없어 못 올렸어요 — ⚙️ 설정에서 토큰을 넣어 주세요');
-        else if(dirty) toast('내 변경을 먼저 올렸어요 · 잠시 뒤 다시 눌러 주세요');
-        else toast('이미 최신 상태예요');
-        return ok;
+        return refreshDataIfChanged().then(function(changed){
+          if(changed){ toast('최신 내용으로 새로 고쳤어요'); return true; }
+          if(ok) return ok;
+          var localAt=ls(K_AT)||'', syncedAt=ls(K_SYNC)||'';
+          var dirty=!!(localAt&&syncedAt&&localAt!==syncedAt);
+          if(dirty&&!getPat()) toast('이 기기의 변경은 토큰이 없어 못 올렸어요 — ⚙️ 설정에서 토큰을 넣어 주세요');
+          else if(dirty) toast('내 변경을 먼저 올렸어요 · 잠시 뒤 다시 눌러 주세요');
+          else toast('이미 최신 상태예요');
+          return ok;
+        });
       });
     },
     /* 탭 전환·백그라운드 복귀용 — 쿨다운(기본 5초) 안의 연속 호출은 건어뛴다 */
@@ -5539,6 +5616,7 @@ else wire();
          5초 쿨다운으로 화면 전환·알림 확인 때마다 반복 호출하지 않는다. */
       if(document.hidden||!S.mk) return;
       window.FamSync.pullAuto(5000);
+      periodicCheck();   /* 새 데이터·새 화면도 함께 확인 (60초 쿨다운) */
     });
   }
 
@@ -5569,6 +5647,7 @@ else wire();
       try{$('pinInput').focus()}catch(e){}
     }
     setInterval(function(){if(S.mk) pullState(true)},60000);   /* 읽기는 토큰 없이도 받아온다 */
+    setInterval(periodicCheck,300000);   /* 5분마다: 새 데이터면 다시 그리고, 새 화면이면 한가할 때 새로고침 */
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
