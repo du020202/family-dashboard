@@ -403,6 +403,12 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .pmealr .ds{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.4}
 .pmealr .ds em{font-style:normal;display:block;font-size:13px;font-weight:700;color:var(--muted)}
 .pmealr.miss .ds{color:var(--muted);font-weight:700}
+/* 오늘 식단 행 — 자연을 담은 식탁(.pjd.today)과 같은 민트 톤 */
+.pmealr.today{background:var(--mint);border-radius:10px;box-shadow:inset 0 0 0 1px #BFDCCB;
+  border-top-color:transparent;padding-left:9px;padding-right:9px;margin-left:-9px;margin-right:-9px}
+.pmealr.today .dw{color:var(--green)}
+.pmealr.today .dw span{color:var(--green2)}
+.pmealr.today .ds em{color:var(--green2)}
 .pmealnote{font-size:13px;font-weight:700;color:var(--muted);line-height:1.45;margin-top:7px;padding-top:7px;border-top:1px solid var(--line2)}
 /* 자연을 담은 식탁 주간메뉴 */
 .pjadam{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
@@ -1183,6 +1189,9 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4-mealr .ds{flex:1;min-width:0;font-size:.86rem;font-weight:700;color:var(--ink2);line-height:1.38}
 #m4 .m4-mealr .ds em{font-style:normal;display:block;font-size:.78rem;font-weight:800;color:var(--muted)}
 #m4 .m4-mealr.miss .ds{color:var(--muted)}
+/* 오늘 식단 줄 — 자연을 담은 식탁(#m4 .m4-jdr.today)과 같은 민트 톤 */
+#m4 .m4-mealr.today{background:#F3FAF5;border-top-color:transparent}
+#m4 .m4-mealr.today .dw b{color:var(--green)}
 #m4 .m4-mealnote{padding:.55rem .95rem .7rem;font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.45;border-top:1px dashed #F1EBDD}
 /* 자연을 담은 식탁 주간메뉴 */
 #m4 .m4-jd{display:flex;flex-direction:column}
@@ -3070,7 +3079,7 @@ function renderMealWeek(){
   var h=days.map(function(ds){
     var m=meals[ds],d=dt(ds),miss=!m;
     var missTxt=ds>todayS?(dt(ds).getMonth()+1)+'월 식단 미게시 (게시 전)':'식단 정보 없음';
-    return '<div class="pmealr'+(miss?' miss':'')+'"><span class="dw">'+DAY[d.getDay()]+'<span>'+esc(md(ds))+'</span></span>'+
+    return '<div class="pmealr'+(ds===todayS?' today':'')+(miss?' miss':'')+'"><span class="dw">'+DAY[d.getDay()]+'<span>'+esc(md(ds))+'</span></span>'+
       '<span class="ds">'+(miss?esc(missTxt):esc((m.dishes||[]).join(' · '))+(m.kcal?'<em>'+esc(m.kcal)+' kcal</em>':''))+'</span></div>';
   }).join('');
   if(DATA.mealNote)h+='<div class="pmealnote">'+esc(DATA.mealNote)+'</div>';
@@ -3682,7 +3691,7 @@ function docTable(kind){
     return '<div class="vmsg3" style="text-align:left;color:var(--ink)">이번 주 급식표 (나이스 제공)</div>'+
       '<table style="width:100%;border-collapse:collapse;font-size:14px">'+keys.map(function(k){
         var m=meals[k]||{},d=dt(k);
-        return '<tr><th style="text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap">'+DAY[d.getDay()]+' '+md(k)+'</th>'+
+        return '<tr'+(k===ymd(today())?' style="background:var(--mint)"':'')+'><th style="text-align:left;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap">'+DAY[d.getDay()]+' '+md(k)+'</th>'+
           '<td style="padding:6px 8px;border-top:1px solid var(--line)">'+esc((m.dishes||[]).join(' · '))+'</td>'+
           '<td style="padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap">'+esc(m.kcal||'')+' kcal</td></tr>';
       }).join('')+'</table>';
@@ -4643,7 +4652,7 @@ function m4MealHtml(){
   h+=days.map(function(ds){
     var m=meals[ds],d=dt(ds),miss=!m;
     var missTxt=ds>todayS?(dt(ds).getMonth()+1)+'월 식단 미게시':'식단 정보 없음';
-    return '<div class="m4-mealr'+(miss?' miss':'')+'"><span class="dw"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></span>'+
+    return '<div class="m4-mealr'+(ds===todayS?' today':'')+(miss?' miss':'')+'"><span class="dw"><b>'+DAY[d.getDay()]+'</b><span>'+esc(md(ds))+'</span></span>'+
       '<span class="ds">'+(miss?esc(missTxt):esc((m.dishes||[]).join(' · '))+(m.kcal?'<em>'+esc(m.kcal)+' kcal</em>':''))+'</span></div>';
   }).join('');
   if(DATA.mealNote)h+='<div class="m4-mealnote">'+esc(DATA.mealNote)+'</div>';
@@ -4987,7 +4996,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261209121703';
+  var BUILD='20261209132333';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
