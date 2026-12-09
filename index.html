@@ -550,6 +550,13 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .sec .num{font-size:24px;font-weight:800;letter-spacing:-.03em;flex:0 0 auto}
 .sec .num small{font-size:13px;font-weight:800;color:var(--muted);margin-left:2px}
 .sec .num.mut{color:#9AAAA0}
+/* 섹션을 눌러 상세로 들어가는 줄 — 상호대차 (2026-12-09) */
+#p-lib .sec.act{cursor:pointer;border-radius:10px;transition:background .15s}
+#p-lib .sec.act:hover{background:#F4F8F5}
+#p-lib .sec.act .ch{flex:0 0 auto;font-style:normal;font-size:17px;font-weight:800;color:var(--muted);margin-left:-3px}
+@keyframes libsec{0%{background:var(--mint);box-shadow:inset 0 0 0 2px rgba(20,114,79,.45)}
+  70%{background:rgba(231,242,235,.55);box-shadow:inset 0 0 0 2px rgba(20,114,79,.12)}100%{background:transparent;box-shadow:none}}
+#p-lib .sec.liblit{animation:libsec 1.8s ease-out 1}
 .plink{display:inline-flex;align-items:center;gap:5px;margin-top:auto;height:40px;border-radius:11px;background:var(--green);color:#EAF7EE;font-size:14px;font-weight:800;padding:0 14px;align-self:flex-start;text-decoration:none}
 
 /* ---------- 📦 수령 전 반납 필요 권수 (2026-12-08) ---------- */
@@ -590,6 +597,10 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4RetCard .lret .ac{line-height:1.35}
 #m4RetCard .lret-foot{line-height:1.45;margin-top:.1rem}
 #m4 #m4PickCard,#m4 #m4HoldCard{margin-top:.7rem}
+/* 상호대차 타일 → 카드로 이동했을 때 잠깐 테두리를 밝혀 어디로 왔는지 보이게 (2026-12-09) */
+@keyframes m4hlpulse{0%{box-shadow:0 0 0 3px rgba(20,114,79,.55),0 10px 26px -14px rgba(12,81,56,.55)}
+  55%{box-shadow:0 0 0 3px rgba(20,114,79,.34),var(--shadow)}100%{box-shadow:var(--shadow)}}
+#m4 .m4-card.m4-hlpulse{animation:m4hlpulse 1.8s ease-out 1}
 /* PC 도서관 탭(compact) — 한 도서관을 한 줄로, 높이를 적게 */
 .lret.compact{gap:4px}
 .lret.compact .lret-h{font-size:13.5px;gap:4px}
@@ -1932,7 +1943,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
       <!-- 오늘 -->
       <section class="m4p on" id="m4-today">
         <div class="m4-bar">
-          <div class="m4-hd" id="m4Hd"><span class="m4-brand" aria-label="가족 대시보드">🏡</span><span class="m4-bn" id="m4Brand">우리 가족 <i>›</i></span></div>
+          <div class="m4-hd" id="m4Hd"><span class="m4-brand" aria-label="가족 대시보드">🏡</span><span class="m4-bn" id="m4Brand">우리 가족</span></div>
           <div class="m4-tools">
             <button class="m4-tool" id="m4Refresh" aria-label="새로고침" title="새로고침 — 다른 기기의 변경 받기">↻</button>
             <button class="m4-tool" id="m4Sync" aria-label="설정" title="설정·동기화">⚙️</button>
@@ -2444,7 +2455,7 @@ function renderHeader(){
   /* 브랜드는 복호화된 데이터의 아이나 닉에서 — index.html 에 이름이 남지 않게 */
   var bn=nick('kid')+'네',bt=$('#brandTop'),mb=$('#m4Brand');
   if(bt)bt.textContent=bn;
-  if(mb)mb.innerHTML=esc(bn)+' <i>›</i>';
+  if(mb)mb.textContent=bn;
   if(document.title!==bn+' 가족 대시보드')document.title=bn+' 가족 대시보드';
   $('#whoBox').innerHTML='<div class="av">'+esc(mm.short.slice(0,1))+'</div><div>'+esc(mm.name)+
     '<span>'+(me==='kid'?'아이 태블릿 모드':((mm.role||'가족')+' 모드'))+'</span></div>';
@@ -3626,13 +3637,32 @@ function renderLibPage(){
   var secs=[
     {lb:'수령 대기',dt:(l.pickup?(function(){var s=pickupSummary(l.pickupRows)||('지금 찾아갈 책 '+l.pickup+'권');var d=pickupDueLead(l.pickupRows);return d?(d+' · '+s):s})():'지금 찾아갈 책은 없어요'),num:(l.pickup||0),unit:'건',mut:!l.pickup},
     {lb:'예약',dt:(l.reserveByLib||''),num:(l.reserves||0),unit:'건'},
-    {lb:'상호대차',dt:(holdRows.length?holdRows.map(function(h){return h.status+' · '+String(h.title).slice(0,18)+' · '+h.lib}).join(' / '):'진행 중인 상호대차가 없어요'),num:(l.holds||0),unit:'건'},
+    {lb:'상호대차',dt:holdRows.length?(holdRows[0].status+' · '+String(holdRows[0].title).slice(0,18)+' · '+holdRows[0].lib+(holdRows.length>1?' 외 '+(holdRows.length-1)+'건':'')):'진행 중인 상호대차가 없어요',num:(l.holds||0),unit:'건',act:'libhold'},
     {lb:nick('kid')+' 대출',dt:((kid.loans||[]).length?('가장 늦은 만기 '+md((kid.loans||[]).map(function(b){return b.due}).sort().pop())):'대출 중인 책이 없어요'),num:(kid.loans||[]).length,unit:'권'}
   ];
   $('#libSecs').innerHTML=secs.map(function(s){
-    return '<div class="sec"><div class="lbl"><b>'+esc(s.lb)+'</b><span>'+esc(s.dt)+'</span></div>'+
-      '<span class="num'+(s.mut?' mut':'')+'">'+s.num+'<small>'+s.unit+'</small></span></div>';
+    return '<div class="sec'+(s.act?' act':'')+'"'+(s.act?(' data-act="'+s.act+'" role="button" tabindex="0" aria-label="'+esc(s.lb)+' 상세 보기"'):'')+'>'+
+      '<div class="lbl"><b>'+esc(s.lb)+'</b><span>'+esc(s.dt)+'</span></div>'+
+      '<span class="num'+(s.mut?' mut':'')+'">'+s.num+'<small>'+s.unit+'</small></span>'+
+      (s.act?'<span class="ch">›</span>':'')+'</div>';
   }).join('');
+}
+/* 태블릿·PC 도서관 탭 — 상호대차 상세(시트). 모바일 카드 펼치기와 같은 내용 (2026-12-09) */
+function libHoldSheet(){
+  var l=DATA.library||{},rows=(l.holdRows||[]);
+  var h='<div class="lret-h" style="margin:2px 0 4px"><span class="em">📦</span><b>발송 중 '+rows.length+'건</b>'+
+    '<span class="mut">'+esc(l.reserveByLib||'')+'</span></div>'+
+    '<div style="font-size:13px;font-weight:700;color:var(--muted);line-height:1.4;margin-bottom:2px">상호대차 = 다른 도서관 책이 우리 도서관으로 오고 있는 중이에요.</div>';
+  h+=rows.length?rows.map(function(r){
+    return '<div class="listrow3" style="align-items:flex-start">'+
+      '<span class="d">'+esc(r.lib)+'</span>'+
+      '<span class="g" style="white-space:normal;line-height:1.35">'+esc(r.title)+
+        '<span style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:1px">'+esc(r.from)+' → '+esc(r.to)+'</span></span>'+
+      '<span class="d">'+esc(r.status)+' · '+esc(member(r.who).role)+'</span></div>';
+  }).join(''):'<div class="empty3">진행 중인 상호대차가 없어요</div>';
+  openSheet(sheetHead('상호대차 · 발송 중')+h+
+    '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button>'+
+    '<button class="b3-primary" data-act="lib-open">도서관 대시보드 ↗</button></div>');
 }
 
 /* ---------- 전체 ---------- */
@@ -4100,7 +4130,27 @@ document.addEventListener('click',function(e){
     case 'm4tt':M4TT=el.getAttribute('data-k')==='all'?'all':'today';m4Kid();break;
     case 'm4cert':M4CERT=!M4CERT;m4Ach();break;
     case 'm4ret':M4RET=!M4RET;m4Lib();break;
-    case 'm4hold':M4HOLD=!M4HOLD;m4Lib();break;
+    case 'm4hold':{
+      /* 상호대차 타일 · 카드 발송 중 → 카드를 열고 그 카드로 이동(잠깐 강조) / 접기 버튼 → 다시 접기 */
+      var hm=el.getAttribute('data-hmode')||'toggle';
+      M4HOLD=(hm==='open')?true:(hm==='close'?false:!M4HOLD);
+      m4Lib();
+      if(M4HOLD){
+        var hcard=m4El('m4HoldCard');
+        if(!hcard||hcard.style.display==='none'){toast('진행 중인 상호대차가 없어요');break}
+        try{
+          var hy=hcard.getBoundingClientRect().top+window.pageYOffset-10;
+          window.scrollTo({top:Math.max(0,hy),behavior:'smooth'});
+        }catch(e){try{hcard.scrollIntoView()}catch(e2){}}
+        hcard.classList.remove('m4-hlpulse');void hcard.offsetWidth;hcard.classList.add('m4-hlpulse');
+      }
+      break;
+    }
+    case 'libhold':{
+      var hs=el.closest?el.closest('.sec'):null;
+      if(hs){hs.classList.remove('liblit');void hs.offsetWidth;hs.classList.add('liblit')}
+      libHoldSheet();break;
+    }
     case 'qtodo':m4QuickTodo();break;
     case 'qtimer':m4QuickTimer();break;
     case 'qdoc':m4QuickDoc();break;
@@ -4865,7 +4915,7 @@ function m4Lib(){
   m4Set('m4LibSecs',
     '<div class="m4-mt"><span class="em">수령 대기</span><b>'+(l.pickup||0)+'</b><span class="s">'+esc(l.pickup?(pickupLibCounts(l.pickupRows)||'찾아갈 책'):'없음')+'</span></div>'+
     '<div class="m4-mt"><span class="em">예약</span><b>'+(l.reserves||0)+'</b><span class="s">'+(libs.length||3)+'곳 합계</span></div>'+
-    '<div class="m4-mt" data-act="m4hold" style="cursor:pointer"><span class="em">상호대차</span><b>'+(l.holds||0)+'</b><span class="s">'+(l.holds?'발송 중 ›':'없음')+'</span></div>'+
+    '<div class="m4-mt" data-act="m4hold" data-hmode="open" style="cursor:pointer"><span class="em">상호대차</span><b>'+(l.holds||0)+'</b><span class="s">'+(l.holds?'발송 중 ›':'없음')+'</span></div>'+
     '<div class="m4-mt"><span class="em">'+esc(nick('kid'))+' 대출</span><b>'+((l.kid&&l.kid.loans||[]).length)+'</b><span class="s">'+esc((l.kid&&l.kid.loans||[]).length?('만기 '+md((l.kid.loans||[]).map(function(b){return b.due}).sort().pop())):'없음')+'</span></div>');
   var holds=l.holdRows||[];
   var picks=l.pickupRows||[];
@@ -4892,8 +4942,8 @@ function m4Lib(){
       return '<div class="m4-li"><span class="d"><b>'+esc(h.lib)+'</b><span>'+esc(h.status)+'</span></span>'+
         '<span class="tx">'+esc(h.title)+'<em>'+esc(h.from)+' → '+esc(h.to)+'</em></span>'+
         '<span class="rt">'+esc(member(h.who).role)+'</span></div>';
-    }).join('')+'<button class="m4-more" data-act="m4hold">접기</button>')
-    :('<button class="m4-ft" data-act="m4hold"><span class="em">📦</span>상호대차 '+holds.length+'건 진행 중'+
+    }).join('')+'<button class="m4-more" data-act="m4hold" data-hmode="close">접기</button>')
+    :('<button class="m4-ft" data-act="m4hold" data-hmode="open"><span class="em">📦</span>상호대차 '+holds.length+'건 진행 중'+
       '<span class="sp">'+esc(holds[0].title.slice(0,10))+'…</span><span class="ch">›</span></button>');
   }
 }
@@ -4996,7 +5046,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261209132333';
+  var BUILD='20261209135512';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
