@@ -5175,13 +5175,14 @@ function m4Lib(){
   var hc=m4El('m4HoldCard');
   if(hc){
     hc.style.display=holds.length?'':'none';
-    hc.innerHTML=M4HOLD?(holds.map(function(h){
+    /* 상호대차 0건이면 카드 자체를 비운다 — 빈 배열에서 holds[0].title 을 읽어 콘솔 오류가 나던 것(2026-12-09) */
+    hc.innerHTML=!holds.length?'':(M4HOLD?(holds.map(function(h){
       return '<div class="m4-li"><span class="d"><b>'+esc(h.lib)+'</b><span>'+esc(h.status)+'</span></span>'+
         '<span class="tx">'+esc(h.title)+'<em>'+esc(h.from)+' → '+esc(h.to)+'</em></span>'+
         '<span class="rt">'+esc(member(h.who).role)+'</span></div>';
     }).join('')+'<button class="m4-more" data-act="m4hold" data-hmode="close">접기</button>')
     :('<button class="m4-ft" data-act="m4hold" data-hmode="open"><span class="em">📦</span>상호대차 '+holds.length+'건 진행 중'+
-      '<span class="sp">'+esc(holds[0].title.slice(0,10))+'…</span><span class="ch">›</span></button>');
+      '<span class="sp">'+esc(holds[0].title.slice(0,10))+'…</span><span class="ch">›</span></button>'));
   }
 }
 
@@ -5285,7 +5286,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261209184447';
+  var BUILD='20261209184731';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
