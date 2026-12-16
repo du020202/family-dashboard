@@ -1806,7 +1806,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
     <div class="rail-in">
       <div class="brand"><div class="mark">🏡</div><div><b id="brandTop">우리 가족</b><span>가족 대시보드</span></div></div>
       <button class="navb on" data-tab="today"><span class="ni">🏠</span>오늘</button>
-      <button class="navb" data-tab="plan"><span class="ni">📅</span>일정<span class="badge" id="planBadge">0</span></button>
+      <button class="navb" data-tab="plan"><span class="ni">📅</span>일정</button>
       <button class="navb" data-tab="kid"><span class="ni">🎒</span><span data-kidlabel>아이</span></button>
       <button class="navb" data-tab="achieve"><span class="ni">🏆</span>성취</button>
       <button class="navb" data-tab="lib"><span class="ni">📚</span>도서관</button>
@@ -3109,7 +3109,6 @@ function renderCal(){
     $('#calWeek').style.display='none';
     $('#calTag').textContent=mm0.y+'년 '+(mm0.mo+1)+'월';
   }
-  $('#planBadge').textContent=String(nextEvents(12).filter(function(e){return diffDays(e.date)<=7}).length);
   setTimeout(function(){swFit($('#calWeek .cal-sw'));swFit($('#calMonth .cal-sw'));},0);
 }
 /* PC 스와이프 — 주간은 같은 요일로 한 주, 월간은 한 달씩 */
@@ -5288,7 +5287,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261216193842';
+  var BUILD='20261216200146';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
