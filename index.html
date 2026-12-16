@@ -1952,6 +1952,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
               <button class="tbtn" data-min="3">3분</button>
               <button class="tbtn" data-min="5">5분</button>
               <button class="tbtn on" data-min="10">10분</button>
+              <button class="tbtn" data-min="15">15분</button>
             </div>
             <button class="btn dark tw-go" id="tw-go">시작</button>
           </div>
@@ -2158,6 +2159,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
                 <button class="m4-tb" data-act="m4tmin" data-min="3">3분</button>
                 <button class="m4-tb" data-act="m4tmin" data-min="5">5분</button>
                 <button class="m4-tb on" data-act="m4tmin" data-min="10">10분</button>
+                <button class="m4-tb" data-act="m4tmin" data-min="15">15분</button>
               </div>
               <button class="m4-twgo" data-act="m4tgo" id="m4TwGo">시작</button>
             </div>
@@ -5200,7 +5202,7 @@ function m4QuickTimer(){
     '<div style="text-align:center"><div id="m4QTwDisp" style="font-size:3.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">'+tmText(timer.left)+'</div>'+
     '<div style="height:.7rem;border-radius:99px;background:#F0EBDF;margin:.9rem 0 0;overflow:hidden"><i id="m4QTwBar" style="display:block;height:100%;border-radius:99px;background:var(--green);width:'+(timer.min?Math.max(0,Math.min(100,timer.left/(timer.min*60)*100)):0)+'%"></i></div></div>'+
     '<div class="m4-qmb" style="display:flex;gap:8px;margin-top:14px">'+
-      [3,5,10].map(function(n){return '<button class="b3-ghost m4-qmb-b" style="flex:1;height:44px;border-radius:12px;font-size:16px;font-weight:800" data-act="m4tmin" data-min="'+n+'">'+n+'분</button>'}).join('')+'</div>'+
+      [3,5,10,15].map(function(n){return '<button class="b3-ghost m4-qmb-b" style="flex:1;height:44px;border-radius:12px;font-size:16px;font-weight:800" data-act="m4tmin" data-min="'+n+'">'+n+'분</button>'}).join('')+'</div>'+
     '<div class="foot3"><button class="b3-primary" data-act="m4tgo" id="m4QTwGo" style="height:50px">'+(timer.running?'잠시 멈춤':(timer.left===timer.min*60?'시작':'계속'))+'</button></div>'+
     '<div class="sheetnote3">아이 탭의 타이머와 같은 시간이에요. 화면을 닫아도 계속돼요.</div>');
   renderTimer();
@@ -5287,7 +5289,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261216204810';
+  var BUILD='20261216205013';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
