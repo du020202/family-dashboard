@@ -1488,7 +1488,8 @@ html[data-role="kid"] [data-noset]{display:none!important}
 /* ===== 15인치 디지털 액자(가로모드 1280×720 · 1280×800 · 1366×768) =====
    오늘 탭 한 화면에 다 보이도록 여백·줄높이를 전반적으로 줄인다.
    위에서 줄여 남는 높이는 아래 두 줄(중단 카드 / 하단 카드)에 비율로 나눠 담고,
-   아주 작은 화면(높이 680px 미만)에서는 다시 카드 크기만큼 늘려 세로 스크롤로 안전하게 본다. */
+   히어로·가족 상태 줄은 max-content 라 잘리지 않는다. 아주 낮은 높이(≤710px)는 아래쪽
+   전용 규칙에서 속을 더 조여 무스크롤 한 화면을 유지한다. */
 @media (min-width:901px) and (max-height:820px){
   main{padding:12px 16px 12px 14px}
   /* 사이드바 카드와 본문 카드의 아래 끝단을 같은 선(12px)에 맞춘다 */
@@ -5950,7 +5951,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261222074123';
+  var BUILD='20261222074532';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
