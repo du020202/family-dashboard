@@ -2659,6 +2659,8 @@ function planLatest(){
   return b;
 }
 function planClass(){var p=planLatest()||{};return p.gradeClass||''}
+/* 단축 수업·급식 없는 날 (예: 2026-12-31 방학식 2교시 후 귀가·급식 없음) */
+function shortSchoolDay(dateStr){var m=(DATA&&DATA.shortSchoolDays)||{};return m[dateStr]||null}
 function schoolFor(dateStr){
   var p=planFor(dateStr);if(!p)return null;
   return (p.days||[]).filter(function(d){return d.date===dateStr})[0]||null;
@@ -2687,8 +2689,20 @@ function schoolDayInfo(dateStr){
   var p=planFor(dateStr),dow=dt(dateStr).getDay();
   var base={cls:planClass(),week:p?(p.weekNo||''):'',from:p?p.from:'',to:p?p.to:''};
   if(dow<1||dow>5)return {kind:'weekend',cls:base.cls};
-  var sd=schoolFor(dateStr);
-  if(sd&&(sd.periods||[]).length)return {kind:'plan',periods:sd.periods,cls:base.cls,week:base.week,date:dateStr,from:base.from,to:base.to};
+  var sh=shortSchoolDay(dateStr),sd=schoolFor(dateStr);
+  if(sd&&(sd.periods||[]).length){
+    var pers=sd.periods;
+    if(sh&&sh.periods&&pers.length>sh.periods)pers=pers.slice(0,sh.periods);
+    return {kind:'plan',periods:pers,cls:base.cls,week:base.week,date:dateStr,from:base.from,to:base.to,
+      noLunch:!!(sh&&sh.noLunch),note:(sh&&sh.note)||''};
+  }
+  if(sh&&sh.periods){
+    /* 주간학습안내가 아직 없어도 단축 수업은 1·2교시까지만 표시 */
+    var week=(DATA.school&&DATA.school.week||{})[String(dow)]||[],syn=[];
+    for(var i=0;i<sh.periods;i++)syn.push({p:i+1,s:week[i]||'수업',d:''});
+    return {kind:'plan',periods:syn,cls:base.cls,week:base.week,date:dateStr,from:base.from,to:base.to,
+      noLunch:!!sh.noLunch,note:sh.note||''};
+  }
   return {kind:'none',cls:base.cls,week:base.week,from:base.from,to:base.to};
 }
 function acadDayInfo(dateStr){
@@ -2720,19 +2734,22 @@ function weekdaysOf(dateStr){
 }
 function kidTimeline(dateStr){
   var d=dt(dateStr),dow=d.getDay(),out=[],info=DATA.school||{};
-  var sd=schoolFor(dateStr);
+  var sd=schoolFor(dateStr),sh=shortSchoolDay(dateStr);
   if(dow>=1&&dow<=5){
     out.push({start:'08:50',end:'09:00',place:'등교',label:'등교',short:'등교',kind:'school'});
     var pt=info.periodTimes||STD_PT;
     var week=(info.week||{})[String(dow)]||[];
-    var n=sd?sd.periods.length:(week.length||5);
+    var n=(sd&&(sd.periods||[]).length)?sd.periods.length:((sh&&sh.periods)?sh.periods:(week.length||5));
+    if(sh&&sh.periods)n=Math.min(n,sh.periods);
     for(var i=0;i<n&&i<pt.length;i++){
-      var per=sd?sd.periods[i]:null;
+      var per=(sd&&sd.periods&&sd.periods[i])?sd.periods[i]:null;
       var subj=per?per.s:(week[i]||'수업');
       out.push({start:pt[i][0],end:pt[i][1],place:schoolName(),label:(i+1)+'교시 · '+subj,short:subj,detail:per?per.d:'',kind:'school',p:i+1});
     }
-    var lc=info.lunch||['12:10','13:00'];
-    out.push({start:lc[0],end:lc[1],place:schoolName(),label:'점심시간',short:'점심',detail:'급식',kind:'lunch'});
+    if(!(sh&&sh.noLunch)){
+      var lc=info.lunch||['12:10','13:00'];
+      out.push({start:lc[0],end:lc[1],place:schoolName(),label:'점심시간',short:'점심',detail:'급식',kind:'lunch'});
+    }
   }
   ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
     if(isWeeklySkipped(dateStr,it))return;
@@ -3226,10 +3243,11 @@ function schoolPeriodsHtml(sel){
       '<span class="c"><b><i style="background:'+subjColor(x.s)+'"></i>'+esc(x.s)+'</b>'+
       (x.d?'<span class="d">'+esc(x.d)+(x.pg?'<em>'+esc(x.pg)+'</em>':'')+'</span>':'')+'</span></div>';
   });
-  if(!done&&s.periods&&s.periods.length){
+  if(!done&&!s.noLunch&&s.periods&&s.periods.length){
     h+='<div class="pde lunch"><span class="p"><b>점심</b><span>'+esc(lunch[0])+'</span></span>'+
       '<span class="c"><b>🍚 급식</b><span class="d">'+esc(lunch[0])+'–'+esc(lunch[1])+'</span></span></div>';
   }
+  if(s.note)h+='<div class="pdnote" style="grid-column:1/-1">'+esc(s.note)+'</div>';
   return h;
 }
 function acadRows(sel){
@@ -3351,9 +3369,11 @@ function renderKidState(){
 function schoolEndFor(dateStr){
   var info=DATA.school||{},pt=info.periodTimes||STD_PT,dow=dt(dateStr).getDay();
   if(dow<1||dow>5)return info.end||'13:00';
-  var n=0,sd=schoolFor(dateStr);
+  var n=0,sd=schoolFor(dateStr),sh=shortSchoolDay(dateStr);
   if(sd&&(sd.periods||[]).length)n=sd.periods.length;
+  else if(sh&&sh.periods)n=sh.periods;
   else n=((info.week||{})[String(dow)]||[]).length;
+  if(sh&&sh.periods)n=Math.min(n,sh.periods);
   if(!n)return info.end||'13:00';
   return ((pt[Math.min(n,pt.length)-1]||[])[1])||info.end||'13:00';
 }
@@ -4941,7 +4961,8 @@ function m4SchoolHtml(sel,s){
       '<span class="c"><b><i style="background:'+subjColor(x.s)+'"></i>'+esc(x.s)+'</b>'+
       (x.d?'<span class="d">'+esc(x.d)+(x.pg?'<em>'+esc(x.pg)+'</em>':'')+'</span>':'')+'</span></div>';
   });
-  if(!done&&(s.periods||[]).length)h+=m4LunchRow();
+  if(!done&&!s.noLunch&&(s.periods||[]).length)h+=m4LunchRow();
+  if(s.note)h+='<div class="m4-pnote">'+esc(s.note)+'</div>';
   return h;
 }
 function m4AcadHtml(a){
@@ -5329,7 +5350,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261221211736';
+  var BUILD='20261221213221';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
