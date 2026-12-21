@@ -2359,6 +2359,19 @@ function shortLabel(it){
   if(it.subject)return blockLabel(it.subject);
   return t;
 }
+/* 날짜별 주간 고정 일정 예외 — DATA.skipWeekly[날짜] 에 든 title 은 그 날만 빼는 항목 \n   (예: 12/26 수영 결석, 학원 방학). 주간 시간표(요일별 1행)는 이번 주 그 요일 날짜로 판단한다. */
+function weekDowDate(dow,baseStr){
+  var t=baseStr?dt(baseStr):today();
+  var mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+  mon.setDate(mon.getDate()+(dow-1));
+  return ymd(mon);
+}
+function isWeeklySkipped(dateStr,it){
+  var sk=(DATA&&DATA.skipWeekly)||{},list=sk[dateStr];
+  if(!list||!list.length)return false;
+  var t=String((it&&it.title)||'').trim();
+  return list.indexOf(t)>=0;
+}
 function blockLabel(subject){
   if(subject==='piano')return '피아노';
   if(subject==='climb')return '클라이밍';
@@ -2685,10 +2698,12 @@ function acadDayInfo(dateStr){
   if(!item)return {kind:'none'};
   var W=DATA.weblis||{};
   var info={time:item.time||'',end:item.end||'',place:item.title||'학원',cls:W.class||''};
+  /* 휴원·방학 안내(acadRows)는 주간 고정 예외보다 먼저 — skipWeekly 로 학원 줄을 빼도 안내는 남긴다 */
   var ev=(W.events||[]).filter(function(e){return e.date===dateStr})[0];
   if(ev){info.kind='event';info.label=ev.label||'수업 없음';return info}
   var vac=(W.vacations||[]).filter(function(v){return dateStr>=v.from&&dateStr<=v.to})[0];
   if(vac){info.kind='vacation';info.label=vac.label||'방학';return info}
+  if(isWeeklySkipped(dateStr,item))return {kind:'none'};
   var wb=weblisFor(dateStr);
   if(wb){info.kind='plan';info.cells=wb.cells;info.range=wb.range;return info}
   info.kind='nodata';return info;
@@ -2720,6 +2735,7 @@ function kidTimeline(dateStr){
     out.push({start:lc[0],end:lc[1],place:schoolName(),label:'점심시간',short:'점심',detail:'급식',kind:'lunch'});
   }
   ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
+    if(isWeeklySkipped(dateStr,it))return;
     var e=it.end||hm(mins(it.time)+60),det='';
     if(it.subject==='weblis'){var wb=weblisFor(dateStr);if(wb)det=wb.cells.slice(0,2).map(function(c){return c.text}).join(' / ')}
     out.push({start:it.time,end:e,place:it.title,label:it.title,
@@ -2777,6 +2793,7 @@ function eventsFor(dstr){
     seen[k]=1;out.push(e);
   }
   ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
+    if(isWeeklySkipped(dstr,it))return;
     var key=dstr+'|'+it.title;
     if((S.hidden||[]).indexOf(key)<0)add({id:key,date:dstr,time:it.time,title:it.title,who:it.who,tone:toneOf(it.who),src:'weekly',short:shortLabel(it)});
   });
@@ -3342,7 +3359,7 @@ function schoolEndFor(dateStr){
 }
 function renderGantt(){
   var G0=480,G1=1140,pct=function(t){return (t-G0)/(G1-G0)*100};
-  var d=new Date(),NDOW=d.getDay();
+  var d=new Date(),NDOW=d.getDay(),wbase=ymd(d);
   var rows=[1,2,3,4,5,6];
   var info=DATA.school||{};
   var wk=weekdaysOf(ymd(today()));
@@ -3352,6 +3369,7 @@ function renderGantt(){
     /* 학교 영역은 그날 실제 마지막 교시 끝까지 — 화요일 6교시(13:50~14:30)도 보이게 */
     if(dow>=1&&dow<=5)blocks.push({s:info.start||'08:50',e:schoolEndFor(wk[dow-1]),t:'학교',c:'sch'});
     ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
+      if(isWeeklySkipped(weekDowDate(dow,wbase),it))return;
       blocks.push({s:it.time,e:it.end||hm(mins(it.time)+60),
         t:blockLabel(it.subject),
         c:(it.subject==='weblis'?'web':'sub')});
@@ -3372,6 +3390,7 @@ function renderGantt(){
     var items=[];
     if(dow>=1&&dow<=5)items.push({t:info.start||'08:50',n:'학교'});
     ((DATA.weekly||[]).filter(function(w){return w.dow===dow})[0]||{items:[]}).items.forEach(function(it){
+      if(isWeeklySkipped(weekDowDate(dow,wbase),it))return;
       items.push({t:it.time,n:blockLabel(it.subject)});
     });
     return '<div class="mtrow'+(dow===NDOW?' today':'')+'"><span class="mt-d">'+DAY[dow]+'</span><span class="mt-x">'+
@@ -5057,6 +5076,7 @@ function m4TtRows(){
   var rows=[{t:info.start||'08:50',d:'월~금',n:schoolName(),em:emTxt,tag:'학교'}];
   var g={},order=[];
   (DATA.weekly||[]).forEach(function(w){(w.items||[]).forEach(function(it){
+    if(isWeeklySkipped(weekDowDate(w.dow,ymd(today())),it))return;
     var k=it.time+'|'+it.title;
     if(!g[k]){g[k]={t:it.time,title:it.title,dows:[],end:it.end};order.push(k)}
     if(g[k].dows.indexOf(w.dow)<0)g[k].dows.push(w.dow);
@@ -5309,7 +5329,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261221195128';
+  var BUILD='20261221211736';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
