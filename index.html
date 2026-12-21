@@ -1545,7 +1545,8 @@ html[data-role="kid"] [data-noset]{display:none!important}
   .ddc b{font-size:26px;margin-top:2px}
   .ddc span{font-size:13px;margin-top:3px}
   .ddc small{font-size:13px;margin-top:1px}
-  #todayGrid{flex:1 1 auto;min-height:0;grid-template-rows:auto auto minmax(0,1.05fr) minmax(0,1fr)!important}
+  /* 히어로·가족 상태 줄은 max-content 로 고정 — 남는 높이가 부족할 때 fr 행처럼 찌그러져 잘리지 않게 */
+  #todayGrid{flex:1 1 auto;min-height:0;grid-template-rows:max-content max-content minmax(0,1.05fr) minmax(0,1fr)!important}
 
   /* ===== 아이 · 성취 · 도서관 탭도 액자 한 화면에 (아래가 잘리지 않게) ===== */
   #p-kid .phead,#p-lib .phead,#p-achieve .phead{flex:0 0 46px;margin-bottom:0}
@@ -1647,13 +1648,6 @@ html[data-role="kid"] [data-noset]{display:none!important}
 @media (min-width:1181px) and (min-height:741px) and (max-height:900px){
   #p-today .meal-list{justify-content:space-between}
 }
-/* 아주 작은 화면(높이 680px 미만) — 카드를 눌러 담지 않고 세로 스크롤로 안전하게 */
-@media (min-width:901px) and (max-height:680px){
-  /* 아주 낮은 액자 높이에서도 빈 하단이 남지 않게 — 카드가 제 최소 높이 밑으로
-     찌그러지지 않고, 넘치는 만큼만 페이지 스크롤로 본다. */
-  #todayGrid{flex:1 1 auto;grid-template-rows:auto auto minmax(min-content,1.05fr) minmax(min-content,1fr)!important}
-}
-
 /* 넓게 잡히는 폰 CSS 뷰포트(예: 720px)에서도 체감 글씨가 작아지지 않게 — rem 기준 자체를 키운다 */
 @media (max-width:900px){
   html{font-size:clamp(16px, 2.9vw, 22px)}
@@ -1874,6 +1868,54 @@ html[data-role="kid"] [data-noset]{display:none!important}
   #p-achieve .ach-card-cert .crow .seal small{font-size:12px}
   #p-achieve .ach-card-cert .crow .ct b{font-size:15px}
   #p-achieve .ach-card-cert .crow .ct p{font-size:13px;margin-top:2px}
+}
+
+/* ── 아주 낮은 액자 높이(약 1280×640~710 — 안드로이드 상태바·내비바를 뺀 실제 브라우저 높이):
+      히어로·가족 상태·오늘 카드 안쪽을 촘촘히 조여 무스크롤 한 화면에 다 들어오게 한다.
+      히어로·가족 상태 줄은 max-content 라 어떤 높이에서도 잘리지 않는다. ── */
+@media (min-width:901px) and (max-height:710px){
+  #todayGrid{gap:6px;flex:1 1 auto;min-height:0;grid-template-rows:max-content max-content minmax(0,1.05fr) minmax(0,1fr)!important}
+  #p-today .hero{padding:6px 14px 6px 20px;grid-template-columns:minmax(0,1fr) auto 212px 56px;gap:10px}
+  #p-today .hero-art{width:56px}
+  #p-today .hero-tx{gap:1px}
+  #p-today .hero-greet{font-size:19px}
+  #p-today .hero .hchip{padding:1px 8px 1px 2px}
+  #p-today .hero .hchip .hav{width:17px;height:17px;flex-basis:17px}
+  #p-today .hero-prog{width:200px}
+  #p-today .hp-top{margin-bottom:2px}
+  #p-today .hp-stats{margin-top:2px}
+  #p-today .hp-stat{padding:1px 6px}
+  .fam{padding:5px 10px;column-gap:8px;row-gap:2px;border-radius:14px}
+  .fam .av{width:28px;height:28px;flex-basis:28px;border-radius:10px}
+  .fam .nm{font-size:14.5px;gap:5px}
+  .fam .nm i{font-size:11px;padding:1px 6px}
+  .fam .when{padding:2px 7px;gap:3px}
+  .fam .when b{font-size:11.5px}
+  .fam .when span{font-size:11px}
+  .fam .st{font-size:13px;padding:3px 9px;line-height:1.25}
+  .fam .st::before{left:13px;width:9px;height:9px;top:-3px}
+  #p-today .card{padding:8px 13px}
+  #p-today .ch{margin-bottom:4px}
+  #p-today .tp{padding:4px 8px}
+  #p-today .tp .h{margin-bottom:2px}
+  #p-today .tp .chbtn{height:22px!important}
+  #p-today .tp label{padding:0;line-height:1.3}
+  #p-today .tp label input{margin-top:0}
+  #p-today .libs{gap:5px}
+  #p-today .today-lib .lib{padding:4px 9px}
+  #p-today .meal-list{font-size:13px;line-height:1.32;gap:1px}
+  #p-today .meal-kcal{padding-top:4px}
+  #p-today .dd{gap:6px}
+  #p-today .ddc{padding:5px 6px}
+  #p-today .ddc .em{font-size:17px}
+  #p-today .ddc b{font-size:23px}
+  #p-today .ddc span{font-size:12.5px;margin-top:2px}
+  #p-today .ddc small{font-size:12px}
+  #p-today .kidclock{padding:6px 10px}
+  #p-today .kidclock b{font-size:27px}
+  #p-today .kidnow .big{font-size:24px}
+  #p-today .nexts{margin-top:6px;padding-top:5px;gap:3px}
+  #p-today .nextr{font-size:13.5px}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -3576,7 +3618,7 @@ function todoColsHtml(limit){
       '<div class="tpl">'+(shown.length?shown.map(function(t){
         return '<label class="'+(t.done?'done':'')+popCls('todo|'+m.id+'|'+t.id)+'"><input type="checkbox" data-todo data-who="'+m.id+'" data-id="'+esc(t.id)+'" '+(t.done?'checked':'')+'>'+
           '<span>'+esc(t.text)+'</span><em class="hot" data-act="todo-del" data-who="'+m.id+'" data-id="'+esc(t.id)+'" style="margin-left:auto;font-size:13px;font-weight:800;opacity:.45;cursor:pointer">✕</em></label>';
-      }).join(''):'<div class="empty3">＋ 로 추가</div>')+'</div></div>';
+      }).join(''):'<div class="empty3">＋ 버튼으로 할 일 추가</div>')+'</div></div>';
   }).join('');
   return {html:html,all:all,done:done};
 }
@@ -5908,7 +5950,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261222011459';
+  var BUILD='20261222074123';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
