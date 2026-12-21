@@ -3514,9 +3514,10 @@ function recsOf(cat){return allRecords().filter(function(r){return r.cat===cat})
 function latest(cat){return recsOf(cat)[0]||null}
 function renderAch(){
   var A=DATA.achievement||{},sw=A.swim||{};
+  var srSs=((A.ren||{}).sr||{}).ss;srSs=(srSs==null?'—':String(srSs));
   var tiles=[
     {cat:'hanja',em:'🈶',lb:'한자급수',v:(function(){var r=latest('hanja');return r?r.value:'기록 대기'})(),sm:'7·8급'},
-    {cat:'sr',em:'📖',lb:'영어 읽기 SR',v:(function(){var r=latest('sr');return r?r.value:'기록 대기'})(),sm:'GE · Star 947'},
+    {cat:'sr',em:'📖',lb:'영어 읽기 SR',v:(function(){var r=latest('sr');return r?r.value:'기록 대기'})(),sm:'GE · Star '+srSs},
     {cat:'climb',em:'🧗',lb:'클라이밍',v:(function(){var r=latest('climb');return r?r.value:(DATA.climbing&&DATA.climbing.time?'목 '+DATA.climbing.time:'진행 중')})(),sm:'주 1회'},
     {cat:'swim',em:'🏊',lb:'수영',v:(sw.current||(function(){var r=latest('swim');return r?r.value:'기록 대기'})()),sm:'자유형 · 배영 완료'}
   ];
@@ -3541,8 +3542,9 @@ function srPoints(){
   var base=((DATA.achievement&&DATA.achievement.srSeries)||[]).map(function(p){return {m:p.m,v:+p.v}});
   recsOf('sr').forEach(function(r){
     var v=parseFloat(r.value);if(isNaN(v))return;
-    var lab=String(r.date).slice(5,7).replace(/^0/,'');
-    lab=lab+'월';
+    var ds=String(r.date||'');
+    /* 기록 날짜(YYYY-MM-DD)를 srSeries 와 같은 'YY.M' 라벨로 맞춰 같은 시점은 새 점을 늘리지 않고 값만 갱신한다 */
+    var lab=ds.length>=7?(ds.slice(2,4)+'.'+ds.slice(5,7).replace(/^0/,'')):(ds.slice(5,7).replace(/^0/,'')+'월');
     var hit=base.filter(function(p){return p.m===lab})[0];
     if(hit)hit.v=v;else base.push({m:lab,v:v});
   });
@@ -3624,7 +3626,7 @@ function renderSwim(){
 /* 르네상스 · 리딩앤 — 기본 화면은 핵심 숫자·진행 바만, 상세는 시트로 */
 function ATOS1(v){v=parseFloat(v);return isNaN(v)?'—':v.toFixed(1)}
 function renderRen(){
-  var A=DATA.achievement||{},r=A.ren||{},ar=r.ar||{};
+  var A=DATA.achievement||{},r=A.ren||{},sr=r.sr||{},ar=r.ar||{};
   var tag=$('#renTag');if(tag)tag.textContent=r.term?String(r.term).replace(/^20/,'').replace('~20','~'):'AR';
   var body=$('#renBody');if(!body)return;
   body.innerHTML=
@@ -3633,7 +3635,7 @@ function renderRen(){
     '<div class="abx-bar"><i style="width:'+(ar.pointsGoalMet?100:0)+'%"></i></div>'+
     '<div class="abx-ln"><span>통과 <b>'+(ar.pass||0)+'권</b> · 평균 <b>'+(ar.quizAvg||0)+'%</b></span><span>누적 <b>'+esc(String(ar.pointsCumulative==null?'—':ar.pointsCumulative))+'</b></span></div>'+
     '<div class="abx-ln"><span>읽은 단어 <b>'+(ar.words||0).toLocaleString()+'</b></span><span>ATOS '+esc(ATOS1(ar.atos))+' · Lexile '+esc(String(ar.lexile==null?'—':ar.lexile))+'</span></div>'+
-    '<div class="abx-foot"><button data-act="ach-ren">SR 947 · 최근 퀴즈 ›</button></div>';
+    '<div class="abx-foot"><button data-act="ach-ren">SR '+esc(String(sr.ss==null?'—':sr.ss))+' · 최근 퀴즈 ›</button></div>';
 }
 function renderReadn(){
   var A=DATA.achievement||{},r=A.readn||{},st=r.stage||{},nv=r.nov||{};
@@ -3653,10 +3655,10 @@ function achRenDetail(){
   var h=sheetHead('르네상스 · SR / AR');
   h+='<div class="dsheet">';
   h+='<div class="dsec"><div class="dk">SR · Star Reading'+(sr.asOf?(' · '+esc(fmtDate(sr.asOf))+' 측정'):'')+'</div>'+
-     dRow('Star Reading SS','947')+
+     dRow('Star Reading SS',esc(String(sr.ss==null?'—':sr.ss)))+
      dRow('GE · ZPD','3.2 · '+esc(sr.zpd||''))+
      dRow('PR · IRL',esc(sr.pr||'—')+' · '+esc(String(sr.irl==null?'—':sr.irl)))+
-     '<div class="dnote">GE 이력 6시점은 성취 탭 SR 그래프에 있어요.</div></div>';
+     '<div class="dnote">'+((A.srSeries||[]).length?('GE 이력 '+A.srSeries.length+'시점은'):'GE 이력은')+' 성취 탭 SR 그래프에 있어요.</div></div>';
   h+='<div class="dsec"><div class="dk">AR 독서 퀴즈 · 학기 '+esc(r.term||'')+'</div>'+
      dRow('포인트',(ar.points==null?'—':esc(String(ar.points)))+(ar.pointsGoalMet?' <span class="dok">목표 달성</span>':''))+
      dRow('누적 포인트',esc(String(ar.pointsCumulative==null?'—':ar.pointsCumulative)))+
@@ -5107,10 +5109,9 @@ function m4Ach(){
   var ap=m4El('m4AchPill');if(ap)ap.textContent=nick('kid')+' 기록';
   m4Set('m4AchTiles',
     '<button class="m4-tile" style="background:var(--lilac-bg);color:var(--lilac-ink)" data-act="ach-all"><em>한자</em><b>'+esc(hj?hj.value:'—')+'</b><span>'+esc(hj?(fmtDate(hj.date).slice(2)+((/우수상/.test(hj.sub||''))?' 우수상':'')):'＋ 기록 추가')+'</span></button>'+
-    '<button class="m4-tile" style="background:var(--sky-bg);color:var(--sky-ink)" data-act="ach-ren"><em>SR 지수</em><b>'+esc(sr?sr.value:(pts.length?String(pts[pts.length-1].v):'—'))+'</b><span>'+esc(pr?('PR '+pr+'%'):'Star Reading 947')+'</span></button>'+
+    '<button class="m4-tile" style="background:var(--sky-bg);color:var(--sky-ink)" data-act="ach-ren"><em>SR 지수</em><b>'+esc(sr?sr.value:(pts.length?String(pts[pts.length-1].v):'—'))+'</b><span>'+esc(pr?('PR '+pr+'%'):('Star Reading '+((A.ren&&A.ren.sr&&A.ren.sr.ss!=null)?A.ren.sr.ss:'—')))+'</span></button>'+
     '<button class="m4-tile" style="background:var(--butter-bg);color:var(--butter-ink)" data-act="ach-add" data-cat="climb"><em>클라이밍</em><b>'+esc('목 '+(cl.time||'14:00'))+'</b><span>'+esc((cl.place||'클라이밍')+' · 주 1회')+'</span></button>'+
     '<button class="m4-tile" style="background:var(--mint-bg);color:var(--mint-ink)" data-act="ach-add" data-cat="swim"><em>수영</em><b>'+esc(sw.current||'—')+'</b><span>'+esc(sw.done?('자유형 · 배영 완료'):'단계 확인')+'</span></button>');
-  if(pts.length>1&&+pts[pts.length-1].v===+pts[pts.length-2].v)pts=pts.slice(0,-1);
   var max=0;pts.forEach(function(p){if(+p.v>max)max=+p.v});
   m4Set('m4SrBars',pts.map(function(p){
     return '<div class="m4-srrow"><span class="lbl">'+esc(p.m)+'</span><span class="tr2"><i style="width:'+(max?Math.max(8,Math.round((+p.v)/(max*1.1)*100)):0)+'%"></i></span><span class="vv">'+(+p.v).toFixed(1)+'</span></div>';
@@ -5308,7 +5309,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261221192747';
+  var BUILD='20261221195128';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
