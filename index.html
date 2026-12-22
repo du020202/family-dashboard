@@ -2288,7 +2288,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
             <div class="pmeal" id="planMeal"></div>
             <div class="porig">
               <button class="chbtn" data-act="doc-origin" data-kind="plan">📄 주간학습안내 원본</button>
-              <button class="chbtn" data-act="doc-origin" data-kind="weblis" id="wbOrigin">📚 학원 12월 안내</button>
+              <button class="chbtn" data-act="doc-origin" data-kind="weblis" id="wbOrigin">📚 학원 학습 안내</button>
             </div>
           </div>
 
@@ -2616,7 +2616,7 @@ html[data-role="kid"] [data-noset]{display:none!important}
             <div class="m4-card" id="m4MealBody" style="padding:.2rem 0 .35rem"></div>
             <div class="m4-obtns">
               <button class="m4-obtn" data-act="m4docorigin" data-kind="plan">📄 주간학습안내 원본</button>
-              <button class="m4-obtn" data-act="m4docorigin" data-kind="weblis" id="m4WbOrigin">📚 학원 12월 안내</button>
+              <button class="m4-obtn" data-act="m4docorigin" data-kind="weblis" id="m4WbOrigin">📚 학원 학습 안내</button>
             </div>
           </div>
           <div class="m4-sec" id="m4JadamSec">
@@ -3328,7 +3328,7 @@ function acadDayInfo(dateStr){
   var item=w&&(w.items||[]).filter(function(it){return it.subject==='weblis'})[0];
   if(!item)return {kind:'none'};
   var W=DATA.weblis||{};
-  var info={time:item.time||'',end:item.end||'',place:item.title||'학원',cls:W.class||''};
+  var info={time:item.time||'',end:item.end||'',place:item.title||'학원',cls:W.class||'',month:dt(dateStr).getMonth()+1,date:dateStr};
   /* 휴원·방학 안내(acadRows)는 주간 고정 예외보다 먼저 — skipWeekly 로 학원 줄을 빼도 안내는 남긴다 */
   var ev=(W.events||[]).filter(function(e){return e.date===dateStr})[0];
   if(ev){info.kind='event';info.label=ev.label||'수업 없음';return info}
@@ -3875,6 +3875,13 @@ function schoolPeriodsHtml(sel){
   if(s.note)h+='<div class="pdnote" style="grid-column:1/-1">'+esc(s.note)+'</div>';
   return h;
 }
+/* 학습안내가 없는 날 안내 — 옛 '11월' 하드코딩 대신 선택한 날짜의 실제 월을 쓴다 (2026-12-22) */
+function acadNoDataText(a){
+  var w=(DATA.weblis&&DATA.weblis.weeks)||[],latest='';
+  for(var i=0;i<w.length;i++){if(w[i].to&&w[i].to>latest)latest=w[i].to}
+  var yet=latest&&a.date&&a.date>latest;
+  return (a.month?(a.month+'월 '):'')+'학습안내 자료가 '+(yet?'아직 없어':'없어')+' 이 날 진도는 확인되지 않아요.';
+}
 function acadRows(sel){
   var a=acadDayInfo(sel),h='';
   if(a.kind==='plan'){
@@ -3886,7 +3893,7 @@ function acadRows(sel){
   }
   if(a.kind==='event'||a.kind==='vacation')
     return '<div class="pdnote" style="grid-column:1/-1"><b>'+esc(a.label)+'</b> — 이 날은 수업이 없어요</div>';
-  return '<div class="pdnote" style="grid-column:1/-1">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
+  return '<div class="pdnote" style="grid-column:1/-1">'+acadNoDataText(a)+'</div>';
 }
 function renderPlanDay(){
   var body=$('#planDayBody');if(!body)return;
@@ -5608,7 +5615,7 @@ function m4AcadHtml(a){
   }
   if(a.kind==='event'||a.kind==='vacation')
     return '<div class="m4-pnote"><b>'+esc(a.label)+'</b> — 이 날은 수업이 없어요</div>';
-  return '<div class="m4-pnote">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
+  return '<div class="m4-pnote">'+acadNoDataText(a)+'</div>';
 }
 function m4DayFullHtml(){
   var sel=m4PlanSel(),evs=dayEvents(sel),d=dt(sel),h='',vacTxt=schoolVacText(sel);
@@ -5987,7 +5994,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261222200400';
+  var BUILD='20261222202140';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
