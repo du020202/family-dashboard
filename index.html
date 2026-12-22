@@ -395,6 +395,13 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 .pdnote{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;font-size:13.5px;font-weight:700;color:var(--ink2);line-height:1.45}
 .pdnote b{font-weight:800}
 .pdempty{font-size:13.5px;font-weight:700;color:var(--muted);padding:7px 0}
+/* ---------- 학교 방학 표기 (2027-01-01~02-28) — 일정 빈 칸·학교 칸에 '방학' ---------- */
+.pdempty.vac{display:inline-flex;align-items:center;grid-column:1/-1;align-self:start;justify-self:start;padding:6px 14px;border-radius:10px;background:var(--mint);color:#0B4A34;font-size:14.5px;font-weight:800;line-height:1.2}
+.empty3.vac{color:#0B4A34;font-weight:800}
+.dayfree.vac{color:var(--green2);font-weight:800}
+.mcell{position:relative}
+.mcell .mvac{position:absolute;top:5px;right:6px;font-size:10.5px;font-weight:800;line-height:1;color:var(--green2);letter-spacing:-.03em}
+.mcell.today .mvac{color:var(--green)}
 .pmeal{display:flex;flex-direction:column;gap:0}
 .pmealr{display:flex;gap:8px;padding:6px 0;border-top:1px dashed var(--line2);min-width:0}
 .pmealr:first-child{border-top:0}
@@ -1037,6 +1044,10 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:18px 20px 18p
 #m4 .m4p.on{display:block}
 #m4 .m4-pad{padding:0 1rem}
 #m4 .m4-empty{font-size:.9rem;font-weight:700;color:var(--muted);padding:1.1rem .9rem;text-align:center;line-height:1.5}
+#m4 .m4-empty.vac{margin:.45rem .9rem .55rem;padding:.55rem .9rem;border-radius:.8rem;background:var(--mint-bg);color:var(--mint-ink);font-size:.95rem;font-weight:800;line-height:1.3}
+#m4 .m4-vacm{display:block;font-size:.5rem;font-weight:800;line-height:1.05;color:var(--mint-ink);margin-top:.1rem;letter-spacing:-.04em}
+#m4 .m4-mcell.today .m4-vacm{color:#FFFDF7}
+#m4 .m4-mcell.sel:not(.today) .m4-vacm{color:var(--mint-ink)}
 
 /* ---------- 앱 바 ---------- */
 #m4 .m4-bar{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem .15rem}
@@ -3255,6 +3266,14 @@ function planLatest(){
 function planClass(){var p=planLatest()||{};return p.gradeClass||''}
 /* 단축 수업·급식 없는 날 (예: 2026-12-31 방학식 2교시 후 귀가·급식 없음) */
 function shortSchoolDay(dateStr){var m=(DATA&&DATA.shortSchoolDays)||{};return m[dateStr]||null}
+/* 학교 방학 기간 (예: 2027-01-01~2027-02-28 겨울방학 — data_src SCHOOL_VACATIONS) */
+function schoolVacation(dateStr){
+  var L=(DATA&&DATA.schoolVacations)||[];
+  for(var i=0;i<L.length;i++){var v=L[i];if(v&&v.from&&v.to&&dateStr>=v.from&&dateStr<=v.to)return v}
+  return null;
+}
+function vacLabel(v){return (v&&v.label)||'방학'}
+function schoolVacText(dateStr){var v=schoolVacation(dateStr);return v?vacLabel(v):''}
 function schoolFor(dateStr){
   var p=planFor(dateStr);if(!p)return null;
   return (p.days||[]).filter(function(d){return d.date===dateStr})[0]||null;
@@ -3282,7 +3301,9 @@ function periodTime(i,which){
 function schoolDayInfo(dateStr){
   var p=planFor(dateStr),dow=dt(dateStr).getDay();
   var base={cls:planClass(),week:p?(p.weekNo||''):'',from:p?p.from:'',to:p?p.to:''};
-  if(dow<1||dow>5)return {kind:'weekend',cls:base.cls};
+  var vac=schoolVacation(dateStr);
+  /* 방학이면 주말도 학교 칸은 '방학' (주말이라 학교 수업이 없어요 대신) */
+  if(dow<1||dow>5)return vac?{kind:'vacation',label:vacLabel(vac),cls:base.cls}:{kind:'weekend',cls:base.cls};
   var sh=shortSchoolDay(dateStr),sd=schoolFor(dateStr);
   if(sd&&(sd.periods||[]).length){
     var pers=sd.periods;
@@ -3297,6 +3318,8 @@ function schoolDayInfo(dateStr){
     return {kind:'plan',periods:syn,cls:base.cls,week:base.week,date:dateStr,from:base.from,to:base.to,
       noLunch:!!sh.noLunch,note:sh.note||''};
   }
+  /* 별도 학교 수업이 없고 방학 기간이면 '방학' */
+  if(vac)return {kind:'vacation',label:vacLabel(vac),cls:base.cls,week:base.week,date:dateStr,from:base.from,to:base.to};
   return {kind:'none',cls:base.cls,week:base.week,from:base.from,to:base.to};
 }
 function acadDayInfo(dateStr){
@@ -3328,8 +3351,10 @@ function weekdaysOf(dateStr){
 }
 function kidTimeline(dateStr){
   var d=dt(dateStr),dow=d.getDay(),out=[],info=DATA.school||{};
-  var sd=schoolFor(dateStr),sh=shortSchoolDay(dateStr);
-  if(dow>=1&&dow<=5){
+  var sd=schoolFor(dateStr),sh=shortSchoolDay(dateStr),vac=schoolVacation(dateStr);
+  /* 방학 중에는 등교·교시·점심을 그리지 않는다 (주간학습안내·단축수업이 따로 있으면 그대로) */
+  var hasSchool=(dow>=1&&dow<=5)&&(!vac||(sd&&(sd.periods||[]).length)||(sh&&sh.periods));
+  if(hasSchool){
     out.push({start:'08:50',end:'09:00',place:'등교',label:'등교',short:'등교',kind:'school'});
     var pt=info.periodTimes||STD_PT;
     var week=(info.week||{})[String(dow)]||[];
@@ -3564,6 +3589,7 @@ function renderFam(){
 function renderKidCard(){
   var n=kidNow(),kt=kidText(n),d=new Date();
   var cur=n.cur,nx=n.next;
+  var vacTxt=schoolVacText(ymd(d));
   var pill,big,sub;
   var items=isWeekend()?weekendItems(n):null;
   if(isWeekend()){
@@ -3576,7 +3602,7 @@ function renderKidCard(){
     if(past.length)parts.push('오늘 '+esc(past[past.length-1].short)+josaEun(past[past.length-1].short)+' 마쳤어요.');
     if(ahead)parts.push('다음은 <b>'+esc(ahead.start)+' '+esc(ahead.short)+'</b>.');
     else if(nx&&nx.daysAhead)parts.push('다음은 <b>'+DAY[dt(nx.date).getDay()]+'요일 '+esc(nx.short)+'</b>.');
-    if(!parts.length)parts.push('오늘은 예정된 일정이 없어요.');
+    if(!parts.length)parts.push(vacTxt?(vacTxt+'이에요.'):'오늘은 예정된 일정이 없어요.');
     sub=parts.join('<br>');
   }else if(cur){
     pill={school:'📚 수업 중',acad:'✏️ 학원',lunch:'🍚 점심시간'}[cur.kind]||'⏳ 진행 중';
@@ -3585,12 +3611,12 @@ function renderKidCard(){
   }else{
     pill='🏠 집에서';
     big='다음은 <span>'+esc(nx?nx.short:'오늘 일정 끝')+'</span>';
-    sub=nx?((nx.daysAhead?DAY[dt(nx.date).getDay()]+'요일 ':'오늘 ')+esc(nx.start)+'–'+esc(nx.end)+(nx.detail?' · '+esc(nx.detail):'')):'오늘은 일정이 다 끝났어요';
+    sub=nx?((nx.daysAhead?DAY[dt(nx.date).getDay()]+'요일 ':'오늘 ')+esc(nx.start)+'–'+esc(nx.end)+(nx.detail?' · '+esc(nx.detail):'')):(vacTxt?(vacTxt+'이에요'):'오늘은 일정이 다 끝났어요');
   }
   $('#kidPill').textContent=pill;
   $('#kidBig').innerHTML=big;
   $('#kidSub').innerHTML=sub;
-  $('#kidNowTag').textContent=isWeekend()?'주말 · 학원 없음':('평일 · '+schoolName().replace('초등학교','').replace('초등',''));
+  $('#kidNowTag').textContent=vacTxt?(isWeekend()?'주말 · '+vacTxt:vacTxt):(isWeekend()?'주말 · 학원 없음':('평일 · '+schoolName().replace('초등학교','').replace('초등','')));
   $('#kidNexts').innerHTML=nextKidItems(n).slice(0,2).map(function(x){
     return '<div class="nextr"><span class="d">'+esc(x.d)+'</span><b>'+esc(x.t)+' '+esc(x.b)+'</b>'+(x.n?'<span class="n">'+esc(x.n)+'</span>':'')+'</div>';
   }).join('')||'<div class="nextr"><span class="d">—</span><b>다음 일정이 없어요</b></div>';
@@ -3692,7 +3718,7 @@ function weekGridHtml(off,sel){
       '<div class="dh"><span class="dw">'+DAY[d.getDay()]+'</span><span class="dn">'+d.getDate()+'</span></div>'+
       '<div class="evs">'+(evs.slice(0,3).map(function(e){
         return '<div class="ev2 '+e.tone+'"><b>'+esc(e.short||e.title)+'</b>'+(e.time?'<i>'+esc(e.time)+'</i>':'')+'</div>';
-      }).join('')||'<span class="dayfree">일정 없음</span>')+(evs.length>3?'<span class="dayfree">+'+(evs.length-3)+'</span>':'')+'</div></div>';
+      }).join('')||(schoolVacation(s)?'<span class="dayfree vac">'+esc(schoolVacText(s))+'</span>':'<span class="dayfree">일정 없음</span>'))+(evs.length>3?'<span class="dayfree">+'+(evs.length-3)+'</span>':'')+'</div></div>';
   }
   return html;
 }
@@ -3712,8 +3738,10 @@ function monCells(m,sel){
   for(var w=0;w<m.weeks*7;w++){
     var dd=new Date(m.start);dd.setDate(m.start.getDate()+w);
     var ds=ymd(dd),out=dd.getMonth()!==m.mo,isT=ds===tds,evs=eventsFor(ds);
-    html+='<div class="mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(isT?' today':'')+((sel&&ds===sel)?' sel':'')+'" data-act="day-sel" data-date="'+ds+'">'+
+    var vtxt=out?'':schoolVacText(ds);
+    html+='<div class="mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(isT?' today':'')+((sel&&ds===sel)?' sel':'')+(vtxt?' vacday':'')+'" data-act="day-sel" data-date="'+ds+'">'+
       '<span class="dn">'+dd.getDate()+'</span>'+
+      (vtxt?'<span class="mvac">'+esc(vtxt)+'</span>':'')+
       (evs.length?'<span class="mdots">'+evs.slice(0,3).map(function(e){return '<i class="'+e.tone+'"></i>'}).join('')+'</span>':'')+'</div>';
   }
   for(var q=0;q<m.weeks*7;q++){
@@ -3724,7 +3752,8 @@ function monCells(m,sel){
         '<span class="tx">'+(e.time?esc(e.time)+' · ':'')+esc(DAY[d2.getDay()])+'요일</span>'+whoChip(e.who)+'</div>';
     });
   }
-  html+='<div class="monlist">'+(listRows||'<div class="drow first"><span class="tx">이 달에는 일정이 없어요</span></div>')+'</div>';
+  var monFrom=ymd(new Date(m.y,m.mo,1)),monTo=ymd(new Date(m.y,m.mo+1,0)),monVac=schoolVacText(monFrom)||schoolVacText(monTo);
+  html+='<div class="monlist">'+(listRows||'<div class="drow first"><span class="tx">'+(monVac?'방학':'이 달에는 일정이 없어요')+'</span></div>')+'</div>';
   return html;
 }
 function renderCal(){
@@ -3782,7 +3811,7 @@ function renderUpcoming(){
   $('#upList').innerHTML=list.map(function(e){
     return '<div class="uprow" data-act="cal-day" data-date="'+e.date+'"><span class="dt">'+esc(md(e.date))+' '+esc(DAY[dt(e.date).getDay()])+'</span>'+
       '<b>'+esc((e.time?e.time+' ':'')+e.title)+'</b>'+whoChip(e.who)+'</div>';
-  }).join('')||'<div class="empty3">이번 주는 일정이 없어요</div>';
+  }).join('')||'<div class="empty3">'+(schoolVacText(ymd(today()))||'이번 주는 일정이 없어요')+'</div>';
 }
 /* 일정 탭 — 선택한 날짜: 가족 일정 + 학교 전 교시 + 학원 진도 */
 var PLANSEL='';
@@ -3823,6 +3852,7 @@ function pdevRow(sel,e){
 function strSchool(){return schoolName().replace('초등학교','초')}
 function schoolPeriodsHtml(sel){
   var s=schoolDayInfo(sel),h='';
+  if(s.kind==='vacation')return '<div class="pdempty vac" style="grid-column:1/-1">'+esc(s.label||'방학')+'</div>';
   if(s.kind==='weekend')return '<div class="pdempty" style="grid-column:1/-1">주말이라 학교 수업이 없어요</div>';
   if(s.kind!=='plan'){
     return '<div class="pdnote" style="grid-column:1/-1">이 주 주간학습안내는 아직 없어요</div>';
@@ -3861,13 +3891,14 @@ function acadRows(sel){
 function renderPlanDay(){
   var body=$('#planDayBody');if(!body)return;
   var sel=planSel(),d=dt(sel),evs=dayEvents(sel);
+  var vacTxt=schoolVacText(sel);
   $('#planDayTitle').textContent=md(sel)+' '+DAY[d.getDay()]+'요일';
-  $('#planDayTag').textContent=evs.length?('일정 '+evs.length+'건'):'일정 없음';
+  $('#planDayTag').textContent=evs.length?('일정 '+evs.length+'건'):(vacTxt||'일정 없음');
   var h='<div class="pdgrp">'+pdHead('🕒','가족 일정',evs.length+'건',
     '<button class="chbtn" style="height:30px;font-size:13px;padding:0 12px" data-act="cal-day" data-date="'+sel+'">일정 보기 · 지우기 ›</button>')+
-    (evs.length?evs.map(function(e){return pdevRow(sel,e)}).join(''):'<div class="pdempty">이 날은 가족 일정이 없어요</div>')+'</div>';
+    (evs.length?evs.map(function(e){return pdevRow(sel,e)}).join(''):(vacTxt?'<div class="pdempty vac">'+esc(vacTxt)+'</div>':'<div class="pdempty">이 날은 가족 일정이 없어요</div>'))+'</div>';
   var s=schoolDayInfo(sel);
-  h+='<div class="pdgrp">'+pdHead('🏫','학교 시간표',s.kind==='plan'?((s.periods||[]).length+'교시'):'',[s.cls,s.week].filter(Boolean).join(' · '))+
+  h+='<div class="pdgrp">'+pdHead('🏫','학교 시간표',s.kind==='plan'?((s.periods||[]).length+'교시'):(s.kind==='vacation'?esc(s.label||'방학'):''),[s.cls,s.week].filter(Boolean).join(' · '))+
     '<div class="pdgrid">'+schoolPeriodsHtml(sel)+'</div></div>';
   var a=acadDayInfo(sel);
   if(a.kind!=='none'){
@@ -3942,10 +3973,12 @@ function renderDocs(){
 /* ---------- 아이 탭 ---------- */
 function renderKidState(){
   var n=kidNow(),kt=kidText(n),d=new Date();
-  $('#k-tag').textContent=DAY[d.getDay()]+'요일'+(n.cur?' · 진행 중':'');
+  var vacTxt=schoolVacText(ymd(d));
+  $('#k-tag').textContent=DAY[d.getDay()]+'요일'+(vacTxt?' · '+vacTxt:'')+(n.cur?' · 진행 중':'');
   $('#k-state').innerHTML='지금은 <span>'+(n.cur?esc(n.cur.kind==='acad'?n.cur.place:(n.cur.kind==='lunch'?'점심시간':n.cur.short)):'자유시간')+'</span>';
   var sb='';
   if(n.prev)sb=esc(n.prev.short)+josaEun(n.prev.short)+' 마쳤어요';
+  else if(vacTxt)sb=vacTxt+'이에요';
   else if(isWeekend())sb='오늘은 일정 없는 쉬는 날';
   if(n.next){
     var nx=n.next;
@@ -4655,7 +4688,7 @@ function mDay(date){
       return '<div class="listrow3"><span>'+(e.time?'<b style="font-size:13px;color:var(--green2)">'+esc(e.time)+'</b>':'📌')+'</span>'+
         '<span class="g">'+esc(e.title)+'</span>'+whoChip(e.who)+
         (canManage()?'<button class="x" data-act="ev-del" data-id="'+esc(e.id)+'" data-date="'+date+'">✕</button>':'')+'</div>';
-    }).join('')||'<div class="empty3">이 날은 일정이 없어요</div>')+
+    }).join('')||(schoolVacText(date)?('<div class="empty3 vac">'+esc(schoolVacText(date))+'</div>'):'<div class="empty3">이 날은 일정이 없어요</div>'))+
     '<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button>'+
     (canManage()?'<button class="b3-primary" data-act="cal-add" data-date="'+date+'">＋ 일정 추가</button>':'')+'</div>');
 }
@@ -5502,7 +5535,9 @@ function m4MonthGrid(selIn, offIn){
   for(var w=0;w<weeks*7;w++){
     var dd=new Date(start);dd.setDate(start.getDate()+w);
     var ds=ymd(dd),out=dd.getMonth()!==mo,evs=eventsFor(ds);
-    h+='<button class="m4-mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(ds===tds?' today':'')+(ds===sel?' sel':'')+'" data-act="m4day" data-date="'+ds+'"><span class="dn">'+dd.getDate()+'</span>'+
+    var vtxt=out?'':schoolVacText(ds);
+    h+='<button class="m4-mcell'+(out?' out':'')+(dd.getDay()===0?' sun':'')+(ds===tds?' today':'')+(ds===sel?' sel':'')+(vtxt?' vacday':'')+'" data-act="m4day" data-date="'+ds+'"><span class="dn">'+dd.getDate()+'</span>'+
+      (vtxt?'<span class="m4-vacm">'+esc(vtxt)+'</span>':'')+
       (evs.length?'<span class="m4-mdots">'+evs.slice(0,3).map(function(e){return '<i class="'+m4WhoCls(e.who)+'"></i>'}).join('')+'</span>':'')+'</button>';
   }
   return h;
@@ -5514,7 +5549,7 @@ function m4DayCardHtml(limit){
       '<span class="tx">'+esc(e.title)+'</span><span class="av '+m4WhoCls(e.who)+'">'+esc(member(e.who).short.slice(0,1))+'</span></button>';
   }).join('');
   var rest=evs.length-limit;
-  if(!h)h='<div class="m4-empty">'+(sel===ymd(today())?'오늘은 일정이 없어요':'이 날은 일정이 없어요')+'</div>';
+  if(!h){var vtxt=schoolVacText(sel);h=vtxt?'<div class="m4-empty vac">'+esc(vtxt)+'</div>':'<div class="m4-empty">'+(sel===ymd(today())?'오늘은 일정이 없어요':'이 날은 일정이 없어요')+'</div>'}
   h+='<div class="m4-dayfoot"><span class="lb">'+esc(md(sel)+' '+DAY[dt(sel).getDay()]+'요일')+(evs.length?' · '+evs.length+'건':'')+'</span>'+
     (rest>0?'<button data-act="cal-day" data-date="'+sel+'">'+rest+'개 더 보기 ›</button>'
            :(canManage()?'<button data-act="cal-add" data-date="'+sel+'">＋ 일정</button>':''))+'</div>';
@@ -5550,6 +5585,7 @@ function m4LunchRow(){
     '<span class="c"><b>🍚 급식</b><span class="d">'+esc(lc[0])+'–'+esc(lc[1])+'</span></span></div>';
 }
 function m4SchoolHtml(sel,s){
+  if(s.kind==='vacation')return '<div class="m4-empty vac" style="padding:.8rem .9rem">'+esc(s.label||'방학')+'</div>';
   if(s.kind==='weekend')return '<div class="m4-empty" style="padding:.8rem .9rem">주말이라 학교 수업이 없어요</div>';
   if(s.kind!=='plan')return '<div class="m4-pnote">이 주 주간학습안내는 아직 없어요</div>';
   var done=0,h='';
@@ -5575,14 +5611,14 @@ function m4AcadHtml(a){
   return '<div class="m4-pnote">11월 학습안내 자료가 없어 이 날 진도는 확인되지 않아요.</div>';
 }
 function m4DayFullHtml(){
-  var sel=m4PlanSel(),evs=dayEvents(sel),d=dt(sel),h='';
+  var sel=m4PlanSel(),evs=dayEvents(sel),d=dt(sel),h='',vacTxt=schoolVacText(sel);
   h+='<div class="m4-dgh"><span class="ic">🕒</span><b>가족 일정</b><span class="n">'+evs.length+'건</span></div>';
   h+=evs.length?evs.slice(0,4).map(function(e){
       return '<button class="m4-ev" data-act="cal-day" data-date="'+sel+'"><span class="t">'+esc(e.time||'종일')+'</span>'+
         '<span class="tx">'+esc(e.title)+'</span><span class="av '+m4WhoCls(e.who)+'">'+esc(member(e.who).short.slice(0,1))+'</span></button>';
-    }).join(''):'<div class="m4-empty" style="padding:.75rem .9rem .85rem">이 날은 일정이 없어요</div>';
+    }).join(''):(vacTxt?'<div class="m4-empty vac" style="padding:.75rem .9rem .85rem">'+esc(vacTxt)+'</div>':'<div class="m4-empty" style="padding:.75rem .9rem .85rem">이 날은 일정이 없어요</div>');
   var s=schoolDayInfo(sel);
-  h+='<div class="m4-dgh"><span class="ic">🏫</span><b>학교</b><span class="n">'+(s.kind==='plan'?((s.periods||[]).length+'교시'):'')+'</span>'+
+  h+='<div class="m4-dgh"><span class="ic">🏫</span><b>학교</b><span class="n">'+(s.kind==='plan'?((s.periods||[]).length+'교시'):(s.kind==='vacation'?esc(s.label||'방학'):''))+'</span>'+
     '<span class="n2">'+esc([s.cls,s.week].filter(Boolean).join(' · '))+'</span></div>';
   h+=m4SchoolHtml(sel,s);
   var a=acadDayInfo(sel);
@@ -5679,7 +5715,7 @@ function m4TtRows(){
   var info=DATA.school||{};
   if(M4TT==='today'){
     var tl=kidTimeline(ymd(today()));
-    if(!tl.length)return '<div class="m4-empty">오늘은 학교·학원 일정이 없어요.<br>‘전체’에서 주간 시간표를 볼 수 있어요.</div>';
+    if(!tl.length){var vtxt=schoolVacText(ymd(today()));return vtxt?'<div class="m4-empty vac">오늘은 '+esc(vtxt)+'이에요.</div>':'<div class="m4-empty">오늘은 학교·학원 일정이 없어요.<br>‘전체’에서 주간 시간표를 볼 수 있어요.</div>'}
     return tl.slice(0,10).map(function(x){
       return '<div class="m4-li"><span class="d"><b>'+esc(x.start)+'</b><span>'+esc(x.end)+'</span></span>'+
         '<span class="tx">'+esc(x.label)+(x.detail?'<em>'+esc(String(x.detail).slice(0,40))+'</em>':'')+'</span>'+
@@ -5876,7 +5912,7 @@ function m4QuickDoc(){
   h+='<div class="field3"><label>오늘 시간표</label>'+
     (tl.length?tl.slice(0,10).map(function(x){
       return '<div class="listrow3"><span class="g">'+esc(x.start)+' '+esc(x.label)+'</span><span class="d">'+esc(x.end)+'</span></div>';
-    }).join(''):'<div class="sheetnote3">오늘은 학교·학원 일정이 없어요.</div>')+'</div>';
+    }).join(''):(schoolVacText(ymd(today()))?'<div class="sheetnote3">오늘은 '+esc(schoolVacText(ymd(today())))+'이에요.</div>':'<div class="sheetnote3">오늘은 학교·학원 일정이 없어요.</div>'))+'</div>';
   openSheet(sheetHead('급식 · 시간표')+h+'<div class="foot3"><button class="b3-ghost" data-act="sheet-close">닫기</button><button class="b3-primary" data-act="m4docopen">주간 학습 안내 ›</button></div>');
 }
 
@@ -5951,7 +5987,7 @@ else wire();
   var state=null, data=null, mediaCache=null, pushBusy=false, pushNext=false;
   var lastAutoPullAt=0;   /* 백그라운드 복귀 자동 당기기 쿨다운(연속 호출 방지) */
   /* 지금 화면의 빌드 번호 — 배포할 때 index.html 과 ui.txt 에 같은 값이 들어간다 */
-  var BUILD='20261222193610';
+  var BUILD='20261222200400';
   var dataCt=null, newBuild=null, buildBusy=false;   /* 지금 연 데이터 암호문 · 원격의 새 빌드 */
 
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
